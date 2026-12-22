@@ -134,7 +134,7 @@ function render() {
   if (!S.shift) { a.innerHTML = shiftView(); return; }
   if (!S.shift.stokIn) { a.innerHTML = stokView('IN'); return; }
   a.innerHTML = ({ order: orderView, bayar: bayarView, sukses: suksesView, rekap: rekapView, antrian: antrianView,
-    stokout: function () { return stokView('OUT'); } })[S.screen]();
+    stokout: function () { return stokView('OUT'); }, stoktambah: tambahView })[S.screen]();
 }
 function header(title, sub, back) {
   var st = stats(), sync = S.queue.length ? (S.queue.length + ' belum terkirim') : 'tersimpan';
@@ -233,6 +233,7 @@ function rekapView() {
     (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + st.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
     '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div></div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
+    '<button class="btn" style="background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.tambah={};go(\'stoktambah\')">+ Tambah stok (bahan habis / restock)</button>' +
     '<button class="btn" onclick="go(\'stokout\')"' + (S.queue.length ? ' disabled' : '') + '>Tutup shift</button>' +
     '<div class="small" style="color:#5c4b44;text-align:center;opacity:1">' + (S.queue.length ? 'Tunggu semua transaksi terkirim dulu' : 'Stok OUT + expense crew + rekap penjualan, sekali kirim') + '</div>' +
     '<button class="link" style="color:#5c4b44" onclick="resetShift()">Reset shift di HP ini (tanpa kirim apa-apa)</button></div>';
@@ -390,6 +391,40 @@ function kirimStok(jenis) {
     }, function (e) { toast('Stok OUT & expense masuk, tapi jatah minum gagal: ' + (e.message || '') + '. Coba lagi.'); });
     }, function (e) { toast('Stok OUT masuk, tapi expense gagal: ' + (e.message || '') + '. Coba lagi.'); });
   }, function (e) { S.busy = false; toast('Gagal kirim stok: ' + (e.message || 'cek sinyal')); });
+}
+function tambahView() {
+  var items = S.setup.stokItems || [];
+  if (!S.tambah) S.tambah = {};
+  return header('TAMBAH STOK', 'Bahan habis di tengah shift? Catat yang ditambah', 'rekap') +
+    '<div class="body"><div class="card"><span class="small" style="color:#5c4b44;opacity:1">Isi <b>hanya bahan yang ditambah</b>, jumlah yang baru dibawa/dibuka (gram/pcs). Bahan lain biarin kosong.' +
+    (S.shift.nTambah ? '<br>Sudah ' + S.shift.nTambah + '× tambah stok di shift ini.' : '') + '</span></div>' +
+    '<div class="two">' + items.map(function (it, i) {
+      return '<div class="card" style="padding:10px"><label class="lbl" for="tb' + i + '">' + esc(it) + '</label>' +
+        '<input class="inp" style="min-height:46px;font-size:16px" id="tb' + i + '" inputmode="decimal" placeholder="–" value="' + esc(S.tambah[it] == null ? '' : S.tambah[it]) + '" oninput="S.tambah[\'' + esc(it) + '\']=this.value"></div>';
+    }).join('') + '</div></div>' +
+    '<div style="padding:12px 18px 18px"><button class="btn" onclick="kirimTambah()">Simpan tambahan stok</button></div>';
+}
+function kirimTambah() {
+  var nilai = {}, n = 0, salah = '';
+  Object.keys(S.tambah || {}).forEach(function (it) {
+    var v = String(S.tambah[it] == null ? '' : S.tambah[it]).trim();
+    if (v === '') return;
+    if (!/^\d+([.,]\d+)?$/.test(v)) { salah = it; return; }
+    var x = Number(v.replace(',', '.')); if (!x) return;
+    nilai[it] = x; n++;
+  });
+  if (salah) return toast('Angka ' + salah + ' nggak valid');
+  if (!n) return toast('Isi minimal satu bahan yang ditambah');
+  var list = Object.keys(nilai).map(function (k) { return nilai[k] + ' ' + k; }).join(', ');
+  if (!confirm('Simpan tambahan stok: ' + list + '?')) return;
+  if (S.busy) return; S.busy = true;
+  S.tambahId = S.tambahId || Date.now().toString(36);
+  toast('Mengirim tambahan stok...');
+  call('simpanStok', [S.pin, S.shift, 'IN', nilai, S.tambahId], function () {
+    S.busy = false; S.tambahId = null; S.tambah = {};
+    S.shift.nTambah = (S.shift.nTambah || 0) + 1; save();
+    go('order'); toast('Tambahan stok tersimpan');
+  }, function (e) { S.busy = false; toast('Gagal kirim: ' + (e.message || 'cek sinyal') + '. Pencet simpan lagi.'); });
 }
 function resetShift() {
   if (!confirm('Reset shift di HP ini? Data shift dan transaksi yang belum ditutup di HP ini dihapus. Spreadsheet nggak diubah.')) return;
