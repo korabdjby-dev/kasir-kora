@@ -48,6 +48,19 @@
   .err{color:#ab0808;font-size:13px;text-align:center}
   .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CFC9A;margin-right:6px}
   .live.off{background:#ffb3b3}
+  .tabs{display:flex;gap:6px;margin-top:12px;background:rgba(0,0,0,.22);border-radius:12px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;color:#fbf4e6;font-weight:700;font-size:14px;padding:8px;border-radius:9px}
+  .tabs button.on{background:#fbf4e6;color:#ab0808}
+  .cmp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9}
+  .cmp:last-child{border-bottom:0}
+  .cmp .nm{width:46px;font-weight:700;font-size:14px}
+  .cmp .bx{flex:1}
+  .cmp .vl{text-align:right;min-width:96px;font-size:14px}
+  .up{color:#1a7f37;font-weight:700;font-size:12px}.down{color:#ab0808;font-weight:700;font-size:12px}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:6px}
+  .chart div{flex:1;background:#ab0808;border-radius:3px 3px 0 0;min-height:2px}
+  .chart div.empty{background:#f1e5d0}
+  .axis{display:flex;justify-content:space-between;font-size:10px;color:#8a7864;margin-top:4px}
 </style>
 </head>
 <body>
@@ -55,7 +68,10 @@
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
-var P = { pin: localStorage.getItem('kp_pin') || '', tgl: null, ikutHariIni: true, data: null, online: true, err: '' };
+var P = { pin: localStorage.getItem('kp_pin') || '', tgl: null, ikutHariIni: true, data: null, online: true, err: '', view: 'hari', ym: null, ikutBulanIni: true, bln: null };
+var BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function blnNama(ym, panjang) { var i = +ym.slice(5, 7) - 1; return panjang ? ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][i] + ' ' + ym.slice(0, 4) : BLN[i]; }
+function rpk(n) { n = Number(n || 0); if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace('.', ',') + ' jt'; if (n >= 1e3) return Math.round(n / 1e3) + ' rb'; return String(n); }
 
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
@@ -75,10 +91,11 @@ function render() {
       '<div class="err">' + esc(P.err) + '</div></div>';
     return;
   }
+  if (P.view === 'bulan') { renderBulan(a); return; }
   var d = P.data;
   var top = '<div class="top"><div class="row"><div><div class="logo">KORA</div><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
-    '<input class="date" type="date" value="' + P.tgl + '" max="' + today() + '" onchange="gantiTgl(this.value)"></div>' +
+    '<input class="date" type="date" value="' + P.tgl + '" max="' + today() + '" onchange="gantiTgl(this.value)"></div>' + tabs() +
     '<div class="small" style="margin-top:12px">' + esc(namaHari(P.tgl)) + (P.tgl === today() ? ' · hari ini' : '') + '</div>' +
     '<div class="big">' + rp(d ? d.omzet : 0) + '</div>' +
     '<div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(d ? d.cash : 0) + '</b></div>' +
@@ -123,6 +140,81 @@ function render() {
   a.innerHTML = html;
 }
 
+function tabs() {
+  return '<div class="tabs"><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
+    '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button></div>';
+}
+function ganti(v) { P.view = v; render(); muat(); }
+function bulanIni() { return today().slice(0, 7); }
+function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
+
+function renderBulan(a) {
+  var d = P.bln, cur = d && d.bulan[0];
+  var top = '<div class="top"><div class="row"><div><div class="logo">KORA</div><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+    (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
+    '<input class="date" type="month" value="' + P.ym + '" max="' + bulanIni() + '" onchange="gantiBln(this.value)"></div>' + tabs() +
+    '<div class="small" style="margin-top:12px">' + esc(blnNama(P.ym, true)) + (P.ym === bulanIni() ? ' · s/d hari ini' : '') + '</div>' +
+    '<div class="big">' + rp(cur ? cur.omzet : 0) + '</div>' +
+    '<div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(cur ? cur.cash : 0) + '</b></div>' +
+    '<div class="pill"><span class="small">QRIS</span><b>' + rp(cur ? cur.qr : 0) + '</b></div></div></div>';
+  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+
+  var html = top + '<div class="wrap">';
+  html += '<div class="card"><div class="grid">' +
+    '<div class="k"><b>' + cur.cup.toLocaleString('id-ID') + '</b><span>cup</span></div>' +
+    '<div class="k"><b>' + cur.hariJualan + '</b><span>hari jualan</span></div>' +
+    '<div class="k"><b>' + rpk(cur.rata) + '</b><span>rata-rata/hari</span></div></div>' +
+    (cur.omzet && Math.abs(cur.omzet - cur.uang) >= 1000 ? '<div class="muted" style="margin-top:10px">Uang masuk dilaporkan (Cash+QRIS): <b>' + rp(cur.uang) + '</b> · selisih ' + rp(cur.omzet - cur.uang) + ' dari omzet menu</div>' : '') + '</div>';
+
+  // Perbandingan
+  function persen(a, b) {
+    if (!b) return '';
+    var p = Math.round((a - b) / b * 100);
+    return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>';
+  }
+  var sebagian = P.ym === bulanIni();
+  var key = sebagian ? 'omzetSd' : 'omzet';
+  var maxv = Math.max.apply(null, d.bulan.map(function (b) { return b[key]; }).concat([1]));
+  html += '<div class="card"><div class="h">Perbandingan ' + (sebagian ? 'tgl 1–' + d.batasHari : 'sebulan penuh') + '</div>';
+  d.bulan.forEach(function (b, i) {
+    var v = b[key], kosong = !b.omzet;
+    html += '<div class="cmp"><div class="nm">' + blnNama(b.bulan) + '</div><div class="bx"><div class="bar"><i style="width:' + Math.round(v / maxv * 100) + '%;' + (i ? 'background:#d9b48a' : '') + '"></i></div></div>' +
+      '<div class="vl"><b>' + (kosong ? '–' : rp(v)) + '</b>' + (i === 0 && d.bulan[1][key] ? '<div>' + persen(v, d.bulan[1][key]) + ' <span class="muted">vs ' + blnNama(d.bulan[1].bulan) + '</span></div>' : '') + '</div></div>';
+  });
+  html += '<div class="muted" style="margin-top:8px">' + (sebagian ? 'Dibandingkan di tanggal yang sama biar adil. ' : '') + 'Bulan bertanda – belum ada data.</div></div>';
+
+  // tabel bulan penuh
+  html += '<div class="card"><div class="h">Ringkasan per bulan</div>';
+  d.bulan.forEach(function (b) {
+    html += '<div class="line"><div><b>' + blnNama(b.bulan, true) + '</b><div class="muted">' + (b.omzet ? b.cup.toLocaleString('id-ID') + ' cup · ' + b.hariJualan + ' hari · rata ' + rpk(b.rata) + '/hari' : 'belum ada data') + '</div></div><b>' + (b.omzet ? rp(b.omzet) : '–') + '</b></div>';
+  });
+  html += '</div>';
+
+  // grafik harian
+  var nHari = new Date(+P.ym.slice(0, 4), +P.ym.slice(5, 7), 0).getDate();
+  var vals = [], mx = 1;
+  for (var i = 1; i <= nHari; i++) { var k = P.ym + '-' + String(i).padStart(2, '0'); var v = d.harian[k] ? d.harian[k].omzet : 0; vals.push(v); mx = Math.max(mx, v); }
+  html += '<div class="card"><div class="h">Omzet harian</div><div class="chart">' +
+    vals.map(function (v, i) { return '<div class="' + (v ? '' : 'empty') + '" style="height:' + Math.max(2, Math.round(v / mx * 100)) + '%" title="' + (i + 1) + ': ' + rp(v) + '"></div>'; }).join('') +
+    '</div><div class="axis"><span>1</span><span>' + Math.ceil(nHari / 2) + '</span><span>' + nHari + '</span></div>' +
+    '<div class="muted" style="margin-top:6px">Tertinggi ' + rp(mx > 1 ? mx : 0) + '</div></div>';
+
+  // per rayon
+  var ry = Object.keys(d.rayon).sort();
+  if (ry.length > 1) {
+    html += '<div class="card"><div class="h">Per outlet</div>';
+    ry.forEach(function (r) { html += '<div class="line"><span>' + esc(r) + ' <span class="muted">· ' + d.rayon[r].cup + ' cup</span></span><b>' + rp(d.rayon[r].omzet) + '</b></div>'; });
+    html += '</div>';
+  }
+
+  var menu = Object.keys(d.menu).map(function (k) { return [k, d.menu[k]]; }).sort(function (x, y) { return y[1] - x[1]; });
+  html += '<div class="card"><div class="h">Menu terlaris bulan ini</div>';
+  if (!menu.length) html += '<div class="muted">Belum ada.</div>';
+  menu.forEach(function (m, i) { html += '<div class="line"><span>' + (i + 1) + '. ' + esc(m[0]) + '</span><b>' + m[1].toLocaleString('id-ID') + '</b></div>'; });
+  html += '</div><div class="muted" style="text-align:center">Omzet = cup × harga menu (sama seperti dashboard SALES). Hari ini live dari kasir, hari sebelumnya dari rekap shift.<br><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
+  a.innerHTML = html;
+}
+
 function masuk() {
   var v = document.getElementById('pin').value.trim();
   if (!v) return;
@@ -133,6 +225,19 @@ function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()
 
 function muat(cekLogin) {
   if (!P.pin) return;
+  if (P.view === 'bulan') {
+    if (P.ikutBulanIni && P.ym !== bulanIni()) { P.ym = bulanIni(); P.bln = null; }
+    var ym = P.ym;
+    call('getBulanan', [P.pin, ym]).then(function (d) {
+      if (cekLogin) localStorage.setItem('kp_pin', P.pin);
+      if (ym !== P.ym || P.view !== 'bulan') return;
+      P.bln = d; P.online = true; render();
+    }).catch(function (e) {
+      if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
+      P.online = false; render();
+    });
+    return;
+  }
   if (P.ikutHariIni && P.tgl !== today()) { P.tgl = today(); P.data = null; }   // otomatis ganti hari
   var tgl = P.tgl;
   call('getLive', [P.pin, tgl]).then(function (d) {
@@ -146,9 +251,10 @@ function muat(cekLogin) {
 }
 
 P.tgl = today();
+P.ym = bulanIni();
 render();
 muat();
-setInterval(muat, REFRESH);
+setInterval(function () { if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
