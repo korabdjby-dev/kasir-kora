@@ -263,6 +263,36 @@ function expenseCard() {
     f('makan', 'Uang makan', 'contoh 40000', 'numeric') + f('es', 'Es batu', 'contoh 15000', 'numeric') +
     f('dll', 'DLL (lain-lain)', 'contoh 0', 'numeric') + f('notes', 'Notes DLL', 'wajib kalau DLL lebih dari 0', '') + '</div>';
 }
+function jatahCard() {
+  if (!S.jatah) S.jatah = [{ nama: S.shift.nama || '', m: ['', ''] }];
+  var opsi = function (v) {
+    return '<option value="">– nggak ambil –</option>' + S.setup.menu.map(function (m) {
+      return '<option value="' + esc(m.nama) + '"' + (m.nama === v ? ' selected' : '') + '>' + esc(m.nama) + '</option>'; }).join('');
+  };
+  var nama = {}; (S.setup.team || []).forEach(function (t) { if (t.nama) nama[t.nama] = 1; });
+  return '<div class="card"><b style="font-size:15px">Jatah minum crew</b><span class="small" style="color:#5c4b44;opacity:1">Tiap crew yang masuk hari ini dapat 2 cup bebas. Isi nama dan minuman yang diambil. Nggak ngambil? Biarin kosong.</span>' +
+    '<datalist id="dlcrew">' + Object.keys(nama).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    S.jatah.map(function (j, i) {
+      return '<div style="border-top:1px dashed #e3d4ba;padding-top:8px;margin-top:4px">' +
+        '<div style="display:flex;gap:8px;align-items:center"><input class="inp" style="min-height:44px;font-size:16px;flex:1" list="dlcrew" placeholder="Nama crew" value="' + esc(j.nama) + '" oninput="S.jatah[' + i + '].nama=this.value">' +
+        (i ? '<button class="btn" style="min-height:44px;width:auto;padding:0 14px;background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.jatah.splice(' + i + ',1);render()">Hapus</button>' : '') + '</div>' +
+        [0, 1].map(function (k) {
+          return '<select class="inp" style="min-height:44px;font-size:15px;margin-top:6px" onchange="S.jatah[' + i + '].m[' + k + ']=this.value">' + opsi(j.m[k]) + '</select>';
+        }).join('') + '</div>';
+    }).join('') +
+    '<button class="btn" style="min-height:44px;margin-top:8px;background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.jatah.push({nama:\'\',m:[\'\',\'\']});render()">+ Tambah crew</button></div>';
+}
+function jatahList() {
+  var out = [], salah = false;
+  (S.jatah || []).forEach(function (j) {
+    var menu = {}, ada = false;
+    j.m.forEach(function (m) { if (m) { menu[m] = (menu[m] || 0) + 1; ada = true; } });
+    var nm = String(j.nama || '').trim();
+    if (ada && !nm) salah = true;
+    if (ada && nm) out.push({ crew: nm, menu: menu });
+  });
+  return salah ? null : out;
+}
 function buktiCard() {
   var qr = stats().qr; if (!qr) return '';
   var n = S.shift.bukti || 0;
@@ -301,7 +331,7 @@ function stokView(jenis) {
     '<div class="two">' + items.map(function (it, i) {
       return '<div class="card" style="padding:10px"><label class="lbl" for="stk' + i + '">' + esc(it) + '</label>' +
         '<input class="inp" style="min-height:46px;font-size:16px" id="stk' + i + '" inputmode="decimal" value="' + esc(S.stok[it] == null ? '' : S.stok[it]) + '" oninput="S.stok[\'' + esc(it) + '\']=this.value"></div>';
-    }).join('') + '</div>' + (jenis === 'OUT' ? buktiCard() + expenseCard() : '') + '</div>' +
+    }).join('') + '</div>' + (jenis === 'OUT' ? buktiCard() + jatahCard() + expenseCard() : '') + '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="kirimStok(\'' + jenis + '\')">' +
     (jenis === 'IN' ? 'Simpan stok IN &amp; buka kasir' : 'Simpan stok OUT &amp; tutup shift') + '</button></div>';
 }
@@ -343,6 +373,8 @@ function kirimStok(jenis) {
     exp = { makan: angka(S.exp.makan), es: angka(S.exp.es), dll: angka(S.exp.dll), notes: String(S.exp.notes || '').trim() };
     if (exp.dll > 0 && !exp.notes) return toast('Isi Notes DLL: buat apa pengeluaran lain-lainnya');
     if (stats().qr > 0 && !(S.shift.bukti > 0)) return toast('Upload foto bukti QRIS dulu');
+    var jatah = jatahList();
+    if (!jatah) return toast('Jatah minum: isi nama crew yang ngambil minuman');
   }
   if (S.busy) return; S.busy = true; toast('Mengirim stok ' + jenis + '...');
   call('simpanStok', [S.pin, S.shift, jenis, nilai], function () {
@@ -350,10 +382,12 @@ function kirimStok(jenis) {
     if (jenis === 'IN') { S.shift.stokIn = true; save(); go('order'); toast('Stok IN tersimpan. Kasir siap.'); return; }
     S.shift.stokOut = true; save();
     call('simpanExpense', [S.pin, S.shift, exp], function () {
+    call('simpanJatah', [S.pin, S.shift, jatah], function () {
     call('kirimRekap', [S.pin, S.shift], function () {
       toast('Stok OUT & rekap terkirim. Shift ditutup.');
-      S.shift = null; S.trx = []; S.exp = {}; save(); S.screen = 'order'; render();
+      S.shift = null; S.trx = []; S.exp = {}; S.jatah = null; save(); S.screen = 'order'; render();
     }, function (e) { toast('Stok OUT & expense masuk, tapi rekap gagal: ' + (e.message || '') + '. Coba lagi.'); });
+    }, function (e) { toast('Stok OUT & expense masuk, tapi jatah minum gagal: ' + (e.message || '') + '. Coba lagi.'); });
     }, function (e) { toast('Stok OUT masuk, tapi expense gagal: ' + (e.message || '') + '. Coba lagi.'); });
   }, function (e) { S.busy = false; toast('Gagal kirim stok: ' + (e.message || 'cek sinyal')); });
 }
