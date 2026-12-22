@@ -172,7 +172,8 @@ function render() {
       '<div class="muted" style="margin-bottom:6px">Salah input metode bayar? Ganti di sini. Kalau shift udah ditutup, rekap penjualannya ikut dibenerin.</div>';
     (F.semua ? tl : tl.slice(0, 8)).forEach(function (t) {
       html += '<div class="line"' + (t.batal ? ' style="opacity:.45;text-decoration:line-through"' : '') + '><div><b>#' + esc(t.no) + '</b> ' + esc(t.cust || '-') +
-        '<div class="muted">shift ' + esc(t.shift) + ' · ' + esc(t.jam) + ' · ' + rp(t.total) + '</div></div>' +
+        '<div class="muted">shift ' + esc(t.shift) + ' · ' + esc(t.jam) + ' · ' + rp(t.total) + '</div>' +
+        '<div style="font-size:13px;margin-top:2px">' + esc(Object.keys(t.items || {}).map(function (k) { return t.items[k] + '× ' + k; }).join(', ') || '-') + '</div></div>' +
         '<div style="display:flex;align-items:center;gap:6px"><span class="tag" style="background:' + (t.pay === 'QR' ? '#e6efff;color:#1d4ed8' : '#eef6ee;color:#1a7f37') + '">' + (t.pay === 'QR' ? 'QRIS' : 'CASH') + '</span>' +
         (t.batal ? '' : '<button class="btn2" onclick="ubahBayar(\'' + esc(t.id) + '\',\'' + (t.pay === 'QR' ? 'CASH' : 'QR') + '\')"' + (F.busy ? ' disabled' : '') + '>→ ' + (t.pay === 'QR' ? 'Cash' : 'QRIS') + '</button>') + '</div></div>';
     });
