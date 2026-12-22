@@ -122,7 +122,7 @@ function flush() {
   call('simpanTransaksi', [S.pin, S.queue], function (savedIds) {
     S.busy = false;
     S.queue = S.queue.filter(function (q) { return savedIds.indexOf(q.id) < 0; });
-    save(); render();
+    save(); render(); kirimAmbil();
   }, function () { S.busy = false; render(); });
 }
 setInterval(flush, 20000);
@@ -311,9 +311,23 @@ function diambil(id) {
   var t = S.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
   t.diambil = new Date().toISOString();
   var q = S.queue.filter(function (x) { return x.id === id; })[0]; if (q) q.diambil = t.diambil;
-  save(); render();
-  if (!q) call('tandaiDiambil', [S.pin, id, t.diambil], function () {}, function () {});
+  t.ambilOk = false;
+  save(); render(); kirimAmbil();
 }
+// kirim tanda "diambil" ke server, diulang sampai berhasil (aman walau sinyal putus / transaksi masih di antrian)
+var ambilBusy = false;
+function kirimAmbil() {
+  if (ambilBusy || !S.pin) return;
+  var list = S.trx.filter(function (t) { return t.diambil && !t.batal && !t.ambilOk && !S.queue.some(function (q) { return q.id === t.id; }); });
+  if (!list.length) return;
+  ambilBusy = true;
+  call('tandaiDiambilBanyak', [S.pin, list.map(function (t) { return { id: t.id, waktu: t.diambil }; })], function (ok) {
+    ambilBusy = false;
+    S.trx.forEach(function (t) { if (ok.indexOf(t.id) >= 0) t.ambilOk = true; });
+    save();
+  }, function () { ambilBusy = false; });
+}
+setInterval(kirimAmbil, 15000);
 function kirimStok(jenis) {
   var items = S.setup.stokItems || [], nilai = {}, kosong = [];
   items.forEach(function (it) {
@@ -403,6 +417,7 @@ function batal(id) {
   call('batalkanTransaksi', [S.pin, id], function () { t.batal = true; save(); render(); toast('Transaksi #' + t.no + ' dibatalkan'); });
 }
 render();
+setTimeout(kirimAmbil, 3000);
 </script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
