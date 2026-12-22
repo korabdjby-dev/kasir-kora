@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pantau Kora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pantau Kora">
+<link rel="manifest" href="pantau.webmanifest">
+<link rel="icon" href="icon-pantau-192.png">
+<link rel="apple-touch-icon" href="icon-pantau-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fbf4e6;color:#1d1410;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input{font-family:inherit}
+  .app{max-width:480px;margin:0 auto;min-height:100vh}
+  .top{background:#ab0808;color:#fbf4e6;padding:calc(16px + env(safe-area-inset-top)) 18px 18px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .logo{font-family:'Bowlby One',sans-serif;font-size:26px;line-height:1}
+  .small{font-size:12px;opacity:.85}
+  .big{font-family:'Bowlby One',sans-serif;font-size:40px;line-height:1.05;margin-top:14px}
+  .date{background:rgba(0,0,0,.22);border:0;color:#fbf4e6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}
+  .date::-webkit-calendar-picker-indicator{filter:invert(1)}
+  .split{display:flex;gap:8px;margin-top:12px}
+  .pill{flex:1;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}
+  .pill b{display:block;font-size:16px}
+  .wrap{padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff;border:1.5px solid #eadcc4;border-radius:16px;padding:14px}
+  .h{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#ab0808;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .k{background:#fbf4e6;border-radius:12px;padding:10px;text-align:center}
+  .k b{display:block;font-size:22px}
+  .k span{font-size:11px;color:#6b5a4a}
+  .bar{height:10px;background:#f1e5d0;border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:#ab0808;border-radius:99px}
+  .line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f3ead9;font-size:14px}
+  .line:last-child{border-bottom:0}
+  .muted{color:#8a7864;font-size:12px}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:#fbf4e6}
+  .tag.w{background:#ffe7b3}.tag.x{background:#eee;color:#999;text-decoration:line-through}
+  .login{padding:18px;display:flex;flex-direction:column;gap:12px}
+  .login input{width:100%;padding:14px;border:1.5px solid #eadcc4;border-radius:12px;font-size:20px;text-align:center;letter-spacing:6px}
+  .btn{background:#ab0808;color:#fbf4e6;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700}
+  .err{color:#ab0808;font-size:13px;text-align:center}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CFC9A;margin-right:6px}
+  .live.off{background:#ffb3b3}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+var REFRESH = 15000;
+var P = { pin: localStorage.getItem('kp_pin') || '', tgl: null, ikutHariIni: true, data: null, online: true, err: '' };
+
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function namaHari(iso) { var p = iso.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function call(fn, args) {
+  return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || 'Gagal'); return res.data; });
+}
+
+function render() {
+  var a = document.getElementById('app');
+  if (!P.pin) {
+    a.innerHTML = '<div class="top"><div class="logo">KORA</div><div class="small">Pantau penjualan</div></div>' +
+      '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
+      '<div class="err">' + esc(P.err) + '</div></div>';
+    return;
+  }
+  var d = P.data;
+  var top = '<div class="top"><div class="row"><div><div class="logo">KORA</div><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+    (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
+    '<input class="date" type="date" value="' + P.tgl + '" max="' + today() + '" onchange="gantiTgl(this.value)"></div>' +
+    '<div class="small" style="margin-top:12px">' + esc(namaHari(P.tgl)) + (P.tgl === today() ? ' · hari ini' : '') + '</div>' +
+    '<div class="big">' + rp(d ? d.omzet : 0) + '</div>' +
+    '<div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(d ? d.cash : 0) + '</b></div>' +
+    '<div class="pill"><span class="small">QRIS</span><b>' + rp(d ? d.qr : 0) + '</b></div></div></div>';
+  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+
+  var cpt = d.trx ? (d.cup / d.trx) : 0;
+  var html = top + '<div class="wrap">';
+  html += '<div class="card"><div class="grid">' +
+    '<div class="k"><b>' + d.cup + '</b><span>cup</span></div>' +
+    '<div class="k"><b>' + d.trx + '</b><span>transaksi</span></div>' +
+    '<div class="k"><b>' + cpt.toFixed(1) + '</b><span>cup/trx</span></div></div>' +
+    (d.menunggu ? '<div class="muted" style="margin-top:10px">⏳ ' + d.menunggu + ' orderan belum diambil</div>' : '') +
+    (d.batal ? '<div class="muted" style="margin-top:4px">' + d.batal + ' transaksi dibatalkan</div>' : '') + '</div>';
+
+  var shifts = Object.keys(d.shift).sort();
+  html += '<div class="card"><div class="h">Per shift · target ' + d.target + ' cup</div>';
+  if (!shifts.length) html += '<div class="muted">Belum ada transaksi.</div>';
+  shifts.forEach(function (k) {
+    var s = d.shift[k], pct = Math.min(100, Math.round(s.cup / d.target * 100));
+    html += '<div style="margin-bottom:10px"><div class="row"><b>Shift ' + esc(k) + '</b><span class="muted">' + esc(s.nama) + '</span></div>' +
+      '<div class="row" style="font-size:14px;margin-top:2px"><span>' + s.cup + ' / ' + d.target + ' cup · ' + s.trx + ' trx</span><span>' + rp(s.omzet) + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  html += '</div>';
+
+  var menu = Object.keys(d.menu).map(function (k) { return [k, d.menu[k]]; }).sort(function (x, y) { return y[1] - x[1]; });
+  html += '<div class="card"><div class="h">Menu terjual</div>';
+  if (!menu.length) html += '<div class="muted">Belum ada.</div>';
+  menu.forEach(function (m) { html += '<div class="line"><span>' + esc(m[0]) + '</span><b>' + m[1] + '</b></div>'; });
+  html += '</div>';
+
+  html += '<div class="card"><div class="h">Transaksi terakhir</div>';
+  if (!d.terakhir.length) html += '<div class="muted">Belum ada.</div>';
+  d.terakhir.forEach(function (t) {
+    var isi = Object.keys(t.items).map(function (k) { return t.items[k] + ' ' + k; }).join(', ');
+    var tag = t.batal ? '<span class="tag x">batal</span>' : (t.diambil ? '<span class="tag">diambil</span>' : '<span class="tag w">menunggu</span>');
+    html += '<div class="line"><div><b>#' + esc(t.no) + ' · ' + esc(t.cust || '-') + '</b> ' + tag +
+      '<div class="muted">' + esc(t.jam) + ' · ' + esc(isi) + '</div></div><div style="text-align:right"><b>' + rp(t.total) + '</b><div class="muted">' + esc(t.pay === 'QR' ? 'QRIS' : 'Cash') + '</div></div></div>';
+  });
+  html += '</div><div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
+  a.innerHTML = html;
+}
+
+function masuk() {
+  var v = document.getElementById('pin').value.trim();
+  if (!v) return;
+  P.pin = v; P.err = ''; P.data = null; render(); muat(true);
+}
+function keluar() { localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
+
+function muat(cekLogin) {
+  if (!P.pin) return;
+  if (P.ikutHariIni && P.tgl !== today()) { P.tgl = today(); P.data = null; }   // otomatis ganti hari
+  var tgl = P.tgl;
+  call('getLive', [P.pin, tgl]).then(function (d) {
+    if (cekLogin) localStorage.setItem('kp_pin', P.pin);
+    if (tgl !== P.tgl) return;
+    P.data = d; P.online = true; render();
+  }).catch(function (e) {
+    if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
+    P.online = false; render();
+  });
+}
+
+P.tgl = today();
+render();
+muat();
+setInterval(muat, REFRESH);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
