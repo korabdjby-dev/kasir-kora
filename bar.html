@@ -27,9 +27,9 @@
   .sum{padding:10px 14px;font-size:14px;opacity:.85;display:flex;gap:16px}
   .sum b{font-size:20px;color:#fff}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0 12px 40px}
-  .c{background:#fbf4e6;color:#1d1410;border-radius:16px;padding:12px 14px;border-left:8px solid #1a7f37;animation:in .4s}
+  .c{background:#fbf4e6;color:#1d1410;border-radius:16px;padding:12px 14px;border-left:8px solid #1a7f37}
   .c.lama{border-left-color:#e08a00}.c.telat{border-left-color:#ab0808}
-  .c.baru{box-shadow:0 0 0 4px #ffd23f}
+  .c.baru,.c.baru2{box-shadow:0 0 0 4px #ffd23f}
   .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   .no{font-family:'Bowlby One',sans-serif;font-size:30px;line-height:1}
   .nm{font-weight:800;font-size:16px;margin-top:2px;word-break:break-word}
@@ -43,7 +43,18 @@
   .login input{font-size:22px;letter-spacing:6px;text-align:center;padding:14px;border-radius:12px;border:0}
   .btn{background:#ab0808;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800}
   .err{color:#ff8a8a;text-align:center;min-height:18px}
-  @keyframes in{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  @keyframes in{from{transform:translateY(-24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  @keyframes kedip{0%,100%{box-shadow:0 0 0 4px #ffd23f}50%{box-shadow:0 0 0 9px rgba(255,210,63,.35)}}
+  @keyframes denyut{0%,100%{box-shadow:0 0 0 0 rgba(171,8,8,0)}50%{box-shadow:0 0 0 7px rgba(171,8,8,.45)}}
+  @keyframes keluar{to{opacity:0;transform:scale(.92);filter:grayscale(1)}}
+  .c.masuk{animation:in .45s cubic-bezier(.2,.9,.3,1.2)}
+  .c.baru{animation:kedip 1.2s ease-in-out 3}
+  .c.baru2{box-shadow:0 0 0 4px #ffd23f}
+  .c.masuk.baru{animation:in .45s cubic-bezier(.2,.9,.3,1.2),kedip 1.2s ease-in-out .45s 3}
+  .c.telat:not(.baru){animation:denyut 1.8s ease-in-out infinite}
+  .c.keluar{animation:keluar .6s ease forwards;pointer-events:none}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -51,7 +62,7 @@
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var B = { pin: localStorage.getItem('kb_pin') || '', rayon: localStorage.getItem('kb_rayon') || 'BJB2', rayons: ['BJB1','BJB2','BJB3','BJB4','BJB5'],
-  list: [], seen: null, baru: {}, online: true, update: '', err: '', timer: null, busy: false };
+  list: [], seen: null, baru: {}, shown: {}, keluar: [], online: true, update: '', err: '', timer: null, busy: false };
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function call(fn, args) {
@@ -84,6 +95,9 @@ function muat() {
       if (B.seen && !B.seen[o.id]) { B.baru[o.id] = Date.now(); ada = true; }
     });
     B.seen = {}; d.list.forEach(function (o) { B.seen[o.id] = 1; });
+    var now = Date.now();
+    B.list.forEach(function (o) { if (!B.seen[o.id]) { o.keluar = now; B.keluar.push(o); } });
+    if (B.keluar.length) setTimeout(render, 700);
     B.list = d.list;
     if (ada) bunyi();
     render();
@@ -111,10 +125,12 @@ function render() {
   }
   var now = Date.now(), cup = 0;
   Object.keys(B.baru).forEach(function (k) { if (now - B.baru[k] > 20000) delete B.baru[k]; });
-  var kartu = B.list.map(function (o) {
-    cup += o.cup;
+  B.keluar = B.keluar.filter(function (o) { return now - o.keluar < 650; });
+  var kartu = B.list.concat(B.keluar).map(function (o) {
+    if (!o.keluar) cup += o.cup;
     var mnt = Math.max(0, Math.floor((now - o.t) / 60000));
-    var cls = (mnt >= 10 ? ' telat' : mnt >= 5 ? ' lama' : '') + (B.baru[o.id] ? ' baru' : '');
+    var cls = (mnt >= 10 ? ' telat' : mnt >= 5 ? ' lama' : '') + (B.baru[o.id] && !B.shown[o.id] ? ' baru' : (B.baru[o.id] ? ' baru2' : '')) + (o.keluar ? ' keluar' : '') + (!B.shown[o.id] && !o.keluar ? ' masuk' : '');
+    B.shown[o.id] = 1;
     var it = Object.keys(o.items).map(function (k) { return '<div><span>' + esc(o.items[k]) + '×</span>' + esc(k) + '</div>'; }).join('');
     return '<div class="c' + cls + '"><div class="hd"><div><div class="no">#' + esc(o.no) + '</div><div class="nm">' + esc(o.cust || '-') + '</div></div>' +
       '<div class="jm"><b>' + (mnt ? mnt + ' mnt' : 'baru') + '</b>' + esc(o.jam) + '</div></div><div class="it">' + it + '</div></div>';
@@ -123,7 +139,7 @@ function render() {
     '<span class="dot' + (B.online ? '' : ' off') + '"></span>' + (B.online ? esc(B.update) : 'sinyal putus') +
     '<select onchange="ganti(this.value)">' + B.rayons.map(function (r) { return '<option' + (r === B.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div></div>' +
     '<div class="sum"><div><b>' + B.list.length + '</b> order nunggu</div><div><b>' + cup + '</b> cup</div></div>' +
-    (B.list.length ? '<div class="grid">' + kartu + '</div>' : '<div class="kosong">Belum ada antrean ☕</div>');
+    (B.list.length || B.keluar.length ? '<div class="grid">' + kartu + '</div>' : '<div class="kosong">Belum ada antrean ☕</div>');
 }
 document.addEventListener('click', function () { try { if (!B.ac) B.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (B.ac && B.ac.state === 'suspended') B.ac.resume(); layarNyala(); });
 render(); if (B.pin) mulai();

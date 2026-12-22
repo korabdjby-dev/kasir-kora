@@ -60,6 +60,14 @@
   .chart{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:6px}
   .chart div{flex:1;background:#ab0808;border-radius:3px 3px 0 0;min-height:2px}
   .chart div.empty{background:#f1e5d0}
+  .anim .chart div{transform-origin:bottom;animation:tumbuh .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes tumbuh{from{transform:scaleY(0)}}
+  .anim .card{animation:naik .4s ease both}
+  @keyframes naik{from{opacity:0;transform:translateY(12px)}}
+  .anim .bar i{animation:isi 1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes isi{from{width:0}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
   .axis{display:flex;justify-content:space-between;font-size:10px;color:#8a7864;margin-top:4px}
 </style>
 </head>
@@ -347,6 +355,25 @@ P.tgl = today();
 P.ym = bulanIni();
 render();
 muat();
+var _renderAsli = render;
+render = function () {
+  _renderAsli();
+  var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: P.mb }[P.view];
+  if (!P.pin || !data || P._anim === P.view) return;
+  P._anim = P.view;
+  var a = document.getElementById('app');
+  a.classList.add('anim'); setTimeout(function () { a.classList.remove('anim'); }, 1500);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [].forEach.call(a.querySelectorAll('.big'), function (el) {
+    var node = el.firstChild; if (!node || node.nodeType !== 3) return;
+    var txt = node.nodeValue, m = txt.match(/[\d.]+/); if (!m) return;
+    var to = Number(m[0].replace(/\./g, '')); if (!to) return;
+    var t0 = null;
+    function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - p, 3);
+      node.nodeValue = txt.replace(m[0], Math.round(to * e).toLocaleString('id-ID')); if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+};
 setInterval(function () { if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
