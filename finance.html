@@ -165,6 +165,21 @@ function render() {
   }
   html += '</div>';
 
+  // 4b. Transaksi kasir: admin bisa ganti metode bayar
+  var tl = (d.trxList || []).slice().reverse();
+  if (tl.length) {
+    html += '<div class="card"><div class="h">Transaksi kasir (' + tl.length + ')</div>' +
+      '<div class="muted" style="margin-bottom:6px">Salah input metode bayar? Ganti di sini. Kalau shift udah ditutup, rekap penjualannya ikut dibenerin.</div>';
+    (F.semua ? tl : tl.slice(0, 8)).forEach(function (t) {
+      html += '<div class="line"' + (t.batal ? ' style="opacity:.45;text-decoration:line-through"' : '') + '><div><b>#' + esc(t.no) + '</b> ' + esc(t.cust || '-') +
+        '<div class="muted">shift ' + esc(t.shift) + ' · ' + esc(t.jam) + ' · ' + rp(t.total) + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:6px"><span class="tag" style="background:' + (t.pay === 'QR' ? '#e6efff;color:#1d4ed8' : '#eef6ee;color:#1a7f37') + '">' + (t.pay === 'QR' ? 'QRIS' : 'CASH') + '</span>' +
+        (t.batal ? '' : '<button class="btn2" onclick="ubahBayar(\'' + esc(t.id) + '\',\'' + (t.pay === 'QR' ? 'CASH' : 'QR') + '\')"' + (F.busy ? ' disabled' : '') + '>→ ' + (t.pay === 'QR' ? 'Cash' : 'QRIS') + '</button>') + '</div></div>';
+    });
+    if (tl.length > 8) html += '<button class="btn2" style="width:100%;margin-top:8px" onclick="F.semua=!F.semua;render()">' + (F.semua ? 'Tampilkan lebih sedikit' : 'Lihat semua ' + tl.length + ' transaksi') + '</button>';
+    html += '</div>';
+  }
+
   // 5. Input final
   var fm = F.form, total = angka(fm.cash) + angka(fm.qr) + angka(fm.exp);
   html += '<div class="card"><div class="h">Omzet final (sesuai fisik)</div>';
@@ -215,6 +230,15 @@ function simpan() {
   F.busy = true; render();
   call('simpanFinal', [F.pin, data]).then(function (r) {
     F.busy = false; toast(r.update ? 'Omzet final diperbarui' : 'Omzet final tersimpan'); muat();
+  }).catch(gagal);
+}
+function ubahBayar(id, ke) {
+  var t = (F.d.trxList || []).filter(function (x) { return x.id === id; })[0]; if (!t) return;
+  var alasan = prompt('Ubah transaksi #' + t.no + ' (' + (t.cust || '-') + ', ' + rp(t.total) + ') dari ' + (t.pay === 'QR' ? 'QRIS' : 'CASH') + ' ke ' + (ke === 'QR' ? 'QRIS' : 'CASH') + '?\n\nCatatan (boleh kosong), lalu OK:', '');
+  if (alasan === null) return;
+  F.busy = true; render();
+  call('ubahBayar', [F.pin, id, ke, String(alasan).trim()]).then(function (r) {
+    F.busy = false; toast('Transaksi #' + t.no + ' jadi ' + (ke === 'QR' ? 'QRIS' : 'Cash') + (r.rekap ? ', rekap ikut dibenerin' : '')); muat();
   }).catch(gagal);
 }
 function masuk() { var v = document.getElementById('pin').value.trim(); if (!v) return; F.pin = v; F.err = ''; muat(); }
