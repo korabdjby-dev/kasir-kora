@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Pantau Kora</title>
+<title>Master Kora</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ab0808">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pantau Kora">
+<meta name="apple-mobile-web-app-title" content="Master Kora">
 <link rel="manifest" href="pantau.webmanifest">
 <link rel="icon" href="icon-pantau-192.png">
 <link rel="apple-touch-icon" href="icon-pantau-192.png">
@@ -20,7 +20,7 @@
   .app{max-width:480px;margin:0 auto;min-height:100vh}
   .top{background:#ab0808;color:#fbf4e6;padding:calc(16px + env(safe-area-inset-top)) 18px 18px}
   .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .logo{font-family:'Bowlby One',sans-serif;font-size:26px;line-height:1}
+  .logo{display:block;height:26px;width:auto}
   .small{font-size:12px;opacity:.85}
   .big{font-family:'Bowlby One',sans-serif;font-size:40px;line-height:1.05;margin-top:14px}
   .date{background:rgba(0,0,0,.22);border:0;color:#fbf4e6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}
@@ -86,14 +86,15 @@ function call(fn, args) {
 function render() {
   var a = document.getElementById('app');
   if (!P.pin) {
-    a.innerHTML = '<div class="top"><div class="logo">KORA</div><div class="small">Pantau penjualan</div></div>' +
+    a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">Master Kora</div></div>' +
       '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
       '<div class="err">' + esc(P.err) + '</div></div>';
     return;
   }
   if (P.view === 'bulan') { renderBulan(a); return; }
+  if (P.view === 'divide') { renderDivide(a); return; }
   var d = P.data;
-  var top = '<div class="top"><div class="row"><div><div class="logo">KORA</div><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
     '<input class="date" type="date" value="' + P.tgl + '" max="' + today() + '" onchange="gantiTgl(this.value)"></div>' + tabs() +
     '<div class="small" style="margin-top:12px">' + esc(namaHari(P.tgl)) + (P.tgl === today() ? ' · hari ini' : '') + '</div>' +
@@ -142,15 +143,48 @@ function render() {
 
 function tabs() {
   return '<div class="tabs"><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
-    '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button></div>';
+    '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button>' +
+    '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button></div>';
 }
 function ganti(v) { P.view = v; render(); muat(); }
 function bulanIni() { return today().slice(0, 7); }
 function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
 
+function rpNum(s) { return Number(String(s || '').replace(/[^\d-]/g, '')) || 0; }
+function renderDivide(a) {
+  var d = P.dv;
+  var tot = d ? d.pos.filter(function (p) { return /^TOTAL/i.test(p.pos); })[0] : null;
+  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+    (d ? 'Update ' + esc(P.dvUpdate) : 'Memuat…') + '</div></div></div>' + tabs() +
+    '<div class="small" style="margin-top:12px">Divide · ' + esc(d ? d.catatan : '') + '</div>' +
+    '<div class="big">' + esc(tot ? tot.sisa : 'Rp0') + '</div><div class="small">sisa saldo semua pos</div>' +
+    '<div class="split"><div class="pill"><span class="small">Total masuk</span><b>' + esc(tot ? tot.masuk : '-') + '</b></div>' +
+    '<div class="pill"><span class="small">Total keluar</span><b>' + esc(tot ? tot.keluar : '-') + '</b></div></div></div>';
+  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+  var html = top + '<div class="wrap"><div class="card"><div class="h">Saldo per pos</div>';
+  d.pos.forEach(function (p) {
+    if (/^TOTAL/i.test(p.pos)) return;
+    var masuk = rpNum(p.masuk) + rpNum(p.saldoAwal), sisa = rpNum(p.sisa), pct = masuk ? Math.max(0, Math.min(100, Math.round(sisa / masuk * 100))) : 0;
+    html += '<div style="margin-bottom:12px"><div class="row"><b>' + esc(p.pos) + '</b><b>' + esc(p.sisa) + '</b></div>' +
+      '<div class="row muted"><span>jatah ' + esc(p.jatah) + ' · masuk ' + esc(p.masuk) + '</span><span>keluar ' + esc(p.keluar) + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  html += '</div>';
+  var H = d.header || [], lab = function (i, f) { return String(H[i] || '').trim() || f; };
+  html += '<div class="card"><div class="h">Setoran per tanggal</div>';
+  d.harian.slice().reverse().forEach(function (r) {
+    var cek = String(r[9] || ''), warna = /KURANG/i.test(cek) ? 'background:#ffd9d9' : (/SEPI/i.test(cek) ? 'background:#ffe7b3' : '');
+    html += '<div class="line"><div><b>' + esc(r[0]) + '</b> <span class="tag" style="' + warna + '">' + esc(cek || '-') + '</span>' +
+      '<div class="muted">' + lab(1, 'Cash') + ' ' + esc(r[1]) + ' · ' + lab(2, 'QRIS') + ' ' + esc(r[2]) + '</div></div>' +
+      '<div style="text-align:right"><b>' + esc(r[3]) + '</b><div class="muted">' + lab(8, 'sisa') + ' ' + esc(r[8]) + '</div></div></div>';
+  });
+  html += '</div><div class="muted" style="text-align:center">Data dari sheet DIVIDE di MANAGEMENT KORA. Setoran diinput admin lewat Kora Finance.<br><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
+  a.innerHTML = html;
+}
+
 function renderBulan(a) {
   var d = P.bln, cur = d && d.bulan[0];
-  var top = '<div class="top"><div class="row"><div><div class="logo">KORA</div><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
     '<input class="date" type="month" value="' + P.ym + '" max="' + bulanIni() + '" onchange="gantiBln(this.value)"></div>' + tabs() +
     '<div class="small" style="margin-top:12px">' + esc(blnNama(P.ym, true)) + (P.ym === bulanIni() ? ' · s/d hari ini' : '') + '</div>' +
@@ -225,6 +259,17 @@ function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()
 
 function muat(cekLogin) {
   if (!P.pin) return;
+  if (P.view === 'divide') {
+    call('getDivide', [P.pin]).then(function (d) {
+      if (cekLogin) localStorage.setItem('kp_pin', P.pin);
+      if (P.view !== 'divide') return;
+      P.dv = d; P.dvUpdate = new Date().toTimeString().slice(0, 8); P.online = true; render();
+    }).catch(function (e) {
+      if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
+      P.online = false; render();
+    });
+    return;
+  }
   if (P.view === 'bulan') {
     if (P.ikutBulanIni && P.ym !== bulanIni()) { P.ym = bulanIni(); P.bln = null; }
     var ym = P.ym;

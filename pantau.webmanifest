@@ -1,6 +1,6 @@
 {
- "name": "Pantau Kora",
- "short_name": "Pantau Kora",
+ "name": "Master Kora",
+ "short_name": "Master Kora",
  "start_url": "./pantau.html",
  "scope": "./",
  "id": "./pantau.html",
@@ -17,13 +17,8 @@
   {
    "src": "icon-pantau-512.png",
    "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "icon-pantau-maskable-512.png",
-   "sizes": "512x512",
    "type": "image/png",
-   "purpose": "maskable"
+   "purpose": "any maskable"
   }
  ]
 }

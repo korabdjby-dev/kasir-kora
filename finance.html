@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora Finance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kora Finance">
+<link rel="manifest" href="finance.webmanifest">
+<link rel="icon" href="icon-finance-192.png">
+<link rel="apple-touch-icon" href="icon-finance-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fbf4e6;color:#1d1410;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input,select,textarea{font-family:inherit}
+  .app{max-width:520px;margin:0 auto;min-height:100vh}
+  .top{background:#1d1410;color:#fbf4e6;padding:calc(16px + env(safe-area-inset-top)) 18px 16px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .logo{display:block;height:26px;width:auto}
+  .small{font-size:12px;opacity:.85}
+  .sel{display:flex;gap:8px;margin-top:12px}
+  .sel input,.sel select{flex:1;background:rgba(255,255,255,.12);border:0;color:#fbf4e6;border-radius:10px;padding:10px;font-size:15px;font-weight:600}
+  .sel select option{color:#1d1410}
+  .sel input::-webkit-calendar-picker-indicator{filter:invert(1)}
+  .wrap{padding:14px 16px 60px;display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff;border:1.5px solid #eadcc4;border-radius:16px;padding:14px}
+  .h{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#ab0808;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .k{background:#fbf4e6;border-radius:12px;padding:10px;text-align:center}
+  .k b{display:block;font-size:17px}
+  .k span{font-size:11px;color:#6b5a4a}
+  .line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f3ead9;font-size:14px}
+  .line:last-child{border-bottom:0}
+  .muted{color:#8a7864;font-size:12px}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef6ee;color:#1a7f37;white-space:nowrap}
+  .tag.bocor{background:#ffd9d9;color:#ab0808}.tag.cek{background:#ffe7b3;color:#8a5a00}.tag.info{background:#f1ece4;color:#8a7864}
+  .warn{background:#fff4dc;border:1.5px solid #f0c66b;border-radius:12px;padding:10px;font-size:13px}
+  .bad{background:#ffe9e9;border:1.5px solid #f0a0a0;border-radius:12px;padding:10px;font-size:13px}
+  .good{background:#eef6ee;border:1.5px solid #9fd0a8;border-radius:12px;padding:10px;font-size:13px}
+  label.l{display:block;font-size:12px;font-weight:700;color:#5c4b44;margin:10px 0 4px}
+  .inp{width:100%;padding:12px;border:1.5px solid #eadcc4;border-radius:12px;font-size:17px;background:#fff}
+  textarea.inp{font-size:14px;min-height:70px}
+  .btn{width:100%;background:#ab0808;color:#fbf4e6;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;margin-top:12px}
+  .btn:disabled{opacity:.5}
+  .btn2{background:#fff;color:#ab0808;border:1.5px solid #ab0808;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+  .login{padding:18px;display:flex;flex-direction:column;gap:12px}
+  .login input{width:100%;padding:14px;border:1.5px solid #eadcc4;border-radius:12px;font-size:20px;text-align:center;letter-spacing:6px}
+  .err{color:#ab0808;font-size:13px;text-align:center}
+  .foto{width:100%;border-radius:12px;margin-top:8px;border:1px solid #eadcc4}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1410;color:#fbf4e6;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast hide" id="toast"></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+var F = { pin: localStorage.getItem('kf_pin') || '', err: '', tgl: '', rayon: localStorage.getItem('kf_rayon') || 'BJB2', rayons: ['BJB1', 'BJB2', 'BJB3', 'BJB4', 'BJB5'],
+  d: null, loading: false, form: {}, foto: {}, busy: false };
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function defaultTgl() { var d = new Date(); if (d.getHours() < 8) d.setDate(d.getDate() - 1); return iso(d); }  // lewat tengah malam = closing kemarin
+function rp(n) { return (n < 0 ? '-Rp' : 'Rp') + Math.abs(Math.round(Number(n || 0))).toLocaleString('id-ID'); }
+function angka(v) { return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function namaHari(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.add('hide'); }, 2800); }
+function call(fn, args) {
+  return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || 'Gagal'); return res.data; });
+}
+function gagal(e) {
+  if (/PIN/i.test(e.message)) { localStorage.removeItem('kf_pin'); F.pin = ''; F.err = 'PIN salah'; render(); return; }
+  F.loading = false; F.busy = false; render(); toast(e.message || 'Gagal, cek sinyal');
+}
+
+function render() {
+  var a = document.getElementById('app');
+  if (!F.pin) {
+    a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · khusus admin</div></div>' +
+      '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
+      '<div class="err">' + esc(F.err) + '</div></div>';
+    return;
+  }
+  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · closing harian</div></div>' +
+    '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" onclick="muat()">↻</button></div>' +
+    '<div class="sel"><input type="date" value="' + F.tgl + '" onchange="F.tgl=this.value;muat()">' +
+    '<select onchange="F.rayon=this.value;localStorage.setItem(\'kf_rayon\',this.value);muat()">' +
+    F.rayons.map(function (r) { return '<option' + (r === F.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
+    '<div class="small" style="margin-top:8px">' + esc(namaHari(F.tgl)) + '</div></div>';
+  var d = F.d;
+  if (F.loading || !d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">' + (F.loading ? 'Memuat data…' : '') + '</div></div>'; return; }
+  var html = top + '<div class="wrap">';
+  var adaData = d.sumber || d.expense.length || d.stok.some(function (s) { return s.pakai != null; });
+  if (!adaData) html += '<div class="warn">Belum ada data penjualan, stok, atau expense untuk ' + esc(F.rayon) + ' di tanggal ini.</div>';
+  if (d.sumber && d.sumber.indexOf('belum') >= 0) html += '<div class="warn">⚠️ Shift belum ditutup di Kora POS. Angka di bawah dari transaksi kasir sementara.</div>';
+
+  // 1. Sistem
+  html += '<div class="card"><div class="h">Penjualan menurut sistem</div><div class="grid">' +
+    '<div class="k"><b>' + rp(d.omzMenu) + '</b><span>omzet menu</span></div>' +
+    '<div class="k"><b>' + rp(d.cash) + '</b><span>cash</span></div>' +
+    '<div class="k"><b>' + rp(d.qr) + '</b><span>QRIS</span></div></div>' +
+    '<div class="line" style="margin-top:8px"><span>Cup terjual</span><b>' + d.cup + '</b></div>' +
+    (d.trx.n ? '<div class="line"><span>Transaksi di kasir</span><b>' + d.trx.n + (d.trx.batal ? ' <span class="muted">(' + d.trx.batal + ' batal)</span>' : '') + '</b></div>' : '') +
+    (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000 ? '<div class="muted">Cash+QRIS dilaporkan beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>' : '') +
+    '</div>';
+
+  // 2. Expense
+  html += '<div class="card"><div class="h">Expense crew</div>';
+  if (!d.expense.length) html += '<div class="muted">Belum ada expense yang diinput crew.</div>';
+  d.expense.forEach(function (e) {
+    html += '<div class="line"><div><b>Shift ' + esc(e.shift) + '</b> <span class="muted">' + esc(e.nama) + '</span>' +
+      '<div class="muted">makan ' + rp(e.makan) + ' · es ' + rp(e.es) + ' · dll ' + rp(e.dll) + (e.notes ? ' (' + esc(e.notes) + ')' : '') + '</div></div><b>' + rp(e.total) + '</b></div>';
+  });
+  html += '<div class="line"><b>Total expense</b><b>' + rp(d.expTotal) + '</b></div>' +
+    '<div class="line"><span>Cash yang harusnya disetor</span><b>' + rp(d.cash - d.expTotal) + '</b></div></div>';
+
+  // 3. Bukti QR
+  html += '<div class="card"><div class="h">Bukti QRIS dari crew</div>';
+  if (!d.bukti.length) html += '<div class="' + (d.qr ? 'bad' : 'muted') + '">' + (d.qr ? 'Belum ada foto bukti QRIS, padahal ada QRIS ' + rp(d.qr) + '.' : 'Tidak ada QRIS / belum ada foto.') + '</div>';
+  d.bukti.forEach(function (b) {
+    var f = F.foto[b.id];
+    html += '<div style="margin-bottom:10px"><div class="row"><span><b>Shift ' + esc(b.shift) + '</b> · ' + esc(b.nama) + ' · ' + esc(b.waktu) + '</span>' +
+      (f ? '' : '<button class="btn2" onclick="lihat(\'' + esc(b.id) + '\')">' + (F.foto[b.id] === 0 ? 'Memuat…' : 'Lihat') + '</button>') + '</div>' +
+      '<div class="muted">QRIS di kasir saat itu: ' + rp(b.qr) + '</div>' +
+      (f ? '<img class="foto" src="data:' + f.mime + ';base64,' + f.b64 + '" alt="Bukti QRIS">' : '') + '</div>';
+  });
+  html += '</div>';
+
+  // 4. Stok
+  var bocor = d.stok.filter(function (s) { return s.status === 'bocor'; }), cek = d.stok.filter(function (s) { return s.status === 'cek'; });
+  html += '<div class="card"><div class="h">Cek stok: pemakaian vs resep</div>';
+  if (!d.stokShift.length) html += '<div class="muted">Belum ada data stok IN/OUT.</div>';
+  else {
+    if (!d.stokLengkap) html += '<div class="warn" style="margin-bottom:8px">Ada shift yang belum input stok OUT: ' +
+      d.stokShift.filter(function (s) { return !s.adaOut; }).map(function (s) { return 'shift ' + s.shift; }).join(', ') + '. Pemakaian shift itu belum dihitung.</div>';
+    html += bocor.length ? '<div class="bad" style="margin-bottom:8px">🔴 ' + bocor.length + ' bahan terpakai jauh lebih banyak dari resep: ' + bocor.map(function (s) { return s.item; }).join(', ') + '</div>'
+      : '<div class="good" style="margin-bottom:8px">✅ Nggak ada bahan yang kepakai berlebihan.</div>';
+    html += '<div class="muted" style="margin-bottom:6px">Pakai = semua IN − OUT. Seharusnya = cup terjual × resep × faktor real.</div>';
+    d.stok.forEach(function (s) {
+      if (s.pakai == null && s.harus == null) return;
+      var lbl = { ok: 'aman', bocor: 'bocor', cek: 'cek', info: 'info' }[s.status];
+      html += '<div class="line"><div><b>' + esc(s.item) + '</b> <span class="tag ' + s.status + '">' + lbl + '</span></div>' +
+        '<div style="text-align:right">pakai <b>' + (s.pakai == null ? '–' : s.pakai.toLocaleString('id-ID')) + '</b>' +
+        '<div class="muted">' + (s.pakai != null && s.pakai < 0 ? 'minus: stok IN belum lengkap?' : 'seharusnya ' + (s.harus == null ? 'tidak ada resep' : s.harus.toLocaleString('id-ID'))) + '</div></div></div>';
+    });
+    if (cek.length) html += '<div class="muted" style="margin-top:6px">"cek" = kepakai jauh lebih sedikit dari resep, mungkin resep nggak diikutin atau salah timbang.</div>';
+  }
+  html += '</div>';
+
+  // 5. Input final
+  var fm = F.form, total = angka(fm.cash) + angka(fm.qr) + angka(fm.exp);
+  html += '<div class="card"><div class="h">Omzet final (sesuai fisik)</div>';
+  if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + ': cash ' + rp(d.final.cash) + ' · QRIS ' + rp(d.final.qr) + ' · expense ' + rp(d.final.expenses) + '. Simpan lagi akan mengganti angka ini.</div>';
+  html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="F.form.cash=this.value;hitung()" placeholder="contoh 850000">' +
+    '<label class="l" for="fq">QRIS (sesuai bukti)</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="F.form.qr=this.value;hitung()">' +
+    '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="F.form.exp=this.value;hitung()">' +
+    '<label class="l" for="fn">Catatan (opsional)</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
+    '<div id="hitung" style="margin-top:10px">' + hitungHtml() + '</div>' +
+    '<button class="btn" onclick="simpan()"' + (F.busy ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : 'Simpan ke DIVIDE') + '</button>' +
+    '<div class="muted" style="margin-top:8px">Tersimpan ke tab EXPENSES di MANAGEMENT KORA, lalu otomatis kebagi di DIVIDE.</div></div>';
+  if (d.log.length) html += '<div class="card"><div class="h">Catatan sebelumnya</div>' + d.log.map(function (l) { return '<div class="line"><span>' + esc(l.catatan) + '</span><span class="muted">' + esc(l.waktu) + '</span></div>'; }).join('') + '</div>';
+  html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
+  a.innerHTML = html;
+}
+function hitungHtml() {
+  var d = F.d, fm = F.form; if (!d) return '';
+  var cash = angka(fm.cash), qr = angka(fm.qr), exp = angka(fm.exp), total = cash + qr + exp;
+  if (!fm.cash && !fm.qr) return '';
+  var sel = total - d.omzMenu, selU = (cash + exp) - d.cash, selQ = qr - d.qr;
+  var row = function (l, v) { return '<div class="line"><span>' + l + '</span><b style="color:' + (Math.abs(v) < 1000 ? '#1a7f37' : (v < 0 ? '#ab0808' : '#8a5a00')) + '">' + (Math.abs(v) < 1000 ? 'pas' : rp(v)) + '</b></div>'; };
+  return '<div class="line"><span>Total (cash + QRIS + expense)</span><b>' + rp(total) + '</b></div>' +
+    row('Selisih vs omzet menu', sel) + row('Selisih cash vs laporan crew', selU) + row('Selisih QRIS vs kasir', selQ);
+}
+function hitung() { var h = document.getElementById('hitung'); if (h) h.innerHTML = hitungHtml(); }
+
+function muat() {
+  F.loading = true; F.d = null; F.foto = {}; render();
+  var tgl = F.tgl, ry = F.rayon;
+  call('getFinance', [F.pin, tgl, ry]).then(function (d) {
+    localStorage.setItem('kf_pin', F.pin);
+    if (tgl !== F.tgl || ry !== F.rayon) return;
+    F.d = d; F.loading = false;
+    F.form = d.final ? { cash: String(d.final.cash), qr: String(d.final.qr), exp: String(d.final.expenses), catatan: '' }
+      : { cash: '', qr: d.qr ? String(d.qr) : '', exp: String(d.expTotal || 0), catatan: '' };
+    render();
+  }).catch(gagal);
+}
+function lihat(id) {
+  F.foto[id] = 0; render();
+  call('getBuktiImg', [F.pin, id]).then(function (f) { F.foto[id] = f; render(); }).catch(function (e) { delete F.foto[id]; gagal(e); });
+}
+function simpan() {
+  var fm = F.form, d = F.d;
+  if (!String(fm.cash || '').trim() || !String(fm.qr || '').trim()) return toast('Isi cash fisik dan QRIS (kalau nggak ada tulis 0)');
+  var data = { tanggal: F.tgl, rayon: F.rayon, cash: angka(fm.cash), qr: angka(fm.qr), expenses: angka(fm.exp), catatan: String(fm.catatan || '').trim(), omzSistem: d.omzMenu };
+  if (!confirm('Simpan omzet final ' + F.rayon + ' ' + F.tgl + '?\nCash ' + rp(data.cash) + ' · QRIS ' + rp(data.qr) + ' · Expense ' + rp(data.expenses))) return;
+  F.busy = true; render();
+  call('simpanFinal', [F.pin, data]).then(function (r) {
+    F.busy = false; toast(r.update ? 'Omzet final diperbarui' : 'Omzet final tersimpan'); muat();
+  }).catch(gagal);
+}
+function masuk() { var v = document.getElementById('pin').value.trim(); if (!v) return; F.pin = v; F.err = ''; muat(); }
+function keluar() { localStorage.removeItem('kf_pin'); F.pin = ''; F.d = null; render(); }
+
+F.tgl = defaultTgl();
+render();
+if (F.pin) muat();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

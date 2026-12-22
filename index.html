@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Kasir Kora</title>
+<title>Kora POS</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kora POS">
 <meta name="theme-color" content="#ab0808">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -16,7 +18,7 @@
   .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
   .top{background:#ab0808;color:#fbf4e6;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
   .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .logo{font-family:'Bowlby One',sans-serif;font-size:28px;line-height:1;letter-spacing:1px}
+  .logo{display:block;height:28px;width:auto}
   .h{font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1}
   .small{font-size:12px;opacity:.85}
   .stats{display:flex;gap:8px}
@@ -137,7 +139,7 @@ function render() {
 function header(title, sub, back) {
   var st = stats(), sync = S.queue.length ? (S.queue.length + ' belum terkirim') : 'tersimpan';
   return '<div class="top"><div class="row">' +
-    (back ? '<button class="pill" style="background:rgba(0,0,0,.22);color:#fbf4e6;border:0;min-width:44px;padding:0 12px" onclick="go(\'' + back + '\')" aria-label="Kembali">‹</button>' : '<div class="logo">KORA</div>') +
+    (back ? '<button class="pill" style="background:rgba(0,0,0,.22);color:#fbf4e6;border:0;min-width:44px;padding:0 12px" onclick="go(\'' + back + '\')" aria-label="Kembali">‹</button>' : '<img class="logo" src="logo.png" alt="KORA">') +
     '<div style="flex:1;' + (back ? '' : 'text-align:right') + '">' + (title ? '<div class="h">' + title + '</div>' : '') +
     '<div class="small">' + esc(sub || (S.shift.rayon + ' · ' + S.shift.nama + ' · shift ' + S.shift.shift)) + '</div></div>' +
     '<span class="sync">' + sync + '</span></div>' +
@@ -147,7 +149,7 @@ function header(title, sub, back) {
     '</div>';
 }
 function loginView() {
-  return '<div class="top"><div class="logo">KORA</div><div class="small">Kasir</div></div>' +
+  return '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">POS</div></div>' +
     '<div class="body"><div class="card"><label class="lbl" for="pin">PIN kasir</label>' +
     '<input class="inp" id="pin" type="password" inputmode="numeric" value="' + esc(S.pin) + '"></div>' +
     '<button class="btn" onclick="login()">Masuk</button></div>';
@@ -157,7 +159,7 @@ function shiftView() {
   var target = weekend ? S.setup.targetWeekend : S.setup.targetWeekday;
   var opts = S.setup.team.map(function (t) { return '<option value="' + esc(t.rayon) + '"' + (t.rayon === 'BJB2' ? ' selected' : '') + '>' + esc(t.rayon) + '</option>'; }).join('');
   var nm = (S.setup.team.filter(function (t) { return t.rayon === 'BJB2'; })[0] || {}).nama || '';
-  return '<div class="top"><div class="logo">KORA</div><div class="small">Buka shift</div></div><div class="body">' +
+  return '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">Buka shift</div></div><div class="body">' +
     '<div class="card"><label class="lbl" for="rayon">Rayon</label><select class="inp" id="rayon" onchange="isiNama()">' + opts + '</select>' +
     '<label class="lbl" for="nama">Nama (kepala shift)</label><input class="inp" id="nama" value="' + esc(nm) + '">' +
     '<label class="lbl" for="shiftno">Shift</label><select class="inp" id="shiftno"><option>1</option><option selected>2</option></select>' +
@@ -261,6 +263,36 @@ function expenseCard() {
     f('makan', 'Uang makan', 'contoh 40000', 'numeric') + f('es', 'Es batu', 'contoh 15000', 'numeric') +
     f('dll', 'DLL (lain-lain)', 'contoh 0', 'numeric') + f('notes', 'Notes DLL', 'wajib kalau DLL lebih dari 0', '') + '</div>';
 }
+function buktiCard() {
+  var qr = stats().qr; if (!qr) return '';
+  var n = S.shift.bukti || 0;
+  return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b></span>' +
+    '<label class="btn" style="min-height:48px;display:flex;align-items:center;justify-content:center;background:' + (n ? '#fff;color:#ab0808;border:1.5px solid #ab0808' : '#ab0808') + '">' +
+    (S.upBukti ? 'Mengirim foto...' : (n ? '+ Tambah foto lagi' : 'Ambil / pilih foto')) +
+    '<input type="file" accept="image/*" style="display:none" onchange="pilihBukti(this)"' + (S.upBukti ? ' disabled' : '') + '></label>' +
+    (n ? '<span class="ok">✓ ' + n + ' foto terkirim</span>' : '<span class="warn">Wajib sebelum tutup shift</span>') + '</div>';
+}
+function kecilkan(file, max, q, cb) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    cb(c.toDataURL('image/jpeg', q).split(',')[1]);
+  };
+  img.onerror = function () { S.upBukti = false; render(); toast('Foto tidak bisa dibaca'); };
+  img.src = url;
+}
+function pilihBukti(inp) {
+  var f = inp.files && inp.files[0]; if (!f || S.upBukti) return;
+  S.upBukti = true; render(); toast('Mengirim foto bukti QRIS...');
+  kecilkan(f, 1400, 0.72, function (b64) {
+    var info = { tanggal: S.shift.tanggal, rayon: S.shift.rayon, nama: S.shift.nama, shift: S.shift.shift, qr: stats().qr };
+    call('uploadBukti', [S.pin, info, b64, 'image/jpeg'], function () {
+      S.upBukti = false; S.shift.bukti = (S.shift.bukti || 0) + 1; save(); render(); toast('Bukti QRIS terkirim');
+    }, function (e) { S.upBukti = false; render(); toast('Gagal kirim foto: ' + (e.message || 'cek sinyal')); });
+  });
+}
 function angka(v) { return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0; }
 function stokView(jenis) {
   var items = S.setup.stokItems || [];
@@ -269,7 +301,7 @@ function stokView(jenis) {
     '<div class="two">' + items.map(function (it, i) {
       return '<div class="card" style="padding:10px"><label class="lbl" for="stk' + i + '">' + esc(it) + '</label>' +
         '<input class="inp" style="min-height:46px;font-size:16px" id="stk' + i + '" inputmode="decimal" value="' + esc(S.stok[it] == null ? '' : S.stok[it]) + '" oninput="S.stok[\'' + esc(it) + '\']=this.value"></div>';
-    }).join('') + '</div>' + (jenis === 'OUT' ? expenseCard() : '') + '</div>' +
+    }).join('') + '</div>' + (jenis === 'OUT' ? buktiCard() + expenseCard() : '') + '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="kirimStok(\'' + jenis + '\')">' +
     (jenis === 'IN' ? 'Simpan stok IN &amp; buka kasir' : 'Simpan stok OUT &amp; tutup shift') + '</button></div>';
 }
@@ -296,6 +328,7 @@ function kirimStok(jenis) {
     if (kurang.length) return toast('Expense crew belum lengkap (yang nggak ada tulis 0)');
     exp = { makan: angka(S.exp.makan), es: angka(S.exp.es), dll: angka(S.exp.dll), notes: String(S.exp.notes || '').trim() };
     if (exp.dll > 0 && !exp.notes) return toast('Isi Notes DLL: buat apa pengeluaran lain-lainnya');
+    if (stats().qr > 0 && !(S.shift.bukti > 0)) return toast('Upload foto bukti QRIS dulu');
   }
   if (S.busy) return; S.busy = true; toast('Mengirim stok ' + jenis + '...');
   call('simpanStok', [S.pin, S.shift, jenis, nilai], function () {
