@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora Bar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kora Bar">
+<link rel="manifest" href="bar.webmanifest">
+<link rel="icon" href="icon-bar-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#1d1410;color:#fbf4e6;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  .top{background:#ab0808;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+  .logo{height:24px}
+  .top .t{font-weight:800;font-size:13px;letter-spacing:1px}
+  .top .r{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px}
+  .top select{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 8px;font-weight:700;font-size:14px}
+  .top select option{color:#1d1410}
+  .dot{width:9px;height:9px;border-radius:50%;background:#7CFC9A;display:inline-block}
+  .dot.off{background:#ffb02e}
+  .sum{padding:10px 14px;font-size:14px;opacity:.85;display:flex;gap:16px}
+  .sum b{font-size:20px;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0 12px 40px}
+  .c{background:#fbf4e6;color:#1d1410;border-radius:16px;padding:12px 14px;border-left:8px solid #1a7f37;animation:in .4s}
+  .c.lama{border-left-color:#e08a00}.c.telat{border-left-color:#ab0808}
+  .c.baru{box-shadow:0 0 0 4px #ffd23f}
+  .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .no{font-family:'Bowlby One',sans-serif;font-size:30px;line-height:1}
+  .nm{font-weight:800;font-size:16px;margin-top:2px;word-break:break-word}
+  .jm{font-size:12px;color:#6b5a4a;text-align:right}
+  .jm b{display:block;font-size:15px;color:#1d1410}
+  .it{margin-top:8px;border-top:1.5px dashed #e3d4ba;padding-top:6px}
+  .it div{display:flex;gap:10px;font-size:18px;font-weight:700;padding:3px 0}
+  .it span{min-width:30px;color:#ab0808}
+  .kosong{text-align:center;padding:80px 20px;opacity:.7;font-size:18px}
+  .login{max-width:360px;margin:40px auto;padding:0 18px;display:flex;flex-direction:column;gap:12px}
+  .login input{font-size:22px;letter-spacing:6px;text-align:center;padding:14px;border-radius:12px;border:0}
+  .btn{background:#ab0808;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800}
+  .err{color:#ff8a8a;text-align:center;min-height:18px}
+  @keyframes in{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+var B = { pin: localStorage.getItem('kb_pin') || '', rayon: localStorage.getItem('kb_rayon') || 'BJB2', rayons: ['BJB1','BJB2','BJB3','BJB4','BJB5'],
+  list: [], seen: null, baru: {}, online: true, update: '', err: '', timer: null, busy: false };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function call(fn, args) {
+  return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || 'Gagal'); return res.data; });
+}
+function bunyi() {
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    var c = B.ac || (B.ac = new A()); var o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .5);
+    o.start(); o.stop(c.currentTime + .5);
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(200);
+}
+function layarNyala() {
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { B.wl = w; }).catch(function () {}); } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { layarNyala(); muat(); } });
+
+function muat() {
+  if (!B.pin || B.busy) return;
+  B.busy = true;
+  call('getAntrian', [B.pin, B.rayon]).then(function (d) {
+    B.busy = false; B.online = true; B.update = d.update;
+    var ada = false;
+    d.list.forEach(function (o) {
+      if (B.seen && !B.seen[o.id]) { B.baru[o.id] = Date.now(); ada = true; }
+    });
+    B.seen = {}; d.list.forEach(function (o) { B.seen[o.id] = 1; });
+    B.list = d.list;
+    if (ada) bunyi();
+    render();
+  }).catch(function (e) {
+    B.busy = false;
+    if (/PIN/i.test(e.message)) { localStorage.removeItem('kb_pin'); B.pin = ''; B.err = 'PIN salah'; }
+    else B.online = false;
+    render();
+  });
+}
+function mulai() { clearInterval(B.timer); B.timer = setInterval(muat, 4000); muat(); layarNyala(); }
+function masuk() {
+  var v = document.getElementById('pin').value.trim(); if (!v) return;
+  B.pin = v; localStorage.setItem('kb_pin', v); B.err = ''; B.seen = null; render(); mulai();
+}
+function ganti(r) { B.rayon = r; localStorage.setItem('kb_rayon', r); B.seen = null; B.list = []; render(); muat(); }
+
+function render() {
+  var a = document.getElementById('app');
+  if (!B.pin) {
+    a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><span class="t">BAR</span></div>' +
+      '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
+      '<div class="err">' + esc(B.err) + '</div></div>';
+    return;
+  }
+  var now = Date.now(), cup = 0;
+  Object.keys(B.baru).forEach(function (k) { if (now - B.baru[k] > 20000) delete B.baru[k]; });
+  var kartu = B.list.map(function (o) {
+    cup += o.cup;
+    var mnt = Math.max(0, Math.floor((now - o.t) / 60000));
+    var cls = (mnt >= 10 ? ' telat' : mnt >= 5 ? ' lama' : '') + (B.baru[o.id] ? ' baru' : '');
+    var it = Object.keys(o.items).map(function (k) { return '<div><span>' + esc(o.items[k]) + '×</span>' + esc(k) + '</div>'; }).join('');
+    return '<div class="c' + cls + '"><div class="hd"><div><div class="no">#' + esc(o.no) + '</div><div class="nm">' + esc(o.cust || '-') + '</div></div>' +
+      '<div class="jm"><b>' + (mnt ? mnt + ' mnt' : 'baru') + '</b>' + esc(o.jam) + '</div></div><div class="it">' + it + '</div></div>';
+  }).join('');
+  a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><span class="t">BAR</span><div class="r">' +
+    '<span class="dot' + (B.online ? '' : ' off') + '"></span>' + (B.online ? esc(B.update) : 'sinyal putus') +
+    '<select onchange="ganti(this.value)">' + B.rayons.map(function (r) { return '<option' + (r === B.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="sum"><div><b>' + B.list.length + '</b> order nunggu</div><div><b>' + cup + '</b> cup</div></div>' +
+    (B.list.length ? '<div class="grid">' + kartu + '</div>' : '<div class="kosong">Belum ada antrean ☕</div>');
+}
+document.addEventListener('click', function () { try { if (!B.ac) B.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (B.ac && B.ac.state === 'suspended') B.ac.resume(); layarNyala(); });
+render(); if (B.pin) mulai();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
