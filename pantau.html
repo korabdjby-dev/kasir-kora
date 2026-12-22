@@ -93,6 +93,7 @@ function render() {
   }
   if (P.view === 'bulan') { renderBulan(a); return; }
   if (P.view === 'divide') { renderDivide(a); return; }
+  if (P.view === 'member') { renderMember(a); return; }
   var d = P.data;
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
@@ -144,7 +145,8 @@ function render() {
 function tabs() {
   return '<div class="tabs"><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
     '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button>' +
-    '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button></div>';
+    '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button>' +
+    '<button class="' + (P.view === 'member' ? 'on' : '') + '" onclick="ganti(\'member\')">Member</button></div>';
 }
 function ganti(v) { P.view = v; render(); muat(); }
 function bulanIni() { return today().slice(0, 7); }
@@ -182,6 +184,41 @@ function renderDivide(a) {
   a.innerHTML = html;
 }
 
+function rpx(n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); }
+function renderMember(a) {
+  var d = P.mb;
+  var pct = d && d.omzet ? Math.round(d.omzetMember / d.omzet * 100) : 0;
+  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+    (d ? 'Update ' + esc(d.update) : 'Memuat…') + '</div></div></div>' + tabs() +
+    '<div class="small" style="margin-top:12px">Member Kora</div>' +
+    '<div class="big">' + (d ? d.total.toLocaleString('id-ID') : '-') + ' <span style="font-size:18px">member</span></div>' +
+    '<div class="split"><div class="pill"><span class="small">Baru minggu ini</span><b>' + (d ? d.baruMinggu : '-') + '</b></div>' +
+    '<div class="pill"><span class="small">Baru bulan ini</span><b>' + (d ? d.baruBulan : '-') + '</b></div>' +
+    '<div class="pill"><span class="small">Omzet member</span><b>' + pct + '%</b></div></div></div>';
+  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+  var html = top + '<div class="wrap">';
+  html += '<div class="card"><div class="h">Bulan ini</div>' +
+    '<div class="line"><span>Omzet dari member</span><b>' + rpx(d.omzetMember) + ' <span class="muted">dari ' + rpx(d.omzet) + '</span></b></div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="line"><span>Transaksi member</span><b>' + d.trxMember + '</b></div>' +
+    '<div class="line"><span>Reward ditukar</span><b>' + d.reward + ' cup · HPP ' + rpx(d.hppReward) + '</b></div></div>';
+  html += '<div class="card"><div class="h">Utang poin</div>' +
+    '<div class="line"><span>Poin beredar</span><b>' + d.poinBeredar.toLocaleString('id-ID') + ' poin</b></div>' +
+    '<div class="line"><span>Perkiraan biaya bahan kalau semua ditukar</span><b>' + rpx(d.hppBeredar) + '</b></div>' +
+    '<div class="muted">Poin hangus otomatis kalau member ' + d.cfg.hangusHari + ' hari nggak transaksi.</div></div>';
+  if (d.alarm.length) html += '<div class="card" style="border-color:#ab0808"><div class="h">⚠️ Cek, transaksi nggak wajar</div>' + d.alarm.slice(0, 10).map(function (x) {
+    return '<div class="line"><span><b>' + esc(x.nama) + '</b><div class="muted">' + esc(x.hp) + ' · ' + esc(x.tgl) + '</div></span><b>' + x.n + '× sehari</b></div>'; }).join('') +
+    '<div class="muted">Member yang transaksi 3× atau lebih dalam sehari. Bisa wajar (pelanggan setia), bisa juga crew pakai nomor ini buat ngumpulin poin.</div></div>';
+  html += '<div class="card"><div class="h">Top member</div>' + (d.top.length ? d.top.map(function (x, i) {
+    return '<div class="line"><span>' + (i + 1) + '. <b>' + esc(x.nama) + '</b><div class="muted">' + esc(x.hp) + ' · ' + x.trx + '× · ' + x.poin + ' poin</div></span><b>' + rpx(x.belanja) + '</b></div>'; }).join('')
+    : '<div class="muted">Belum ada transaksi member.</div>') + '</div>';
+  html += '<div class="card"><div class="h">Udah lama nggak datang</div>' + (d.ngilang.length ? d.ngilang.map(function (x) {
+    return '<div class="line"><span><b>' + esc(x.nama) + '</b><div class="muted">' + esc(x.hp) + ' · ' + x.poin + ' poin</div></span>' +
+      '<a class="tag w" style="text-decoration:none;color:#1d1410" href="https://wa.me/62' + esc(x.hp.replace(/^0/, '')) + '" target="_blank" rel="noopener">' + x.hari + ' hari · WA</a></div>'; }).join('')
+    : '<div class="muted">Belum ada. Member yang 14 hari nggak transaksi muncul di sini, siap dikirimi voucher.</div>') + '</div>';
+  html += '<div class="muted" style="text-align:center">Pengaturan program (hari ×2, tier, bonus) ada di KORA SETTING › SETTING MEMBER.<br>Halaman cek poin buat pembeli: <a href="member.html" target="_blank" style="color:#ab0808">Kora Member</a></div></div>';
+  a.innerHTML = html;
+}
 function renderBulan(a) {
   var d = P.bln, cur = d && d.bulan[0];
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
@@ -264,6 +301,17 @@ function muat(cekLogin) {
       if (cekLogin) localStorage.setItem('kp_pin', P.pin);
       if (P.view !== 'divide') return;
       P.dv = d; P.dvUpdate = new Date().toTimeString().slice(0, 8); P.online = true; render();
+    }).catch(function (e) {
+      if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
+      P.online = false; render();
+    });
+    return;
+  }
+  if (P.view === 'member') {
+    call('getMemberStats', [P.pin]).then(function (d) {
+      if (cekLogin) localStorage.setItem('kp_pin', P.pin);
+      if (P.view !== 'member') return;
+      P.mb = d; P.online = true; render();
     }).catch(function (e) {
       if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
       P.online = false; render();

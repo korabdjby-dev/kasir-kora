@@ -148,7 +148,12 @@ function render() {
       html += '<div style="background:#fbf4e6;border-radius:12px;padding:10px;margin-bottom:8px"><b style="font-size:13px">Jatah minum crew: ' + d.jatahCup + ' cup</b>' +
         Object.keys(pc).map(function (c) { return '<div class="muted">' + esc(c) + ': ' + esc(pc[c].join(', ')) + '</div>'; }).join('') + '</div>';
     }
-    html += '<div class="muted" style="margin-bottom:6px">Pakai = semua IN − OUT. Seharusnya = (cup terjual + jatah crew) × resep × faktor real.</div>';
+    if (d.reward && d.reward.length) {
+      var pr = {}; d.reward.forEach(function (r) { pr[r.menu] = (pr[r.menu] || 0) + 1; });
+      html += '<div style="background:#eef6ee;border-radius:12px;padding:10px;margin-bottom:8px"><b style="font-size:13px">Reward member: ' + d.rewardCup + ' cup (gratis, bukan omzet)</b>' +
+        '<div class="muted">' + esc(Object.keys(pr).map(function (k) { return pr[k] + '× ' + k; }).join(', ')) + '</div></div>';
+    }
+    html += '<div class="muted" style="margin-bottom:6px">Pakai = semua IN − OUT. Seharusnya = (cup terjual + jatah crew + reward member) × resep × faktor real.</div>';
     d.stok.forEach(function (s) {
       if (s.pakai == null && s.harus == null) return;
       var lbl = { ok: 'aman', bocor: 'bocor', cek: 'cek', info: 'info' }[s.status];

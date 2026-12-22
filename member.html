@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora Member</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kora Member">
+<link rel="icon" href="icon-member-192.png">
+<link rel="apple-touch-icon" href="icon-member-192.png">
+<link rel="manifest" href="member.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fbf4e6;color:#1d1410;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input{font-family:inherit}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  .top{background:#ab0808;color:#fbf4e6;padding:calc(22px + env(safe-area-inset-top)) 22px 28px;position:relative;overflow:hidden}
+  .logo{height:30px;display:block}
+  .ttl{font-family:'Bowlby One',sans-serif;font-size:44px;line-height:.95;margin-top:26px;transform:rotate(-3deg);transform-origin:left}
+  .ttl span{display:block}
+  .sub{font-size:13px;opacity:.85;margin-top:14px}
+  .wrap{padding:20px 20px 40px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .inp{width:100%;min-height:56px;border-radius:14px;border:2px solid #eadcc4;background:#fff;padding:0 16px;font-size:20px;font-weight:700;letter-spacing:1px;color:#1d1410}
+  .btn{width:100%;min-height:56px;border:0;border-radius:14px;background:#1d1410;color:#fbf4e6;font-weight:800;font-size:16px;letter-spacing:.5px}
+  .btn:disabled{opacity:.5}
+  .card{background:#fff;border:2px solid #eadcc4;border-radius:18px;padding:18px}
+  .hai{font-size:14px;color:#6b5a4a}
+  .poin{font-family:'Bowlby One',sans-serif;font-size:64px;line-height:1;color:#ab0808;margin-top:6px}
+  .poin small{font-family:Inter,sans-serif;font-size:16px;font-weight:800;color:#1d1410;margin-left:6px}
+  .bar{height:12px;background:#f1e5d0;border-radius:99px;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;background:#ab0808;border-radius:99px}
+  .next{font-size:14px;font-weight:700;margin-top:8px}
+  .tier{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1.5px dashed #eadcc4;gap:10px}
+  .tier:last-child{border-bottom:0}
+  .tier b{font-size:16px}
+  .tier .p{font-family:'Bowlby One',sans-serif;font-size:20px;color:#ab0808;white-space:nowrap}
+  .ok{font-size:12px;font-weight:800;background:#ab0808;color:#fbf4e6;padding:4px 10px;border-radius:99px;white-space:nowrap}
+  .kurang{font-size:12px;color:#8a7864;white-space:nowrap}
+  .h{font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ab0808;margin-bottom:6px}
+  .muted{font-size:13px;color:#6b5a4a;line-height:1.5}
+  .err{color:#ab0808;font-weight:700;font-size:14px;text-align:center}
+  .link{background:none;border:0;color:#8a7864;font-size:13px;text-decoration:underline;padding:6px}
+  .x2{display:inline-block;background:#ffd23f;color:#1d1410;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+var M = { hp: localStorage.getItem('km_hp') || '', d: null, busy: false, err: '' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+function call(fn, args) {
+  return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || 'Gagal'); return res.data; });
+}
+function cek() {
+  var el = document.getElementById('hp'); if (el) M.hp = el.value;
+  var hp = String(M.hp || '').replace(/\D/g, '');
+  if (hp.length < 10) { M.err = 'Masukin nomor HP lengkap ya (contoh 0812xxxxxxx)'; render(); return; }
+  M.busy = true; M.err = ''; render();
+  call('cekPoin', [hp]).then(function (d) {
+    M.busy = false;
+    if (!d.ada) { M.d = null; M.err = 'Nomor ini belum terdaftar. Daftar gratis di kasir Kora, langsung dapat poin!'; render(); return; }
+    M.d = d; localStorage.setItem('km_hp', hp); render();
+  }).catch(function (e) { M.busy = false; M.err = e.message || 'Gagal, cek sinyal'; render(); });
+}
+function ganti() { M.d = null; M.hp = ''; localStorage.removeItem('km_hp'); render(); }
+function render() {
+  var a = document.getElementById('app');
+  var top = '<div class="top"><img class="logo" src="logo.png" alt="KORA">' +
+    '<div class="ttl"><span>SIP.</span><span>COLLECT.</span><span>REPEAT.</span></div>' +
+    '<div class="sub">Kora Member · tiap Rp1.000 = 1 poin</div></div>';
+  var d = M.d, html = top + '<div class="wrap">';
+  if (!d) {
+    html += '<div class="card"><div class="h">Cek poin kamu</div>' +
+      '<input class="inp" id="hp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" value="' + esc(M.hp) + '" onkeydown="if(event.key===\'Enter\')cek()">' +
+      '<div style="height:10px"></div><button class="btn" onclick="cek()"' + (M.busy ? ' disabled' : '') + '>' + (M.busy ? 'NGECEK…' : 'CEK POIN') + '</button></div>' +
+      (M.err ? '<div class="err">' + esc(M.err) + '</div>' : '') + aturan(null);
+  } else {
+    var t = d.tier || [], nx = t.filter(function (x) { return d.poin < x.poin; })[0], prev = 0;
+    t.forEach(function (x) { if (d.poin >= x.poin) prev = x.poin; });
+    var pct = nx ? Math.max(4, Math.round((d.poin - prev) / (nx.poin - prev) * 100)) : 100;
+    var hari = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'][new Date().getDay()];
+    html += '<div class="card"><div class="hai">Hai, <b>' + esc(d.nama) + '</b> 👋</div>' +
+      '<div class="poin">' + d.poin + '<small>POIN</small></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="next">' + (nx ? (nx.poin - d.poin) + ' poin lagi → gratis menu s/d ' + rp(nx.harga) : 'Poin kamu udah bisa tukar menu apa aja! 🎉') + '</div>' +
+      (d.hariX2 && hari === d.hariX2 ? '<div class="x2">HARI INI POIN ×2</div>' : '') +
+      (d.hangus ? '<div class="muted" style="margin-top:10px">Poin aman selama kamu transaksi sebelum <b>' + esc(d.hangus) + '</b>.</div>' : '') + '</div>' +
+      '<div class="card"><div class="h">Tukar poin</div>' + t.map(function (x) {
+        return '<div class="tier"><div><b>Gratis menu s/d ' + rp(x.harga) + '</b></div><div style="text-align:right"><div class="p">' + x.poin + '</div>' +
+          (d.poin >= x.poin ? '<span class="ok">BISA DITUKAR</span>' : '<span class="kurang">kurang ' + (x.poin - d.poin) + '</span>') + '</div></div>';
+      }).join('') + '<div class="muted" style="margin-top:8px">Tukar langsung di kasir, sebut nomor HP kamu. Maks 1 reward per transaksi.</div></div>' +
+      aturan(d) + '<button class="link" onclick="ganti()">Bukan nomor kamu? Ganti nomor</button>';
+  }
+  a.innerHTML = html + '</div>';
+}
+function aturan(d) {
+  var x2 = d ? d.hariX2 : 'SENIN', hg = d ? d.hangusHari : 90;
+  return '<div class="card"><div class="h">Cara main</div><div class="muted">' +
+    '• Sebut nomor HP kamu tiap beli di Kora.<br>• Tiap Rp1.000 = 1 poin' + (x2 ? ', tiap <b>' + esc(x2.charAt(0) + x2.slice(1).toLowerCase()) + '</b> poin ×2' : '') + '.<br>' +
+    '• Poin hangus kalau ' + hg + ' hari nggak transaksi.<br>• Belum member? Daftar gratis di kasir.</div></div>';
+}
+render();
+if (M.hp) cek();
+</script>
+</body>
+</html>
