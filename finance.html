@@ -240,8 +240,9 @@ function stokHtml() {
   }).join('') + '</div>';
 
   if (lama(o)) html += '<div class="warn">Stok ' + esc(o.rayon) + ' terakhir diinput ' + o.umurHari + ' hari lalu, jadi angkanya kemungkinan udah nggak sesuai.</div>';
+  if (o.tanpaBuka) html += '<div class="warn">Stok buka shift nggak ada di data, yang masuk baru tambahannya. Jadi sisanya dihitung dari stok tutup shift terakhir + tambahan.</div>';
   html += '<div class="muted">Input terakhir: stok ' + o.jenis + ' ' + esc(o.waktu) + (o.nama ? ' oleh ' + esc(o.nama) : '') + '. ' +
-    (o.cupJalan ? 'Udah dikurangi perkiraan pemakaian ' + num(o.cupJalan) + ' cup yang kejual sejak shift dibuka.' : 'Ini angka asli dari crew.') +
+    (o.cupJalan ? 'Udah dikurangi perkiraan pemakaian ' + num(o.cupJalan) + ' cup yang kejual sejak shift dibuka.' : (o.tanpaBuka ? '' : 'Ini angka asli dari crew.')) +
     (F.stokLoad ? ' Memuat ulang…' : ' Dicek ' + esc(d.update) + '.') + '</div>';
 
   var urut = function (a, b) { return (a.hari == null ? 1e9 : a.hari) - (b.hari == null ? 1e9 : b.hari); };
