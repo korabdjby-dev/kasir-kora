@@ -219,6 +219,40 @@ function renderDivide(a) {
 }
 
 function rpx(n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); }
+// ===== Laporan member harian =====
+function lapMember(d, err) {
+  var h = '<div class="card"><div class="h">Member hari itu</div>';
+  if (!d) return h + '<div class="muted">' + (err ? 'Laporan member belum kebaca: ' + esc(err) : 'Memuat laporan member…') + '</div></div>';
+  var rpm = function (n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); };
+  var beli = function (m) { return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return m[k] + '× ' + esc(k); }).join(', '); };
+  var tglPendek = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); };
+  var b = d.baru, s = d.semua, pct = d.omzet ? Math.round(s.omzet / d.omzet * 100) : 0;
+  h += '<div class="grid"><div class="k"><b>' + b.orang + '</b><span>member baru</span></div>' +
+    '<div class="k"><b>' + d.sudahBelanja + '</b><span>udah transaksi</span></div>' +
+    '<div class="k"><b style="font-size:17px">' + rpm(b.omzet) + '</b><span>omzet member baru</span></div></div>';
+  if (b.trx) h += '<div class="line" style="display:block;margin-top:6px"><b>Member baru beli</b><div class="muted">' + beli(b.menu) + '</div></div>';
+  h += '<div class="line"><span>Semua member yang belanja<div class="muted">' + s.orang + ' orang · ' + s.trx + ' transaksi · ' + s.cup + ' cup</div></span>' +
+    '<span style="text-align:right"><b>' + rpm(s.omzet) + '</b><div class="muted">' + pct + '% dari omzet kasir</div></span></div>';
+  if (s.trx) h += '<div class="line" style="display:block"><b>Semua member beli</b><div class="muted">' + beli(s.menu) + '</div></div>';
+  if (d.list.length) {
+    h += '<div class="h" style="margin:14px 0 4px">Yang daftar</div>' + d.list.map(function (m) {
+      var t = m.hariIni, ket = t.trx ? beli(t.menu) : (m.pertama ? 'transaksi pertama ' + tglPendek(m.pertama) : 'belum transaksi');
+      return '<div class="line"><div><b>' + esc(m.nama) + '</b><div class="muted">' + esc(m.hp) + ' · ' + esc(m.jam) + ' · kasir ' + esc(m.kasir) + '</div><div style="font-size:13px;margin-top:2px">' + ket + '</div></div><b>' + (t.omzet ? rpm(t.omzet) : '–') + '</b></div>';
+    }).join('');
+    h += '<div class="h" style="margin:14px 0 4px">Per kasir</div>' + d.kasir.map(function (k) {
+      return '<div class="line"><span>' + esc(k.nama) + '</span><span><b>' + k.belanja + '</b> udah transaksi dari <b>' + k.daftar + '</b> daftar</span></div>'; }).join('');
+  }
+  return h + '</div>';
+}
+function hariKerja() { var d = new Date(Date.now() - 8 * 36e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }  // sebelum jam 8 pagi = masih kemarin
+function gantiTglMember(v) { if (!v) return; P.mhTgl = v === hariKerja() ? '' : v; P.mh = null; P.mhErr = ''; render(); muatMemberHarian(); }
+function muatMemberHarian() {
+  var tgl = P.mhTgl || hariKerja();
+  call('getMemberHarian', [P.pin, tgl, '']).then(function (d) {
+    if (tgl !== (P.mhTgl || hariKerja())) return;
+    P.mh = d; P.mhErr = ''; if (P.view === 'member' && P.mb) render();
+  }).catch(function (e) { if (/PIN/i.test(e.message)) return; P.mhErr = e.message || 'cek sinyal'; if (P.view === 'member' && P.mb) render(); });
+}
 function renderMember(a) {
   var d = P.mb;
   var pct = d && d.omzet ? Math.round(d.omzetMember / d.omzet * 100) : 0;
@@ -231,6 +265,9 @@ function renderMember(a) {
     '<div class="pill"><span class="small">Omzet member</span><b>' + pct + '%</b></div></div></div>';
   if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
   var html = top + '<div class="wrap">';
+  var mhTgl = P.mhTgl || hariKerja();
+  html += '<div class="row"><b>' + esc(namaHari(mhTgl)) + '</b><input class="date" style="background:#1d1410" type="date" aria-label="Tanggal laporan member" value="' + mhTgl + '" max="' + hariKerja() + '" onchange="gantiTglMember(this.value)"></div>' +
+    lapMember(P.mh && P.mh.tanggal === mhTgl ? P.mh : null, P.mhErr);
   html += '<div class="card"><div class="h">Bulan ini</div>' +
     '<div class="line"><span>Omzet dari member</span><b>' + rpx(d.omzetMember) + ' <span class="muted">dari ' + rpx(d.omzet) + '</span></b></div>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -472,6 +509,7 @@ function muat(cekLogin) {
     return;
   }
   if (P.view === 'member') {
+    muatMemberHarian();
     call('getMemberStats', [P.pin]).then(function (d) {
       if (cekLogin) localStorage.setItem('kp_pin', P.pin);
       if (P.view !== 'member') return;
