@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="description" content="Menu Kora: kopi dan non kopi, lengkap sama harganya.">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:only light;--merah:#ab0808;--krem:#fbf4e6;--tinta:#1a0506;--judul:'Londrina Solid',Impact,sans-serif}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--merah);color:var(--krem);font:400 17px/1.45 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+  body.buka{overflow:hidden}
+  button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:3px solid #ffd23f;outline-offset:4px}
+  .in{max-width:980px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+  header.in{padding-top:calc(22px + env(safe-area-inset-top))}
+  .logo{height:32px;display:block}
+  .ttl{display:block;width:min(44vw,190px);margin:14px 0 0;fill:var(--krem);overflow:visible}
+  .ttl path{animation:huruf .7s cubic-bezier(.2,.9,.3,1.5) both;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes huruf{from{opacity:0;translate:0 46px;rotate:18deg}}
+
+  /* best seller muter di atas tulisan yang jalan terus */
+  .juara{--c:min(47vw,220px);position:relative;isolation:isolate;overflow:clip;margin-top:10px}
+  .jalan{position:absolute;left:0;top:0;display:flex;width:max-content;font:900 calc(var(--c)*.4)/1 var(--judul);white-space:nowrap;animation:jalan 26s linear infinite}
+  .jalan span{padding-right:.28em}
+  @keyframes jalan{to{transform:translateX(-50%)}}
+  .putaran{position:relative;height:calc(var(--c)*1.73);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .putaran:active{cursor:grabbing}
+  .putaran button{position:absolute;left:50%;top:calc(var(--c)*.3);width:var(--c);margin-left:calc(var(--c)/-2);will-change:transform;touch-action:pan-y;-webkit-touch-callout:none}
+  .putaran img,.putaran svg{display:block;width:100%;height:auto;aspect-ratio:.72;object-fit:contain;pointer-events:none}
+  .juara p{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;margin:4px 18px 22px;min-height:44px;font:900 clamp(23px,7.6vw,30px)/1 var(--judul);text-align:center}
+  .juara p.ganti>*{animation:ganti .45s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes ganti{from{opacity:0;translate:0 14px}}
+  .juara .hrg{position:static;flex:none}
+  nav{position:sticky;top:0;z-index:4;background:var(--merah);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+  nav .in{display:flex;gap:22px}
+  nav button{min-height:44px;font-weight:300;font-size:18px}
+  nav button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -4px var(--krem)}
+  h2{font:900 34px/1 var(--judul);margin:26px 0 14px}
+  .rak{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:26px 14px;margin:0;padding:0;list-style:none}
+  .gerak .rak li{opacity:0}
+  .gerak .rak li.ada{opacity:1}
+  .gerak .rak li.baru{animation:muncul .6s cubic-bezier(.2,.9,.3,1.35) var(--t,0s) both}
+  @keyframes muncul{from{opacity:0;translate:0 44px;scale:.82}}
+  .rak button{display:block;width:100%;text-align:left}
+  .foto{position:relative;display:block;padding:0 9%}
+  .foto img,.foto svg{display:block;width:100%;height:auto;aspect-ratio:.72;object-fit:contain;transition:transform .25s cubic-bezier(.2,.9,.3,1.4);rotate:var(--goyang,0deg);transform-origin:50% 92%}
+  li:nth-child(3n+1) .foto>:first-child{transform:rotate(-3deg)}
+  li:nth-child(3n) .foto>:first-child{transform:rotate(2.5deg)}
+  .rak button:active .foto>:first-child{transform:scale(1.05) rotate(0)}
+  .hrg{position:absolute;right:0;bottom:8%;background:var(--krem);color:var(--merah);font:900 25px/1 var(--judul);padding:6px 10px 7px;border-radius:4px;transform:rotate(3deg)}
+  .nm{display:block;font:900 25px/1.02 var(--judul);margin-top:12px;text-wrap:balance}
+  .baris{display:flex;justify-content:space-between;gap:16px;border-top:2px solid rgba(251,244,230,.35);margin-top:28px;padding:14px 0;font:900 25px/1.1 var(--judul)}
+  footer{background:var(--krem);color:var(--tinta);margin-top:44px;padding:28px 0 calc(30px + env(safe-area-inset-bottom))}
+  footer h2{color:var(--merah);margin:0 0 6px}
+  footer p{margin:0 0 12px}
+  footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:22px;font-weight:700;color:var(--merah);text-underline-offset:4px}
+
+  /* tampilan besar, geser kiri kanan */
+  .lihat{position:fixed;inset:0;z-index:9;background:var(--merah)}
+  .lihat[hidden]{display:none}
+  .rel{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+  .rel::-webkit-scrollbar{display:none}
+  .rel section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.6vh;padding:calc(64px + env(safe-area-inset-top)) 24px calc(84px + env(safe-area-inset-bottom));text-align:center}
+  .rel img,.rel section>svg{height:min(50vh,130vw);max-width:78vw;object-fit:contain;flex:0 1 auto;min-height:0}
+  .rel h3{font:900 clamp(44px,13.5vw,84px)/.92 var(--judul);margin:0;text-wrap:balance}
+  .rel p{margin:0;max-width:21em;font-size:18px;text-wrap:balance}
+  .rel img,.rel section>svg{rotate:calc(var(--g,0)*-22deg);translate:calc(var(--g,0)*-26vw) 0}
+  .rel h3{translate:calc(var(--g,0)*-14vw) 0}
+  .rel .hrg{position:static;font-size:38px;padding:8px 16px 10px}
+  .x,.kr,.kn{position:absolute;width:52px;height:52px;display:grid;place-items:center}
+  .x{top:calc(8px + env(safe-area-inset-top));right:10px}
+  .kr,.kn{bottom:calc(18px + env(safe-area-inset-bottom))}
+  .kr{left:12px}.kn{right:12px}
+  .x svg,.kr svg,.kn svg{width:30px;height:30px}
+  [disabled]{opacity:.3}
+  /* cup terbang dari rak ke tampilan besar, dan balik lagi */
+  ::view-transition-group(cup){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,1.15,.4,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="in"><svg class="logo" viewBox="60 60 1360 780" role="img" aria-label="Kora"><path fill="currentColor" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115ZM542 118L439 176L439 762L575 828L686 717L705 167ZM883 151L849 162L851 472L912 427L896 153ZM1237 186L1199 574L1256 564L1270 190ZM558 209L557 710L585 737L580 229Z"/></svg>
+  <h1 style="margin:0"><svg class="ttl" viewBox="34 182 270 272" role="img" aria-label="Pick yours"><path transform="translate(37.5 305.3)" d="M 97.2 -119.3 C 100.5 -118.9 103.4 -118.2 105.9 -117.2 C 111.1 -115.4 116 -112.8 120.8 -109.2 C 125.6 -105.7 128.9 -101.3 130.7 -95.9 C 131.3 -94.1 131.6 -92.3 131.6 -90.3 C 131.6 -86.2 130.3 -81.6 127.7 -76.5 C 124.5 -70.7 120.3 -65.4 115 -60.3 C 109.8 -55.3 104 -50.9 97.8 -47.1 C 96.4 -46.3 94.7 -45.5 93 -44.4 C 91.2 -43.4 89.8 -42.5 88.6 -41.8 C 87.5 -41.1 86.1 -40.2 84.4 -39.3 C 82.7 -38.4 81.1 -37.7 79.6 -37.1 C 78.2 -36.5 76.7 -35.9 75.3 -35.2 C 73.8 -34.5 72.7 -33.9 71.8 -33.4 C 71 -32.8 69.7 -32 67.7 -31.1 C 65.7 -30.1 63.5 -29.1 61.2 -28.1 C 58.1 -26.8 55.8 -25.9 54.2 -25.3 C 52.6 -24.6 51.3 -24.2 50.4 -24 C 49.8 -23.8 49.2 -23.6 48.6 -23.4 C 47 -18.3 45.7 -10.9 44.7 -1.2 C 43.7 8.6 43.1 16.5 43 22.5 C 43 25 42.5 26.9 41.6 28 C 40.8 29 39.8 29.6 38.7 29.9 L 38.1 30 C 37.3 30 36.5 29.6 35.8 28.9 C 35.1 27.7 34.7 25.3 34.7 21.9 C 34.7 20.1 34.9 16.9 35.3 12.3 C 35.7 7.7 36.4 1.1 37.4 -7.5 L 38.2 -19.7 L 31.5 -15.6 C 26.6 -15.9 23.4 -16.5 21.8 -17.2 C 20.6 -17.8 20 -18.8 20 -20.2 C 20 -20.6 20.1 -21 20.1 -21.5 C 20.2 -22.8 20.5 -23.7 21 -24.2 C 21.5 -24.6 22.5 -24.9 24 -25 C 27.6 -25.5 30.9 -26.3 34 -27.4 C 37 -28.5 38.8 -29.6 39.1 -30.7 C 39.1 -31 39.1 -31.6 39.2 -32.3 C 39.3 -33.2 39.4 -34 39.4 -34.5 C 39.7 -36.8 40.2 -41.6 40.9 -49.1 C 41.6 -56.6 42.1 -64 42.5 -71.5 C 42.7 -77.8 43.2 -83.8 43.9 -89.2 C 44.6 -94.7 45.2 -98 45.8 -99.1 C 46.1 -99.5 46.6 -99.8 47.5 -99.8 C 47.8 -99.8 48.2 -99.7 48.6 -99.7 C 49.7 -99.7 50.7 -98.8 51.5 -97.2 C 52.4 -95.5 52.9 -93.4 53.1 -91 C 53.1 -88.9 53.2 -86.9 53.2 -84.8 C 53.2 -79.2 52.9 -73.3 52.3 -67.1 C 51.7 -60.9 51 -54.5 50.1 -48 C 49.4 -42.4 48.8 -37.2 48.3 -32.3 C 70.4 -42.7 86.6 -51.6 96.9 -58.8 C 107.2 -66.1 114 -74.1 117.3 -82.9 C 118.9 -86.6 119.7 -89.8 119.7 -92.5 C 119.7 -92.9 119.6 -93.9 119.4 -95.6 C 119.3 -97.3 117.9 -99.6 115.4 -102.5 C 113.6 -104.6 111 -106.5 107.6 -108.2 C 104.2 -110 99.2 -111.2 92.5 -112 C 90.2 -112.1 87.9 -112.2 85.7 -112.2 C 81 -112.2 76 -111.7 70.8 -110.7 C 65.5 -109.7 58.7 -107.3 50.3 -103.5 C 40.7 -99.4 33.8 -95.9 29.7 -92.8 C 25.6 -89.8 22.6 -87 20.7 -84.5 C 19 -82.7 17.2 -80.2 15.3 -77.1 C 13.4 -74 12.2 -70.5 11.6 -66.5 C 11.5 -65.8 11.4 -65.2 11.4 -64.5 C 11.4 -61.2 12.4 -57.9 14.5 -54.4 C 15.3 -53.5 16 -52.6 16.5 -51.7 C 17 -50.8 17.3 -50.1 17.3 -49.7 C 17.3 -48.6 16.9 -48.1 16.1 -48.1 C 16 -48.1 15.7 -48.1 15.2 -48.2 C 14.7 -48.2 14 -48.8 13.1 -49.9 C 12.6 -50.5 11.9 -51 11 -51.5 C 10.1 -52 9.2 -52.4 8.3 -52.7 C 6.6 -53.4 4.9 -54.8 3.4 -56.7 C 1.8 -58.7 0.9 -60.5 0.5 -62.2 C 0.4 -63.6 0.3 -65 0.3 -66.3 C 0.3 -71.8 1.8 -76.5 4.7 -80.4 C 7.6 -84.3 10.9 -87.6 14.5 -90.2 C 15.9 -91.3 17.1 -92.3 18.1 -93.2 C 29.8 -102.3 43 -109.2 57.7 -113.9 C 69.6 -117.7 80.4 -119.6 90.3 -119.6 C 92.7 -119.6 95 -119.5 97.2 -119.3 Z M 97.2 -119.3 "/><path transform="translate(151.7 305.3)" d="M 9.4 -59.4 C 11.2 -59.4 12.4 -59.3 13.1 -58.9 C 13.7 -58.6 14.2 -57.8 14.4 -56.6 C 14.6 -56.1 14.7 -55.7 14.7 -55.3 C 14.7 -54 13.9 -52.8 12.5 -51.6 C 11.1 -50.5 9.8 -49.8 8.3 -49.6 C 7.9 -49.5 7.6 -49.5 7.2 -49.5 C 6.4 -49.5 5.8 -49.7 5.5 -50.2 C 5.2 -50.9 4.9 -51.8 4.7 -52.9 C 4.4 -54 4.3 -55 4.2 -55.9 L 4.2 -56.6 C 4.2 -57.2 4.3 -57.7 4.4 -58 C 4.6 -58.4 5.1 -58.8 6.1 -59 C 7 -59.3 8.1 -59.4 9.4 -59.4 Z M 5.7 -42.2 L 5.9 -42.2 C 6.5 -42.2 7.3 -42 8.3 -41.6 C 10.7 -40.7 11.9 -39 11.9 -36.4 C 11.9 -34.7 11.4 -32.7 10.4 -30.3 C 9.7 -28.9 9.2 -26.5 8.8 -23.2 C 8.5 -19.8 8.3 -16.6 8.3 -13.5 L 8.3 -12.4 C 8.3 -9.8 8.5 -8.1 8.9 -7.1 C 9.2 -6.4 9.6 -6.1 10.1 -6.1 C 10.6 -6.1 11.3 -6.3 12.2 -6.9 C 13 -7.1 13.6 -7.3 14.2 -7.3 C 14.9 -7.3 15.4 -7 15.7 -6.5 C 15.9 -6.2 16 -5.8 16 -5.3 C 16 -4.4 15.7 -3.2 15 -1.8 C 14.5 -0.7 13.9 0.1 13.1 0.6 C 12.4 1 11.4 1.2 10 1.2 C 6.9 1.2 4.4 -0.4 2.7 -3.6 C 1.1 -6.6 0.3 -10.7 0.3 -15.6 L 0.3 -16.6 C 0.3 -19.2 0.4 -22.3 0.8 -25.9 C 1.1 -29.4 1.6 -32.6 2.1 -35.5 C 2.6 -38.4 3.1 -40.1 3.6 -40.8 C 4 -41.2 4.3 -41.6 4.6 -41.8 C 4.9 -42 5.3 -42.1 5.7 -42.2 Z M 5.7 -42.2 "/><path transform="translate(169.7 305.3)" d="M 21.7 -33.4 C 20.8 -32.8 19.6 -31.8 18.3 -30.5 C 15.7 -28 13.4 -24.6 11.3 -20.5 C 10.6 -19.2 10 -17.6 9.3 -15.6 C 8.9 -14.2 8.7 -12.8 8.7 -11.6 C 8.7 -11.1 8.8 -10.4 8.9 -9.3 C 9.1 -8.3 10.1 -7.6 12 -7.4 L 12.3 -7.4 C 16.2 -7.4 20.6 -9.1 25.5 -12.6 C 30.4 -16 34.7 -20.2 38.2 -25 C 38.5 -25.4 38.8 -25.6 39.3 -25.6 C 39.3 -25.6 39.5 -25.6 39.8 -25.6 C 40.1 -25.6 40.5 -25.3 40.9 -24.7 C 41.4 -24.1 41.6 -23.3 41.6 -22.2 C 40.2 -16.8 35.8 -11.8 28.5 -7.1 C 21.1 -2.4 14.6 -0.1 8.9 -0.1 C 7.2 -0.1 5.5 -0.8 3.7 -2.3 C 2 -3.8 0.8 -6.2 0.2 -9.6 L 0.2 -11.1 C 0.2 -14.2 0.7 -17.6 1.7 -21 C 2.7 -24.5 3.9 -27.4 5.2 -29.7 C 6.5 -32 8 -34.1 9.6 -36 C 11.2 -37.9 12.4 -39.2 13.4 -39.8 C 15.3 -41.4 17.2 -42.3 19.2 -42.5 C 20.5 -42.5 21.8 -42.3 23 -41.8 C 23.7 -44.3 24.5 -45.8 25.4 -46.2 C 26.2 -46.7 27 -46.9 27.8 -46.9 C 28.5 -46.9 29.1 -46.8 29.8 -46.4 C 30.5 -45.9 30.8 -44.8 30.8 -43.1 C 30.8 -42.1 30.8 -41 30.6 -39.7 C 28.5 -30.5 26.2 -25.6 23.6 -25 C 22.3 -25.1 21.6 -27.3 21.6 -31.4 Z M 21.7 -33.4 "/><path transform="translate(211.9 305.3)" d="M 11.1 -109.2 C 12.5 -109.2 13.7 -108.8 14.8 -107.8 C 15.3 -107.4 15.7 -106.9 16 -106.3 C 16.3 -105.7 16.5 -104.9 16.6 -103.7 C 16.7 -102.9 16.7 -101.8 16.7 -100.5 C 16.7 -99.8 16.7 -98.7 16.7 -97.2 C 16.6 -95.6 16.6 -92.8 16.4 -88.9 C 16.3 -83.9 16 -79.3 15.7 -74.9 C 15.4 -70.6 15.1 -67.5 14.8 -65.7 C 14.5 -64 14.1 -62.1 13.8 -59.8 C 13.4 -57.6 13.2 -55.6 13.1 -53.9 C 12.9 -52.6 12.8 -51.1 12.7 -49.3 C 12.4 -46.7 12.1 -44.3 12 -42.2 C 11.8 -40.4 11.6 -38.8 11.4 -37.2 C 11.2 -35.6 11 -34.4 10.8 -33.5 C 10.8 -32.8 10.7 -31.8 10.5 -30.5 C 10.2 -29.2 10 -28 9.7 -26.8 C 9.6 -25.8 9.5 -24.8 9.4 -24.1 L 9.4 -23.6 C 9.4 -23.1 9.5 -22.9 9.7 -22.9 C 9.8 -22.9 10.5 -23.6 11.5 -25.2 C 12.6 -26.8 13.8 -28.8 15.3 -31.3 C 18.8 -37.2 22.4 -42.5 26.2 -47 C 29.9 -51.6 32.5 -53.9 33.8 -53.9 C 34.9 -53.9 35.9 -53.5 36.8 -52.7 C 37.4 -52.3 37.7 -51.5 37.7 -50.4 C 37.7 -49.8 37.6 -48.9 37.3 -47.4 C 37.1 -46 36.4 -44.2 35.4 -42 C 34.4 -39.8 33.3 -38.4 32.2 -37.8 C 32 -37.7 31.8 -37.6 31.6 -37.6 C 30.9 -37.6 30.4 -38.6 30.1 -40.5 C 28.4 -40.5 25.2 -35.4 20.3 -25.1 C 20.2 -24.8 20.2 -24.4 20.2 -24 C 20.2 -22.8 20.5 -21.3 21.2 -19.5 C 22.1 -16.3 23.7 -13.4 26 -10.5 C 28.4 -7.7 31 -5.5 34 -3.9 C 35 -3.4 35.9 -2.8 36.7 -2 L 37.6 -1.3 C 38 -1 38.2 -0.5 38.3 0.2 C 38.3 0.9 38.2 1.5 37.9 2.1 C 37.6 2.6 37.1 2.8 36.5 2.8 L 36.2 2.8 C 31.6 2.2 27.4 0.2 23.8 -3 C 20.1 -6.3 17.3 -10.2 15.3 -14.8 C 14.8 -13.9 14.3 -12.9 13.8 -11.8 C 13.3 -10.7 12.9 -10 12.8 -9.5 C 12.2 -8.6 11.8 -7.9 11.5 -7.3 C 11.3 -6.9 11.2 -6.6 11.2 -6.5 C 11.2 -6.4 11.3 -6.4 11.3 -6.4 C 11.6 -6.4 11.7 -6.3 11.7 -6.1 C 11.7 -5.8 11.5 -5.3 11.2 -4.5 C 11 -3.7 10.4 -2.7 9.7 -1.5 C 9 -0.3 8.2 0.8 7.5 1.8 C 6.8 2.2 6 2.4 5 2.4 C 4.1 2.4 3.3 2.2 2.7 1.8 C 1.5 0.5 0.8 -2.1 0.8 -6.1 L 0.8 -6.8 C 0.8 -10.7 1.2 -16.6 2.1 -24.5 C 2.6 -27.6 3.1 -31.4 3.7 -35.9 C 4.3 -40.3 4.8 -44.4 5.2 -48 C 7.5 -65.4 8.7 -79.5 8.7 -90.2 C 8.7 -95.9 8.4 -100.7 7.7 -104.5 C 7.5 -105.6 7.4 -106.4 7.4 -107 C 7.4 -107.4 7.5 -107.8 7.6 -108.1 C 7.8 -108.5 8.4 -108.9 9.7 -109.2 Z M 11.1 -109.2 "/><path transform="translate(112.5 387.8)" d="M 35.1 -50.5 C 35.7 -50.5 36.5 -50.2 37.4 -49.8 C 38.4 -49.3 39.2 -48.9 39.8 -48.3 C 40.2 -48 40.4 -47.7 40.4 -47.4 C 40.4 -47.3 40.4 -47.2 40.3 -47.1 C 40.2 -46.8 40 -45.6 39.7 -43.4 C 39.6 -42.2 39.4 -41 39.2 -39.5 C 39.1 -37.3 38.8 -34.8 38.4 -31.8 C 37.9 -28.9 37.5 -26.2 37 -23.9 C 35.6 -17.5 34.6 -11.6 33.9 -6.1 C 33.2 -0.6 32.7 6.2 32.5 14.4 C 31.9 30.4 30.9 42.9 29.4 51.9 C 29 55 28.2 57.5 27.3 59.5 C 26.3 61.5 25.3 62.5 24.2 62.5 C 22.1 62.5 19.6 61.6 16.8 59.8 C 14 58.1 12 56.3 11 54.4 C 8.1 48.5 6.7 43.1 6.7 38.1 C 6.7 34.7 7.4 31.4 8.8 28.4 C 10 25.8 12.2 22.6 15.4 18.9 C 18.7 15.2 21.7 12.4 24.4 10.5 C 25.6 9.9 26.3 9.1 26.6 8 C 26.6 2.7 27 -2.2 27.7 -6.7 C 27.7 -6.9 27.8 -7.1 27.8 -7.4 L 22.5 -1.5 C 19.6 1.6 17.1 3.4 14.8 4 C 14.2 4.2 13.5 4.3 12.8 4.3 C 11.1 4.3 9.3 3.8 7.4 2.6 C 4.7 1.2 2.7 -1.7 1.4 -6.1 C 0.6 -8.7 0.3 -11.5 0.3 -14.3 C 0.3 -16.1 0.4 -18 0.7 -20 C 1 -21.2 1.5 -22.9 2.2 -25.1 C 2.9 -27.4 3.7 -29.6 4.6 -31.7 C 7.1 -38.2 9.8 -41.4 12.7 -41.4 C 13.4 -41.4 14.2 -41.2 14.9 -40.7 C 16.3 -39.7 17.1 -38.2 17.3 -36.3 L 17.3 -35.6 C 17.3 -34 16.8 -32.7 15.7 -31.7 C 15.3 -31.3 14.9 -30.7 14.6 -30.1 C 14.2 -29.6 14.1 -29.1 14.1 -28.7 C 14.1 -28.2 13.9 -27.8 13.6 -27.4 C 13.3 -27 12.9 -26.7 12.4 -26.4 C 12 -26.1 11.4 -25.4 10.7 -24.3 C 9.9 -23.2 9.2 -22 8.5 -20.6 C 7.2 -17.9 6.6 -15.3 6.6 -12.9 C 6.6 -9.9 7.6 -7.1 9.6 -4.6 C 10.3 -3.3 11 -2.7 11.6 -2.6 L 11.7 -2.6 C 12.2 -2.6 13.1 -3.1 14.3 -4 C 15.6 -4.9 17.1 -6.3 18.9 -8.5 C 20.7 -10.6 22.4 -12.9 24.1 -15.3 C 25.7 -17.7 26.9 -19.7 27.5 -21.4 C 27.9 -22.3 28.3 -23.7 28.7 -25.4 C 29.1 -27.2 29.4 -29.1 29.7 -31.2 L 29.9 -32.2 C 30.6 -36.8 31.2 -40.3 31.6 -42.8 C 32 -45.3 32.4 -47.1 32.7 -48.2 C 33.1 -49.4 33.4 -50 33.8 -50.3 C 34 -50.4 34.2 -50.5 34.5 -50.5 C 34.7 -50.5 34.9 -50.5 35.1 -50.5 Z M 25.8 17.8 C 25.1 17.9 24 18.7 22.6 20 C 21.2 21.3 19.9 22.9 18.5 24.7 C 15.6 29.2 14.1 33.9 14.1 38.8 C 14.1 41.8 14.6 44.8 15.7 47.9 C 16.1 48.9 16.8 49.9 17.8 50.8 C 18.8 51.7 19.7 52.5 20.7 53 C 21.2 53.3 21.7 53.4 22.1 53.4 C 22.4 53.4 22.6 53.4 22.8 53.3 C 23 52.9 23.3 51 23.8 47.5 C 24.2 44.1 24.6 40.1 25 35.6 C 25.4 31.1 25.8 27.1 26 23.6 C 26.1 21.6 26.2 20.1 26.2 19.2 C 26.2 18.4 26.2 17.9 26.1 17.8 Z M 25.8 17.8 "/><path transform="translate(153.8 387.8)" d="M 26.6 -44.2 C 28.1 -40.8 28.9 -37.2 29 -33.3 C 29 -33.2 29 -33.1 29.1 -33 L 29.1 -32.4 C 29 -31.6 28.9 -30.3 28.8 -28.8 C 28.6 -27.2 28.4 -25.4 28.1 -23.4 C 27.9 -21.4 27.6 -19.6 27.2 -17.9 L 26.8 -16.7 C 26.3 -14.1 25.6 -11.6 24.7 -9.3 C 23.8 -7 22.2 -4.6 20.1 -2.3 C 18 0.9 16 2.9 14 3.5 C 13 3.9 12 4 11.2 4 C 10.3 4 9.5 3.9 8.7 3.5 C 4.9 1.8 2.3 -1.9 1.1 -7.4 C 0.5 -9.7 0.3 -12.2 0.3 -14.9 C 0.3 -18.6 0.7 -22.6 1.7 -26.9 C 3.2 -33 5 -37.2 7 -39.5 C 8 -40.5 8.7 -41.3 9.2 -42.1 C 9.6 -42.6 9.8 -42.9 9.8 -43.1 C 9.8 -43.1 9.8 -43.2 9.8 -43.2 C 9.7 -43.2 9.7 -43.2 9.7 -43.2 C 9.7 -43.4 9.8 -43.6 9.9 -44 C 10.2 -44.6 10.5 -45.3 10.9 -46.2 C 12.4 -48.8 13.9 -50.1 15.4 -50.4 C 16.5 -50.4 17.4 -50 18.2 -49.3 C 18.8 -48.8 19.5 -48.4 20.3 -48.1 C 21.2 -47.7 22.1 -47.5 22.9 -47.3 C 23.6 -47.2 24.3 -46.8 25 -46.3 C 25.6 -46 26 -45.5 26.3 -45 C 26.4 -44.8 26.5 -44.6 26.5 -44.5 C 26.5 -44.4 26.6 -44.3 26.6 -44.2 Z M 21.6 -24.2 C 21.9 -25.8 22.1 -27.7 22.1 -30.1 C 22.1 -35.9 20.9 -39 18.6 -39.3 L 18.5 -39.3 C 16.6 -39.3 14.2 -36.5 11.4 -30.9 C 8.8 -25.3 7.6 -20.3 7.6 -15.9 C 7.6 -13 8.1 -10.4 9.1 -8 C 10.1 -5.8 11 -4.7 12 -4.7 C 13.2 -4.7 14.3 -6 15.6 -8.8 C 17.5 -12.9 18.9 -16.1 19.9 -18.4 C 20.8 -20.7 21.4 -22.6 21.6 -24.2 Z M 21.6 -24.2 "/><path transform="translate(185.8 387.8)" d="M 31.6 -45.3 C 33.3 -45 34.4 -43.9 34.9 -41.8 C 35.1 -40.7 35.2 -39.3 35.2 -37.4 C 35.2 -35.6 35.1 -33.4 34.9 -30.8 C 34.7 -28.2 34.5 -25.8 34.5 -23.8 C 34.5 -20.7 34.8 -18.5 35.4 -17 C 36.4 -14.8 37.3 -13.4 38.1 -13.1 L 38.3 -13.1 C 39.6 -13.1 40.9 -14 42.4 -15.8 C 43.8 -17.6 45.2 -19.7 46.5 -22.2 C 47.8 -24.8 48.8 -27 49.5 -29.1 C 50 -30.6 50.6 -31.6 51.3 -31.9 C 51.5 -32 51.6 -32 51.8 -32 C 52.2 -32 52.5 -31.6 52.6 -30.8 C 52.7 -30.5 52.7 -30.1 52.7 -29.6 C 52.7 -28.4 52.5 -26.7 52 -24.5 C 51.9 -23.4 51.4 -21.7 50.6 -19.3 C 49.9 -16.9 48.8 -14.4 47.5 -11.8 C 46.2 -9.2 44.6 -7 42.8 -5.2 C 41.2 -3.7 39.4 -2.9 37.4 -2.9 C 37.1 -2.9 36.8 -2.9 36.5 -3 C 34.2 -3.2 32.6 -4.2 31.5 -5.9 C 30.4 -7.6 29.6 -9.8 29 -12.6 C 28.5 -15.6 27.8 -17 27.1 -17 C 26.3 -17 25.5 -15.6 24.5 -12.8 C 23.7 -10.5 22.6 -8.1 21.2 -5.5 C 19.8 -2.8 18.3 -0.6 16.6 1.3 C 15.2 2.7 13.9 3.3 12.7 3.3 L 12.5 3.3 C 11.3 3.3 9.8 2.9 7.9 1.9 C 6.4 1.3 5.1 0.4 3.9 -0.8 C 2.6 -2 1.8 -3.1 1.4 -4.1 C 1.1 -5.1 0.7 -6.5 0.4 -8.4 C 0.1 -9.8 -0.1 -11.8 -0.1 -14.2 C -0.1 -15.3 -0 -17.2 0.1 -19.9 C 0.3 -22.6 0.9 -27.5 1.9 -34.6 L 2.1 -35.2 C 2.4 -36.4 2.6 -37.5 2.8 -38.3 C 3 -39.1 3.1 -40 3.1 -40.9 C 3.2 -43.2 4.1 -44.4 5.7 -44.4 C 6.9 -44.4 8.4 -43.9 10.2 -42.8 C 12.1 -41.3 13.1 -39.5 13.1 -37.4 C 13.1 -35.5 12.4 -33.3 11.1 -30.9 C 10.3 -29.5 9.7 -26.9 9.2 -23.4 C 8.8 -19.8 8.5 -16.3 8.4 -13 L 8.4 -12 C 8.4 -9.2 8.7 -7.4 9.1 -6.6 C 9.9 -5.5 10.7 -5 11.5 -5 C 13.7 -5 16.2 -8.3 19.1 -14.9 C 19.5 -15.8 20.1 -17.3 20.8 -19.3 C 21.5 -21.2 22.2 -23.3 22.9 -25.6 C 24.7 -31.3 25.7 -35.5 26 -38.1 C 26.7 -40.9 27.4 -42.8 28.3 -44 C 29 -44.8 29.9 -45.3 31 -45.3 Z M 31.6 -45.3 "/><path transform="translate(231.9 387.8)" d="M 33.8 -51.4 C 35.4 -51.4 37.2 -51 39 -50.1 C 40.9 -49.3 41.8 -48.1 41.8 -46.4 C 41.8 -45.5 41.4 -44.9 40.8 -44.7 C 40.4 -44.5 39.7 -44.4 38.8 -44.4 C 38.3 -44.4 37.7 -44.4 37.1 -44.5 C 36.4 -44.5 35.8 -44.6 35.2 -44.6 C 32.9 -44.6 30.8 -44 28.8 -43 C 26.8 -41.9 24.8 -39.8 22.6 -36.7 C 17.6 -29.3 14.4 -21.1 13.1 -12 C 12.6 -10.2 12.2 -8.5 11.8 -7 C 11.4 -5.6 11.1 -4.7 10.8 -4.5 C 10.5 -4.3 10.2 -4 10 -3.5 C 9.7 -3 9.4 -2.5 9.1 -2 C 8.7 -0.8 8.1 -0.2 7.3 -0.2 C 6.5 -0.2 5.4 -0.8 4.1 -2 C 2.8 -3.4 1.8 -7.1 1.3 -13.2 C 0.8 -17.9 0.6 -21.9 0.6 -25.1 C 0.6 -25.8 0.6 -27.1 0.7 -29.2 C 0.8 -31.2 0.9 -33.5 1.2 -35.9 C 1.4 -37.4 1.5 -38.8 1.6 -40.2 C 1.9 -42.1 2.2 -43.4 2.6 -44.2 C 3 -45 3.6 -45.5 4.4 -45.6 C 4.6 -45.7 4.9 -45.7 5.1 -45.7 C 6.6 -45.7 7.7 -44.9 8.6 -43.4 C 9.3 -42.2 9.7 -41 9.7 -39.5 C 9.7 -38.9 9.6 -38.2 9.4 -37.4 C 9.1 -36.4 8.8 -35.3 8.5 -34 C 8.2 -32.7 7.9 -31.4 7.7 -30.2 C 7.7 -29.5 7.6 -28.9 7.6 -28.5 C 7.6 -27.8 7.7 -27.5 7.8 -27.5 C 7.9 -27.5 8 -27.6 8.1 -27.7 C 8.3 -27.8 9.1 -29.3 10.5 -32.2 C 17.8 -45 25.4 -51.4 33.4 -51.4 Z M 33.8 -51.4 "/><path transform="translate(271.8 387.8)" d="M 16.1 -54.9 C 16.9 -54.9 17.7 -54.9 18.6 -54.7 C 19.4 -54.6 20.3 -54.2 21.1 -53.5 C 21.6 -53.1 22.4 -52.1 23.3 -50.5 C 24.2 -49 24.7 -47.1 24.7 -44.8 C 24.7 -41.5 24.2 -39.5 23.3 -38.7 C 22.4 -37.9 21.2 -37.5 19.6 -37.4 L 19.2 -37.4 C 18.6 -37.3 18.2 -37.3 17.8 -37.3 C 17.2 -37.3 16.8 -37.4 16.6 -37.5 C 16.5 -37.7 16.4 -38 16.4 -38.3 C 16.4 -38.7 16.5 -39.2 16.6 -39.8 C 17 -41 17.1 -42 17.1 -42.8 C 17.1 -43.3 17.1 -43.6 17 -44 C 16.7 -44.5 16.4 -44.8 15.9 -44.8 C 15.6 -44.8 15.3 -44.7 14.9 -44.6 C 13.8 -43.7 12.5 -42 10.9 -39.3 C 9.4 -36.6 8.4 -33.8 8 -30.8 C 7.9 -30 7.8 -29.1 7.8 -28.4 C 7.8 -26.7 8.1 -25.2 8.8 -23.9 C 9.4 -22.5 10.3 -21.4 11.3 -20.6 C 13.3 -18.9 14.8 -18.1 15.8 -18.1 L 16.7 -18.1 C 17.3 -18.2 18.3 -19 19.7 -20.6 C 21 -21.6 21.9 -22.2 22.4 -22.2 C 22.7 -22.2 22.9 -21.9 22.9 -21.5 C 22.9 -20.9 22.6 -20 22 -18.5 C 21.4 -17.6 21.2 -16.8 21.2 -16.3 C 21.2 -15.7 21.5 -15.1 22.2 -14.6 C 22.9 -14.1 24 -13.4 25.6 -12.5 C 26.9 -11.8 27.5 -10.8 27.5 -9.4 C 27.5 -8 26.9 -6.2 25.6 -4 C 23.5 -0.5 20.5 2.3 16.7 4.5 C 14.1 6 11.8 6.8 9.8 6.8 C 8.9 6.8 8.1 6.6 7.4 6.3 C 6.1 5.5 5.5 4.1 5.5 2 C 5.5 2 5.5 1.4 5.5 0.2 C 5.5 -0.9 5.8 -2.3 6.6 -4 C 7.2 -5.6 7.9 -7 8.6 -8.3 C 9.3 -9.6 10.2 -11 11.3 -12.5 C 5.3 -16.9 1.7 -22 0.4 -27.8 C 0.3 -28.4 0.3 -29 0.3 -29.6 C 0.3 -30.1 0.3 -30.8 0.3 -31.6 C 0.4 -32.5 0.5 -33.5 0.7 -34.5 C 1.2 -36.5 2.1 -38.8 3.4 -41.4 C 4.7 -44.1 6.2 -46.5 8 -48.8 C 8.1 -48.8 8.1 -49 8.3 -49.1 C 8.8 -49.7 9.6 -50.5 10.6 -51.4 C 11.6 -52.4 12.6 -53.2 13.6 -53.9 C 14.6 -54.6 15.3 -54.9 15.9 -54.9 Z M 16.3 -9.7 C 15.5 -8.7 14.6 -7.6 13.9 -6.2 C 13.1 -4.8 12.6 -3.5 12.4 -2.4 C 12.3 -2.2 12.3 -2 12.3 -1.8 C 12.3 -1.5 12.4 -1.2 12.6 -1.1 C 12.7 -0.8 13 -0.7 13.3 -0.7 L 13.5 -0.7 C 14.2 -0.9 14.9 -1.7 15.8 -2.9 C 16.7 -4.2 17.3 -5.5 17.6 -6.9 C 17.6 -7.1 17.7 -7.4 17.7 -7.6 C 17.7 -8.5 17.2 -9.2 16.3 -9.7 Z M 16.3 -9.7 "/></svg></h1>
+</header>
+<section class="juara" id="juara" aria-label="Best seller" hidden>
+  <div class="jalan" aria-hidden="true"></div>
+  <div class="putaran" id="putaran"></div>
+  <p id="depan"></p>
+</section>
+<nav aria-label="Kategori"><div class="in" id="tab"></div></nav>
+<main class="in" id="isi"></main>
+<footer><div class="in"><h2>Udah nemu?</h2><p>Pesan langsung di kasir ya.</p>
+  <a href="member.html">Cek poin member</a><a href="https://www.instagram.com/kora.bdj/">Instagram @kora.bdj</a>
+  </div></footer>
+<div class="lihat" id="lihat" role="dialog" aria-modal="true" aria-label="Detail menu" hidden>
+  <div class="rel" id="rel" tabindex="-1"></div>
+  <button class="x" id="tutup" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="kr" id="kr" aria-label="Menu sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="kn" id="kn" aria-label="Menu berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+</div>
+<script>
+{
+// Nama, harga, dan status menu ngikut KORA SETTING lewat server (getMenu).
+// Di sini cuma foto, warna, dan deskripsinya. Urutan di layar = urutan di daftar ini.
+var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+var FOTO = null;
+var INFO = {
+  'KORACINO': { f: 'koracino', w: '#5b2a17', d: 'Perfect mix of bold coffee and rich chocolate' },
+  'BUTTERSCOTCH': { n: 'Butterscotch Sea Salt', f: 'butterscotch', w: '#a34d0e', d: 'Buttery caramel coffee with a salty twist' },
+  'AREN LATTE': { f: 'aren-latte', w: '#7d4218', d: 'Rich creamy coffee with premium palm sugar' },
+  'SORE': { f: 'sore', w: '#8e0f5c' },
+  'MONT BLANC': { f: 'mont-blanc', w: '#2f1a14' },
+  'SWEET KORA': { f: 'sweet-kora', w: '#935521', d: 'Our signature sweet & creamy coffee milk' },
+  'AMERICANO': { f: 'americano', w: '#7a0008', d: 'Pure coffee, bold and strong' },
+  'CAFE LATTE': { f: 'cafe-latte', w: '#84552c', d: 'Smooth espresso & silky milk' },
+  'OREO LATTE': { f: 'oreo-latte', w: '#3d3431', d: 'Rich Oreo & smooth coffee' },
+  'BLACK PEACH': { f: 'black-peach', w: '#a3400c' },
+  'STRAWBERRY LUSH': { f: 'strawberry-lush', w: '#b8142a', d: 'Refreshing strawberry in a smooth creamy blend' },
+  'CHOCO RUSH': { f: 'choco-rush', w: '#4a2618', d: 'Rich chocolate, extra rush' },
+  'SPECIAL MATCHA': { f: 'special-matcha', w: '#46691d', d: 'Sweet & creamy pure matcha' },
+  'BERRY MATCHA': { f: 'berry-matcha', w: '#ad3655', d: 'Sweet & creamy pure matcha with berry' },
+  'PISTACHIO': { f: 'pistachio', w: '#526c22', d: 'Pistachio vanilla cream' },
+  'MINERAL': { n: 'Mineral + ice', baris: 1 }
+};
+// Best seller: 5 pertama yang lagi aktif. 3 kopi teratas dari DB SALES 1 Okt - 22 Des 2026, 2 non coffee pilihan Fuad.
+// Dua yang terakhir cuma cadangan kalau ada yang dinonaktifin.
+var JUARA = ['BUTTERSCOTCH', 'STRAWBERRY LUSH', 'SWEET KORA', 'SPECIAL MATCHA', 'AREN LATTE', 'CHOCO RUSH', 'CAFE LATTE'];
+// Cadangan kalau server belum kejawab (HP baru pertama buka / sinyal jelek)
+var CADANGAN = [{"nama": "SWEET KORA", "harga": 12000, "kategori": "coffee"}, {"nama": "AMERICANO", "harga": 15000, "kategori": "coffee"}, {"nama": "CAFE LATTE", "harga": 12000, "kategori": "coffee"}, {"nama": "BUTTERSCOTCH", "harga": 18000, "kategori": "coffee"}, {"nama": "OREO LATTE", "harga": 15000, "kategori": "coffee"}, {"nama": "AREN LATTE", "harga": 15000, "kategori": "coffee"}, {"nama": "KORACINO", "harga": 15000, "kategori": "coffee"}, {"nama": "STRAWBERRY LUSH", "harga": 15000, "kategori": "non"}, {"nama": "CHOCO RUSH", "harga": 12000, "kategori": "non"}, {"nama": "SPECIAL MATCHA", "harga": 15000, "kategori": "non"}, {"nama": "BERRY MATCHA", "harga": 18000, "kategori": "non"}, {"nama": "PISTACHI0", "harga": 15000, "kategori": "non"}, {"nama": "BLACK PEACH", "harga": 15000, "kategori": "coffee"}, {"nama": "MONT BLANC", "harga": 15000, "kategori": "coffee"}, {"nama": "SORE", "harga": 18000, "kategori": "coffee"}, {"nama": "MINERAL", "harga": 8000, "kategori": "non"}];
+var URUT = Object.keys(INFO), saring = 'semua', daftar = [], tampil = [], tunda = null;
+var lihatan = [], udah = {};   // lihatan = isi tampilan besar, udah = cup yang udah pernah muncul
+var $ = function (i) { return document.getElementById(i); };
+var diam = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hrg(n) { return (Math.round(n / 100) / 10).toLocaleString('id-ID') + 'K'; }
+function rapi(l) {
+  return (Array.isArray(l) ? l : []).filter(function (m) { return m && m.nama && Number(m.harga) > 0; }).map(function (m) {
+    var k = String(m.nama).trim().toUpperCase(); if (k === 'PISTACHI0') k = 'PISTACHIO';   // di sheet ketulis pakai angka nol
+    var i = INFO[k] || {}, u = URUT.indexOf(k);
+    return { k: k, n: i.n || k.toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }), h: Number(m.harga), non: m.kategori === 'non', f: i.f, w: i.w || '#ab0808', d: i.d || '', baris: i.baris, u: u < 0 ? 99 : u };
+  }).sort(function (a, b) { return a.u - b.u; });
+}
+// Menu baru yang belum ada fotonya: gambar cup polos
+var POLOS = '<svg viewBox="0 0 72 100" aria-hidden="true"><path d="M8 12h56l-7 82H15z" fill="none" stroke="#fbf4e6" stroke-width="3" stroke-linejoin="round"/><path d="M4 6h64v6H4zM13.500 40h45l-4.300 51H17.800z" fill="#fbf4e6"/></svg>';
+function gbr(m, malas) { return m.f ? '<img src="' + (FOTO ? FOTO[m.f] : 'menu/' + m.f + '.webp') + '" alt="" width="346" height="480"' + (malas ? ' loading="lazy"' : '') + ' decoding="async">' : POLOS; }
+function rak(l, malas) {
+  return '<ul class="rak">' + l.map(function (m, i) {
+    return '<li data-u="' + esc(m.k) + '"><button data-k="' + esc(m.k) + '"><span class="foto">' + gbr(m, malas || i > 3) + '<span class="hrg">' + hrg(m.h) + '</span></span><span class="nm">' + esc(m.n) + '</span></button></li>';
+  }).join('') + '</ul>';
+}
+function gambar() {
+  $('tab').innerHTML = [['semua', 'Semua'], ['kopi', 'Coffee'], ['non', 'Non coffee']].map(function (t) { return '<button data-t="' + t[0] + '" aria-pressed="' + (saring === t[0]) + '">' + t[1] + '</button>'; }).join('');
+  var kopi = daftar.filter(function (m) { return !m.non && !m.baris; }), non = daftar.filter(function (m) { return m.non && !m.baris; }), h = '';
+  if (saring !== 'non' && kopi.length) h += '<h2>Coffee</h2>' + rak(kopi);
+  if (saring !== 'kopi' && non.length) h += '<h2>Non coffee</h2>' + rak(non, saring === 'semua');
+  if (saring !== 'kopi') h += daftar.filter(function (m) { return m.baris; }).map(function (m) { return '<div class="baris"><span>' + esc(m.n) + '</span><span>' + hrg(m.h) + '</span></div>'; }).join('');
+  $('isi').innerHTML = h; munculin(); siapin();
+  tampil = (saring === 'non' ? [] : kopi).concat(saring === 'kopi' ? [] : non);
+}
+$('tab').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; saring = b.dataset.t; udah = {}; gambar(); var y = document.querySelector('nav').offsetTop; if (scrollY > y) scrollTo(0, y); };
+
+// ---- tampilan besar
+var rel = $('rel'), asal = null, kini = -1;
+// Foto yang diketuk "terbang" jadi foto besar. HP lama yang belum bisa: langsung ganti biasa.
+function terbang(dari, ubah, sampai) {
+  if (!dari || diam || !document.startViewTransition) { ubah(); return; }
+  dari.style.viewTransitionName = 'cup';
+  var ujung, t = document.startViewTransition(function () { dari.style.viewTransitionName = ''; ubah(); ujung = sampai(); if (ujung) ujung.style.viewTransitionName = 'cup'; });
+  var beres = function () { if (ujung) ujung.style.viewTransitionName = ''; };
+  t.ready.catch(function () {}); t.finished.then(beres, beres);
+}
+function fotoBesar() { return rel.children[kini] && rel.children[kini].firstElementChild; }
+var terisi = '';
+function isiRel() {
+  var h = lihatan.map(function (m) { return '<section>' + gbr(m) + '<h3>' + esc(m.n) + '</h3>' + (m.d ? '<p>' + esc(m.d) + '</p>' : '') + '<div class="hrg">' + hrg(m.h) + '</div></section>'; }).join('');
+  if (h !== terisi) { rel.innerHTML = h; terisi = h; }
+}
+var nanti = 0;
+function siapin() { clearTimeout(nanti); nanti = setTimeout(function () { if (!$('lihat').hidden) return; lihatan = tampil; isiRel(); }, 1200); }
+function buka(i, isi) {
+  lihatan = isi || tampil;
+  asal = document.activeElement;
+  isiRel();
+  $('lihat').hidden = false; document.body.classList.add('buka'); kini = -1;
+  ke(i, true); $('tutup').focus({ preventScroll: true });
+  try { history.pushState({ lihat: 1 }, ''); } catch (e) {}   // tombol back HP = tutup, bukan keluar
+}
+function ke(i, langsung) { rel.scrollTo({ left: i * rel.clientWidth, behavior: langsung || diam ? 'instant' : 'smooth' }); tandai(i); if (langsung) warnai(); }
+function tandai(i) {
+  if (i === kini || !rel.children[i]) return;
+  [].forEach.call(rel.querySelectorAll('.kini'), function (x) { x.classList.remove('kini'); });
+  kini = i; rel.children[i].classList.add('kini');
+  $('kr').disabled = i === 0; $('kn').disabled = i === lihatan.length - 1;
+}
+// Warna latar nyampur pelan ngikut geseran, cup dan nama ikut miring
+function rgb(w) { return [1, 3, 5].map(function (a) { return parseInt(w.substr(a, 2), 16); }); }
+function warnai() {
+  var p = Math.max(0, Math.min(lihatan.length - 1, rel.scrollLeft / (rel.clientWidth || 1))), a = Math.floor(p), t = p - a;
+  var x = rgb(lihatan[a].w), y = rgb((lihatan[a + 1] || lihatan[a]).w);
+  $('lihat').style.background = 'rgb(' + x.map(function (v, j) { return Math.round(v + (y[j] - v) * t); }) + ')';
+  if (diam) return;
+  for (var j = 0; j < rel.children.length; j++) rel.children[j].style.setProperty('--g', Math.max(-1, Math.min(1, p - j)).toFixed(3));
+}
+function tutup(dariBack) {
+  if ($('lihat').hidden) return;
+  var k = lihatan[kini] && lihatan[kini].k, tuju = function () {
+    var f = [].filter.call(document.querySelectorAll('.rak [data-k] .foto>:first-child,.putaran [data-k]>:first-child'), function (e) { var r = e.getBoundingClientRect(); return e.closest('[data-k]').dataset.k === k && r.bottom > 60 && r.top < innerHeight; });
+    return f[0];
+  };
+  terbang(tuju() ? fotoBesar() : null, function () { tutupIn(dariBack); }, tuju);
+}
+function tutupIn(dariBack) {
+  if ($('lihat').hidden) return;
+  $('lihat').hidden = true; document.body.classList.remove('buka');
+  if (!dariBack) { try { if (history.state && history.state.lihat) history.back(); } catch (e) {} }
+  if (tunda) { daftar = tunda; tunda = null; gambar(); juarain(); }
+  if (asal && asal.isConnected) asal.focus({ preventScroll: true });
+  dorong = -2.2;   // kesenggol dikit pas balik, biar langsung kelihatan muter
+}
+rel.addEventListener('scroll', function () { if ($('lihat').hidden) return; warnai(); tandai(Math.round(rel.scrollLeft / rel.clientWidth)); }, { passive: true });
+$('isi').onclick = function (e) { var b = e.target.closest('button[data-k]'); if (b) terbang(b.querySelector('.foto>:first-child'), function () { buka(tampil.findIndex(function (m) { return m.k === b.dataset.k; })); }, fotoBesar); };
+$('tutup').onclick = function () { tutup(); };
+$('kr').onclick = function () { ke(Math.max(0, kini - 1)); };
+$('kn').onclick = function () { ke(Math.min(lihatan.length - 1, kini + 1)); };
+addEventListener('popstate', function () { tutup(true); });
+addEventListener('resize', function () { if (!$('lihat').hidden) rel.scrollTo({ left: kini * rel.clientWidth, behavior: 'instant' }); });
+addEventListener('keydown', function (e) {
+  if ($('lihat').hidden) return;
+  if (e.key === 'Escape') tutup(); else if (e.key === 'ArrowLeft') $('kr').click(); else if (e.key === 'ArrowRight') $('kn').click();
+  else if (e.key === 'Tab') { var b = [].filter.call($('lihat').querySelectorAll('button'), function (x) { return !x.disabled; }), a = b.indexOf(document.activeElement); e.preventDefault(); b[(a + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); }
+});
+
+// ---- cup di rak: muncul satu-satu pas kelihatan, goyang ngikut scroll
+var mata = !diam && window.IntersectionObserver ? new IntersectionObserver(function (l) {
+  var n = 0; l.forEach(function (e) { if (!e.isIntersecting) return; mata.unobserve(e.target); udah[e.target.dataset.u] = 1; e.target.style.setProperty('--t', n++ * .07 + 's'); e.target.classList.add('ada', 'baru'); });
+}, { rootMargin: '0px 0px -6% 0px' }) : null;
+if (mata) document.body.classList.add('gerak');
+function munculin() {
+  if (!mata) return; mata.disconnect();
+  document.querySelectorAll('.rak li').forEach(function (l) { if (udah[l.dataset.u]) l.classList.add('ada'); else mata.observe(l); });
+}
+var goyang = 0, laju = 0, yLalu = scrollY, jalanG = 0;
+function ayun() {
+  var y = scrollY; laju += (-goyang * .09 + Math.max(-60, Math.min(60, y - yLalu)) * .035); laju *= .86; goyang += laju; yLalu = y;
+  var henti = Math.abs(goyang) < .04 && Math.abs(laju) < .04;
+  $('isi').style.setProperty('--goyang', henti ? '0deg' : Math.max(-9, Math.min(9, goyang)).toFixed(2) + 'deg');
+  jalanG = henti ? (goyang = laju = 0) : requestAnimationFrame(ayun);
+}
+if (!diam) addEventListener('scroll', function () { if (!jalanG && $('lihat').hidden) { yLalu = scrollY; jalanG = requestAnimationFrame(ayun); } }, { passive: true });
+
+// ---- best seller: muter terus, melan pas satu cup ada di depan, bisa digeser
+var jr = [], cup = [], sudut = 0, dorong = 0, depan = -1, tarik = null, lalu = 0, geser = false;
+function juarain() {
+  var ada = JUARA.map(function (k) { return daftar.filter(function (m) { return m.k === k; })[0]; }).filter(Boolean).slice(0, 5);
+  $('juara').hidden = !ada.length; if (!ada.length) return;
+  jr = ada; depan = -1;
+  $('putaran').innerHTML = jr.map(function (m) { return '<button data-k="' + esc(m.k) + '" aria-label="' + esc(m.n) + ', ' + hrg(m.h) + '">' + gbr(m) + '</button>'; }).join('');
+  cup = [].slice.call($('putaran').children); taruh(0);
+}
+function taruh(miring) {
+  var c = cup[0].offsetWidth, n = jr.length, paling = -2, siapa = 0;
+  cup.forEach(function (b, i) {
+    var t = sudut + i * 2 * Math.PI / n, z = Math.cos(t), x = Math.sin(t) * Math.min(c * (n > 3 ? 1.02 : .84), innerWidth * (n > 3 ? .47 : .42)), sk = n > 3 ? .77 + z * .23 : .8 + z * .2;
+    if (z > paling) { paling = z; siapa = i; }
+    b.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + ((z - 1) * c * (n > 3 ? .1 : .05) + Math.sin(lalu / 700 + i * 2) * c * .014).toFixed(1) + 'px,0) scale(' + sk.toFixed(3) + ') rotate(' + (Math.sin(t) * 7 + miring).toFixed(2) + 'deg)';
+    b.style.zIndex = Math.round(z * 10) + 11;
+  });
+  if (siapa !== depan) {
+    var p = $('depan'), m = jr[siapa]; depan = siapa;
+    p.innerHTML = '<span>' + esc(m.n) + '</span><span class="hrg">' + hrg(m.h) + '</span>';
+    p.classList.remove('ganti'); void p.offsetWidth; p.classList.add('ganti');
+  }
+}
+// Loop-nya jalan terus selama halaman kebuka, kerjanya aja yang dilewat pas nggak kelihatan. Jadi nggak bisa nyangkut berhenti.
+function putarJ(w) {
+  requestAnimationFrame(putarJ);
+  var dt = Math.max(0, Math.min(50, w - lalu)) / 1000, n = jr.length; lalu = w;
+  if (!n || scrollY > $('juara').offsetTop + $('juara').offsetHeight || !$('lihat').hidden) return;
+  if (!tarik) {
+    dorong *= Math.pow(.06, dt);
+    if (n > 1) sudut -= (.28 + 1.25 * Math.pow((1 - Math.cos(sudut * n)) / 2, .8)) * dt * Math.max(0, 1 - Math.abs(dorong));
+    sudut += dorong * dt;
+  }
+  if (!isFinite(sudut)) sudut = dorong = 0;
+  taruh(Math.max(-10, Math.min(10, dorong * 2)));
+}
+if (!diam) requestAnimationFrame(putarJ);
+var pt = $('putaran');
+pt.addEventListener('pointerdown', function (e) { geser = false; tarik = { x: e.clientX, w: e.timeStamp, awal: e.clientX, id: e.pointerId }; dorong = 0; });
+addEventListener('pointermove', function (e) {
+  if (tarik && e.pointerType === 'mouse' && !e.buttons) tarik = null;   // mouse dilepas di luar halaman
+  if (!tarik || e.pointerId !== tarik.id) return;
+  var d = (e.clientX - tarik.x) / (cup[0].offsetWidth * .84), dt = Math.max(1, e.timeStamp - tarik.w) / 1000;
+  if (Math.abs(e.clientX - tarik.awal) > 7) geser = true;
+  sudut += d; dorong = Math.max(-7, Math.min(7, dorong * .6 + d / dt * .4)); tarik.x = e.clientX; tarik.w = e.timeStamp;
+  if (diam) taruh(0);
+});
+['pointerup', 'pointercancel', 'blur', 'contextmenu'].forEach(function (n) { addEventListener(n, function () { tarik = null; }); });
+pt.addEventListener('dragstart', function (e) { e.preventDefault(); });
+pt.onclick = function (e) {
+  var b = e.target.closest('button[data-k]'); if (!b || geser) return;
+  var l = daftar.filter(function (m) { return !m.baris; });
+  l = l.filter(function (m) { return !m.non; }).concat(l.filter(function (m) { return m.non; }));
+  terbang(b.firstElementChild, function () { buka(l.findIndex(function (m) { return m.k === b.dataset.k; }), l); }, fotoBesar);
+};
+document.querySelector('.jalan').innerHTML = new Array(13).join('<span>Best seller</span>');
+document.querySelectorAll('.ttl path').forEach(function (p, i) { p.style.animationDelay = i * .06 + 's'; });
+
+// ---- data
+function pakai(l) { var b = rapi(l); if (!b.length || JSON.stringify(b) === JSON.stringify(daftar)) return; if ($('lihat').hidden) { daftar = b; gambar(); juarain(); } else tunda = b; }
+var simpan = null; try { simpan = JSON.parse(localStorage.getItem('kora_menu')); } catch (e) {}
+pakai(simpan); if (!daftar.length) pakai(CADANGAN);
+fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'getMenu', args: [] }) })
+  .then(function (r) { return r.json(); })
+  .then(function (r) { if (!r.ok || !rapi(r.data).length) return; try { localStorage.setItem('kora_menu', JSON.stringify(r.data)); } catch (e) {} pakai(r.data); })
+  .catch(function () {});
+}
+</script>
+</body>
+</html>
