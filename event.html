@@ -7,33 +7,223 @@
 <meta name="theme-color" content="#ab0808">
 <meta name="description" content="Menu dan harga Kora buat event dan wedding di Banjarbaru dan Martapura, mulai 50 cup.">
 <meta property="og:title" content="Kora: event dan wedding">
-<meta property="og:description" content="Menu dan harga buat acara, mulai 50 cup.">
+<meta property="og:description" content="Pilih menu, isi jumlah cup, langsung kelihatan harganya.">
 <meta property="og:image" content="https://korabdjby-dev.github.io/kasir-kora/icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:only light}
-  *{box-sizing:border-box}
-  body{margin:0;background:#ab0808;-webkit-tap-highlight-color:transparent}
-  main{max-width:560px;margin:0 auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-  main a{display:block}
-  img{display:block;width:100%;height:auto}
-  .chat{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 36px);max-width:480px;padding:16px 20px 18px;background:#ffd23f;color:#ab0808;font:900 30px/1 'Londrina Solid',Impact,sans-serif;text-align:center;text-decoration:none;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%);touch-action:manipulation}
-  .chat:active{background:#fbf4e6}
-  :focus-visible{outline:4px solid #1a0506;outline-offset:-6px}
+  :root{color-scheme:only light;--merah:#ab0808;--tua:#7d0505;--krem:#fbf4e6;--tinta:#1a0506;--kuning:#ffd23f;--judul:'Londrina Solid',Impact,sans-serif}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--merah);color:var(--krem);font:400 17px/1.4 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  main{max-width:560px;margin:0 auto;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  main>a{display:block}
+  .hal,.jdl{display:block;width:100%;height:auto}
+  h2,h3,p{margin:0}
+  section{scroll-margin-top:0}
+  .ket{padding:0 22px 18px}
+  h3{font:900 32px/1.05 var(--judul)}
+  button,input{font:inherit;color:inherit}
+  /* daftar menu */
+  .pilih{list-style:none;margin:0;padding:0}
+  .pilih li{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:12px 18px;background:var(--krem);color:var(--merah)}
+  .pilih li:nth-child(even){background:var(--tua);color:var(--krem)}
+  .pilih img{display:block;width:62px;height:auto}
+  .pilih h3{font-size:27px}
+  .stp{display:grid;grid-template-columns:48px 62px 48px;align-items:center}
+  .stp button{height:48px;border:0;background:var(--merah);color:var(--krem);font:900 32px/1 var(--judul);cursor:pointer;touch-action:manipulation;clip-path:polygon(0 4%,100% 0,97% 100%,3% 96%)}
+  li:nth-child(even) .stp button{background:var(--krem);color:var(--merah)}
+  .stp button:active{background:var(--kuning)!important;color:var(--merah)!important}
+  .stp button[disabled]{opacity:.3;cursor:default}
+  .stp input{width:100%;height:48px;border:0;background:none;text-align:center;font-weight:700;font-size:23px;padding:0;border-radius:0;-moz-appearance:textfield}
+  .stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .lompat{animation:lompat .42s ease-out}
+  @keyframes lompat{30%{transform:translateY(-12px) rotate(6deg)}70%{transform:translateY(0) scale(1.06,.94)}}
+  .contoh{display:block;width:calc(100% - 36px);margin:18px;padding:14px 16px 15px;border:0;background:var(--tua);color:var(--krem);text-align:left;cursor:pointer;touch-action:manipulation}
+  .contoh:active{background:var(--kuning);color:var(--tinta)}
+  .contoh b{display:block}
+  /* hasil hitungan */
+  .hasil{padding:26px 22px 28px;background:var(--krem);color:var(--tinta)}
+  .hasil h3{color:var(--merah);margin-bottom:12px}
+  .brs{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}
+  .brs span:last-child{white-space:nowrap}
+  .ptg{color:var(--merah);font-weight:700}
+  .tot{align-items:baseline;margin-top:8px;padding-top:12px;border-top:3px solid var(--merah);color:var(--merah);font:900 25px/1 var(--judul)}
+  .tot span:last-child{font-size:42px}
+  .rata{text-align:right;margin-bottom:14px}
+  .psn{margin-top:14px;padding:12px 14px;background:var(--kuning);font-weight:600}
+  .psn.awas{background:var(--merah);color:var(--krem)}
+  .isian{display:grid;gap:14px;padding:26px 22px}
+  .isian label{display:block;font-weight:600}
+  .isian input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:0;border-radius:0;background:var(--krem);color:var(--tinta);font-size:18px;font-weight:400;-webkit-appearance:none;appearance:none}
+  /* tabel diskon */
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{padding:0 6px 10px;text-align:left;font-weight:600;line-height:1.2;vertical-align:bottom}
+  td{padding:15px 6px;white-space:nowrap}
+  th:first-child,td:first-child{padding-left:22px}
+  th:last-child,td:last-child{padding-right:18px}
+  td:nth-child(2){font:900 27px/1 var(--judul)}
+  td:first-child{font-weight:700}
+  tbody tr{transition:background-color .25s,color .25s}
+  tbody tr:nth-child(odd){background:var(--krem);color:var(--merah)}
+  tbody tr:nth-child(even){background:var(--tua)}
+  tbody tr.kini{background:var(--kuning);color:var(--tinta)}
+  .atr{padding:20px 22px 28px}
+  /* bar bawah */
+  .bar{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#520101}
+  .bar>div{display:flex;align-items:center;gap:14px;max-width:524px;margin:0 auto}
+  .bar p{flex:none;line-height:1.15;font-variant-numeric:tabular-nums}
+  .bar p b{display:block;font:900 27px/1 var(--judul);color:var(--kuning)}
+  .bar a{flex:1;padding:16px 12px 17px;background:var(--kuning);color:var(--merah);font:900 25px/1 var(--judul);text-align:center;text-decoration:none;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%);touch-action:manipulation}
+  .bar a:active{background:var(--krem)}
+  [hidden]{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :focus-visible{outline:4px solid var(--kuning);outline-offset:2px}
+  .hasil :focus-visible,.pilih li:nth-child(odd) :focus-visible,.bar a:focus-visible{outline-color:var(--tinta);outline-offset:-5px}
+  @media (max-width:439px){.pilih li{grid-template-columns:54px 1fr auto;gap:10px;padding:12px 14px}.pilih img{width:54px}.pilih h3{font-size:24px}.stp{grid-template-columns:44px 50px 44px}.stp button{height:46px}.tot{font-size:23px}.tot span:last-child{font-size:36px}}
+  @media (max-width:374px){.pilih li{grid-template-columns:46px 1fr auto;padding:12px}.pilih img{width:46px}.bar a{font-size:22px}.bar p b{font-size:24px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main>
-  <img src="event/1.webp" width="1080" height="1350" alt="Kora at your event and wedding. Lowkey but Lovely. Paket minuman buat acara, mulai 50 cup, area Banjarbaru dan Martapura.">
-  <img src="event/2.webp" width="1080" height="1350" alt="Cara kerja. 1: campur dari 6 menu Kora, minimal 50 cup. 2: minuman disiapin dulu di hari acara. 3: crew Kora nyajiin di lokasi, pakai meja atau gerobak.">
-  <img src="event/3.webp" width="1080" height="1350" alt="Menu dan harga normal per cup. 12rb: Sweet Kora. 15rb: Americano, Aren Latte, Special Matcha, Strawberry Lush. 18rb: Butterscotch." loading="lazy">
-  <img src="event/4.webp" width="1080" height="1350" alt="Batas menu per pesanan. 50 sampai 99 cup maksimal 2 menu, 100 sampai 199 cup 3 menu, 200 sampai 299 cup 4 menu, 300 cup ke atas 6 menu. Tiap menu minimal 25 cup, pilihan dikunci H-3. Bingung pilih? Sweet Kora dan Strawberry Lush." loading="lazy">
-  <img src="event/5.webp" width="1080" height="1350" alt="Diskon jumlah. 50 sampai 99 cup harga normal, 100 sampai 199 cup 5%, 200 sampai 299 cup 10%, 300 sampai 499 cup 15%, 500 cup ke atas 20%. Menu 15rb all-in: 50 cup Rp750.000, 100 cup Rp1.425.000." loading="lazy">
-  <img src="event/6.webp" width="1080" height="1350" alt="Udah termasuk crew, cup, es, sedotan, meja atau gerobak, dan antar area Banjarbaru dan Martapura. 50 sampai 99 cup: 1 crew, layanan 2 jam. 100 cup ke atas: layanan 3 jam. Pesan maksimal H-3, DP 50% atau 60% buat 500 cup ke atas, lunas maksimal H-1." loading="lazy">
-  <a href="https://wa.me/6285828786836?text=Halo%20Kora%2C%20saya%20mau%20tanya%20soal%20booking%20buat%20acara."><img src="event/7.webp" width="1080" height="1350" alt="Save the date, chat us. Kirim tanggal, lokasi, dan perkiraan jumlah cup ke WhatsApp 0858-2878-6836." loading="lazy"></a>
+  <img class="hal" src="event/1.webp" width="1080" height="1350" alt="Kora at your event and wedding. Lowkey but Lovely. Paket minuman buat acara, mulai 50 cup, area Banjarbaru dan Martapura.">
+  <section id="hitung" aria-label="Hitung pesanan">
+    <h2><img class="jdl" src="event/judul-menu.webp" width="1080" height="266" alt="Pick yours"></h2>
+    <p class="ket">Isi jumlah cup tiap menu, total langsung kehitung. Harga di bawah per cup. Tiap menu minimal 25 cup, total minimal 50.</p>
+    <ul class="pilih" id="pilih"></ul>
+    <button class="contoh" id="contoh"><b>Bingung? Coba isi contoh</b>50 cup: Sweet Kora dan Strawberry Lush</button>
+    <div class="hasil" id="hasil" hidden>
+      <h3>Hitungan kamu</h3>
+      <div id="rinci"></div>
+      <p class="psn" id="psn"></p>
+    </div>
+    <div class="isian" id="isian" hidden>
+      <label>Tanggal acara<input type="date" id="tgl"></label>
+      <label>Lokasi acara<input type="text" id="lok" maxlength="120" autocomplete="off" placeholder="Nama tempat atau alamat"></label>
+      <p>Boleh dikosongin kalau belum pasti.</p>
+    </div>
+    <p class="sr" id="baca" aria-live="polite"></p>
+  </section>
+  <section aria-label="Diskon jumlah dan batas menu">
+    <h2><img class="jdl" src="event/judul-diskon.webp" width="1080" height="385" alt="More cups, less price" loading="lazy"></h2>
+    <table><thead><tr><th>Total cup</th><th>Diskon</th><th>Maks. menu</th><th>Layanan</th></tr></thead><tbody id="tabel"></tbody></table>
+    <p class="atr">Diskon ngikut total cup, boleh campur menu. Pilihan menu dikunci H-3, bareng pesanan.</p>
+  </section>
+  <img class="hal" src="event/2.webp" width="1080" height="1350" alt="Cara kerja. 1: campur dari 6 menu Kora, minimal 50 cup. 2: minuman disiapin dulu di hari acara. 3: crew Kora nyajiin di lokasi, pakai meja atau gerobak." loading="lazy">
+  <img class="hal" src="event/6.webp" width="1080" height="1350" alt="Udah termasuk crew, cup, es, sedotan, meja atau gerobak, dan antar area Banjarbaru dan Martapura. 50 sampai 99 cup: 1 crew, layanan 2 jam. 100 cup ke atas: layanan 3 jam. Pesan maksimal H-3, DP 50% atau 60% buat 500 cup ke atas, lunas maksimal H-1." loading="lazy">
+  <a href="https://wa.me/6285828786836?text=Halo%20Kora%2C%20saya%20mau%20tanya%20soal%20booking%20buat%20acara."><img class="hal" src="event/7.webp" width="1080" height="1350" alt="Save the date, chat us. Kirim tanggal, lokasi, dan perkiraan jumlah cup ke WhatsApp 0858-2878-6836." loading="lazy"></a>
 </main>
-<a class="chat" href="https://wa.me/6285828786836?text=Halo%20Kora%2C%20saya%20mau%20tanya%20soal%20booking%20buat%20acara.">Chat Kora di WhatsApp</a>
+<div class="bar"><div><p id="bt" hidden></p><a id="aksi" href="#hitung">Hitung harga acaramu</a></div></div>
+<script>
+{
+// Harga ngikut KORA SETTING lewat server (getMenu), sama kayak menu.html. Angka h di sini cuma cadangan kalau sinyal jelek.
+let API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+let MENU = [
+  { k: 'SWEET KORA', n: 'Sweet Kora', f: 'sweet-kora', h: 12000 },
+  { k: 'AREN LATTE', n: 'Aren Latte', f: 'aren-latte', h: 15000 },
+  { k: 'AMERICANO', n: 'Americano', f: 'americano', h: 15000 },
+  { k: 'SPECIAL MATCHA', n: 'Special Matcha', f: 'special-matcha', h: 15000 },
+  { k: 'STRAWBERRY LUSH', n: 'Strawberry Lush', f: 'strawberry-lush', h: 15000 },
+  { k: 'BUTTERSCOTCH', n: 'Butterscotch', f: 'butterscotch', h: 18000 }
+];
+// Aturan event: jumlah cup, diskon persen, maksimal menu, lama layanan (jam)
+let MIN_MENU = 25, MIN_TOTAL = 50, HARI = 3;
+let TINGKAT = [
+  { dari: 50, ke: 99, disk: 0, maks: 2, jam: 2 },
+  { dari: 100, ke: 199, disk: 5, maks: 3, jam: 3 },
+  { dari: 200, ke: 299, disk: 10, maks: 4, jam: 3 },
+  { dari: 300, ke: 499, disk: 15, maks: 6, jam: 3 },
+  { dari: 500, ke: 0, disk: 20, maks: 6, jam: 3 }
+];
+let WA = 'https://wa.me/6285828786836?text=Halo%20Kora%2C%20saya%20mau%20tanya%20soal%20booking%20buat%20acara.';
+let $ = i => document.getElementById(i), isi = {};
+let rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+try { isi = JSON.parse(sessionStorage.getItem('event')) || {}; } catch (e) {}
+
+function hitung() {
+  let item = MENU.filter(m => !m.mati && isi[m.k] > 0).map(m => ({ ...m, q: isi[m.k] }));
+  let cup = item.reduce((a, m) => a + m.q, 0), kotor = item.reduce((a, m) => a + m.q * m.h, 0);
+  let i = TINGKAT.findLastIndex ? TINGKAT.findLastIndex(t => cup >= t.dari) : TINGKAT.filter(t => cup >= t.dari).length - 1;
+  let t = TINGKAT[i], lanjut = TINGKAT[i + 1], pot = Math.round(kotor * (t ? t.disk : 0) / 100), total = kotor - pot;
+  let dp = Math.round(total * (cup >= 500 ? 60 : 50) / 100), salah = '', saran = '';
+  let kurang = item.find(m => m.q < MIN_MENU), perlu = TINGKAT.find(x => x.maks >= item.length);
+  if (kurang) salah = kurang.n + ' baru ' + kurang.q + ' cup. Tiap menu minimal ' + MIN_MENU + ' cup.';
+  else if (item.length > (t || TINGKAT[0]).maks) salah = item.length + ' menu bisa mulai ' + perlu.dari + ' cup. Tambah ' + (perlu.dari - cup) + ' cup lagi, atau pilih maksimal ' + (t || TINGKAT[0]).maks + ' menu.';
+  else if (cup < MIN_TOTAL) salah = 'Minimal pesan ' + MIN_TOTAL + ' cup. Kurang ' + (MIN_TOTAL - cup) + ' cup lagi.';
+  else if (lanjut) saran = 'Tambah ' + (lanjut.dari - cup) + ' cup lagi, diskonnya jadi ' + lanjut.disk + '%.';
+  else saran = 'Kamu udah dapet diskon paling gede.';
+  return { item, cup, kotor, t, i, pot, total, dp, salah, saran };
+}
+let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
+// Tanggal lokal HP, bukan UTC
+let iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function mepet() { let d = new Date(); d.setDate(d.getDate() + HARI); return $('tgl').value && $('tgl').value < iso(d); }
+function pesan(r) {
+  let t = $('tgl').value, l = $('lok').value.trim();
+  if (t) t = new Date(t + 'T12:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return 'Halo Kora, saya mau pesan buat acara.\n\n' + r.item.map(m => m.n + ': ' + m.q + ' cup').join('\n') +
+    '\nTotal: ' + r.cup + ' cup\nPerkiraan harga: ' + rp(r.total) + (r.t.disk ? ' (udah diskon ' + r.t.disk + '%)' : '') +
+    '\n\nTanggal acara: ' + (t || 'belum pasti') + '\nLokasi: ' + (l || 'belum pasti');
+}
+let jamBaca;
+function tampil() {
+  let r = hitung(), ada = r.cup > 0, siap = ada && !r.salah;
+  MENU.forEach(m => {
+    let li = document.querySelector('li[data-k="' + m.k + '"]'), inp = li.querySelector('input');
+    li.hidden = !!m.mati; li.querySelector('.hrg').textContent = rp(m.h);
+    if (document.activeElement !== inp) inp.value = isi[m.k] || 0;
+    li.querySelector('[data-d="-1"]').disabled = !isi[m.k];
+  });
+  $('hasil').hidden = !ada; $('isian').hidden = !siap; $('contoh').hidden = ada;
+  if (ada) $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + m.n, rp(m.q * m.h))).join('') +
+    (r.pot ? brs('Harga normal', rp(r.kotor)) + brs('Diskon ' + r.t.disk + '%', '-' + rp(r.pot), 'ptg') : '') +
+    brs('Total ' + r.cup + ' cup', rp(r.total), 'tot') +
+    (siap ? '<p class="rata">Rata-rata ' + rp(r.total / r.cup) + ' per cup</p>' + brs('DP ' + (r.cup >= 500 ? 60 : 50) + '%', rp(r.dp)) + brs('Pelunasan, maksimal H-1', rp(r.total - r.dp)) +
+      brs('Layanan', (r.cup < 100 ? '1 crew, ' : '') + r.t.jam + ' jam') + '<p>Udah termasuk crew, cup, es, sedotan, dan antar area Banjarbaru dan Martapura. Harga final dikonfirmasi lewat WhatsApp.</p>' : '');
+  let telat = siap && mepet();
+  $('psn').textContent = r.salah || (telat ? 'Pesan maksimal H-3. Buat tanggal ini, tanya dulu lewat WhatsApp ya.' : r.saran);
+  $('psn').className = 'psn' + (r.salah || telat ? ' awas' : '');
+  [...$('tabel').rows].forEach((x, i) => x.classList.toggle('kini', ada && i === r.i));
+  $('bt').hidden = !ada; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + r.cup + ' cup';
+  let a = $('aksi');
+  a.textContent = siap ? 'Kirim ke WhatsApp' : ada ? 'Cek pesanan' : 'Hitung harga acaramu';
+  a.href = siap ? WA.split('?')[0] + '?text=' + encodeURIComponent(pesan(r)) : ada ? '#hasil' : '#hitung';
+  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = ada ? r.cup + ' cup, ' + rp(r.total) + '. ' + $('psn').textContent : ''; }, 700);
+  try { sessionStorage.setItem('event', JSON.stringify(isi)); } catch (e) {}
+}
+function ubah(k, n) {
+  isi[k] = Math.max(0, Math.min(5000, Math.floor(Number(n)) || 0));
+  tampil();
+  let g = document.querySelector('li[data-k="' + k + '"] img'); g.classList.remove('lompat'); void g.offsetWidth; if (isi[k]) g.classList.add('lompat');
+}
+$('pilih').innerHTML = MENU.map(m => '<li data-k="' + m.k + '"><img src="menu/' + m.f + '.webp" width="346" height="480" alt=""><div><h3>' + m.n + '</h3><span class="hrg"></span></div>' +
+  '<div class="stp"><button data-d="-1" aria-label="Kurangi ' + m.n + '">−</button><input type="number" inputmode="numeric" min="0" max="5000" value="0" aria-label="Jumlah cup ' + m.n + '"><button data-d="1" aria-label="Tambah ' + m.n + '">+</button></div></li>').join('');
+$('tabel').innerHTML = TINGKAT.map(t => '<tr><td>' + (t.ke ? t.dari + '–' + t.ke : t.dari + '+') + '</td><td>' + (t.disk ? t.disk + '%' : 'Normal') + '</td><td>' + t.maks + ' menu</td><td>' + t.jam + ' jam</td></tr>').join('');
+// Tombol loncat per 25 cup (25, 50, 75, ...). Angka lain tinggal diketik.
+$('pilih').addEventListener('click', e => {
+  let b = e.target.closest('button'); if (!b) return;
+  let k = b.closest('li').dataset.k, n = isi[k] || 0;
+  ubah(k, b.dataset.d > 0 ? Math.floor(n / 25) * 25 + 25 : Math.ceil(n / 25) * 25 - 25);
+});
+$('pilih').addEventListener('input', e => ubah(e.target.closest('li').dataset.k, e.target.value));
+$('pilih').addEventListener('focusin', e => { if (e.target.matches('input')) e.target.select(); });
+$('pilih').addEventListener('focusout', e => { if (e.target.matches('input')) e.target.value = isi[e.target.closest('li').dataset.k] || 0; });
+$('pilih').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('contoh').addEventListener('click', () => { ubah('SWEET KORA', 25); ubah('STRAWBERRY LUSH', 25); });
+['tgl', 'lok'].forEach(i => $(i).addEventListener('input', tampil));
+{ let d = new Date(); d.setDate(d.getDate() + HARI); $('tgl').min = iso(d); }
+tampil();
+fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'getMenu', args: [] }) })
+  .then(r => r.json()).then(r => {
+    let l = Array.isArray(r) ? r : r && (r.data || r.result || r.menu); if (!Array.isArray(l) || !l.length) return;
+    let ada = MENU.map(m => l.find(x => String(x.nama).trim().toUpperCase() === m.k && Number(x.harga) > 0));
+    if (!ada.some(Boolean)) return;
+    MENU.forEach((m, i) => { m.mati = !ada[i]; if (ada[i]) m.h = Number(ada[i].harga); });
+    tampil();
+  }).catch(() => {});
+}
+</script>
 </body>
 </html>
