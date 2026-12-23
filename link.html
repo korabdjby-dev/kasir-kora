@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora links</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="description" content="Menu, poin member, lokasi, dan booking event Kora di satu tempat.">
+<meta property="og:title" content="Kora">
+<meta property="og:description" content="Menu, poin member, lokasi, dan booking event.">
+<meta property="og:image" content="https://korabdjby-dev.github.io/kasir-kora/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:only light;--merah:#ab0808;--krem:#fbf4e6;--tinta:#1a0506;--judul:'Londrina Solid',Impact,sans-serif}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--merah);color:var(--krem);font:400 16px/1.35 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+  main{max-width:480px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+  h1{margin:0}
+  .logo{display:block;width:78%;height:auto;margin:0 auto}
+  /* tiga cup nongol dari balik tombol menu */
+  .cup{display:flex;justify-content:center;align-items:flex-end;height:min(46vw,218px);margin-top:14px;clip-path:inset(-60px -60px 0)}
+  .cup img{width:37%;height:auto;flex:none;align-self:flex-start;animation:naik .7s cubic-bezier(.2,.9,.3,1.25) both}
+  .cup img:nth-child(1){rotate:-7deg;margin:22px -8% 0 0;animation-delay:.12s}
+  .cup img:nth-child(2){z-index:1}
+  .cup img:nth-child(3){rotate:7deg;margin:22px 0 0 -8%;animation-delay:.2s}
+  @keyframes naik{from{translate:0 105%}}
+  nav{display:grid;gap:12px}
+  nav a{position:relative;display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 20px 15px;background:var(--krem);color:var(--tinta);text-decoration:none;transition:transform .18s}
+  nav a>span{flex:1}
+  nav b{display:block;font:900 31px/1 var(--judul);color:var(--merah)}
+  nav small{display:block;text-wrap:balance;font-size:16px;margin-top:4px}
+  nav a>svg{flex:none;width:28px;height:28px;color:var(--merah)}
+  nav a:active{transform:scale(.97)}
+  /* pinggiran miring ngikut potongan huruf logo */
+  nav a:nth-child(1){clip-path:polygon(0 5%,100% 0,99% 97%,1% 100%);min-height:104px}
+  nav a:nth-child(1) b{font-size:46px}
+  nav a:nth-child(3){clip-path:polygon(1% 0,99% 5%,100% 100%,0 96%)}
+  nav a:nth-child(4){clip-path:polygon(0 4%,100% 0,99% 95%,1% 100%)}
+  nav a:nth-child(5){clip-path:polygon(1% 0,100% 4%,99% 100%,0 97%)}
+  nav .member{clip-path:polygon(0 0,99% 4%,100% 97%,1% 100%);background:#6b0202;color:var(--krem);padding-right:20px}
+  .member b{color:#ffd23f}.member>svg:last-child{color:#ffd23f}
+  .member .kartu{flex:none;width:96px;rotate:-6deg;border-radius:7px;overflow:hidden;line-height:0}
+  .kartu svg{width:100%;height:auto;display:block}
+  @media (hover:hover){nav a:hover{transform:translateY(-3px)}}
+  :focus-visible{outline:4px solid #ffd23f;outline-offset:-6px}
+  footer{margin-top:24px;text-align:center;font-weight:300}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1><svg class="logo" viewBox="60 60 1360 780" role="img" aria-label="Kora"><path fill="currentColor" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115ZM542 118L439 176L439 762L575 828L686 717L705 167ZM883 151L849 162L851 472L912 427L896 153ZM1237 186L1199 574L1256 564L1270 190ZM558 209L557 710L585 737L580 229Z"/></svg></h1>
+  <div class="cup" aria-hidden="true"><img src="menu/strawberry-lush.webp" alt=""><img src="menu/butterscotch.webp" alt=""><img src="menu/special-matcha.webp" alt=""></div>
+  <nav aria-label="Link Kora">
+    <a href="menu.html"><span><b>See the menu</b><small>Semua menu sama harganya</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+    <a class="member" href="member.html"><span class="kartu" aria-hidden="true" style="flex:none"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><path id="pK" d="M-164 -364L-163 335L-52 342L-24 73L0 81L8 351L164 364L147 41L48 17L158 -332L38 -337L-59 -35L-54 -349Z" fill-rule="evenodd"/><path id="pO" d="M-30 -354L-132 -296L-132 288L2 354L114 244L132 -305ZM-13 -263L-14 236L12 263L7 -243Z" fill-rule="evenodd"/><path id="pR" d="M-46 -367L-131 -338L-134 367L-25 330L-18 108L7 116L39 324L134 318L126 76L48 76L110 17L117 -319ZM9 -289L-23 -279L-22 30L38 -13L22 -287Z" fill-rule="evenodd"/><path id="pA" d="M73 -355L-23 -346L-190 336L-73 337L-55 246L59 237L69 344L190 355L88 -348ZM14 -235L-23 151L33 141L47 -232Z" fill-rule="evenodd"/><path id="pb" d="M-70 -14L66 -26L74 16L-64 28Z" fill-rule="evenodd"/><path id="pi" d="M-60 -52L48 -64L66 44L-46 62ZM-34 -30L-26 36L38 24L28 -38Z" fill-rule="evenodd"/><path id="pn" d="M-62 6L-40 -44L14 -58L58 -30L64 18L30 54L-30 52ZM-36 14L-8 2L10 -20L40 -26L38 -14L18 -8L0 16L-32 28Z" fill-rule="evenodd"/><path id="pd" d="M2 -66L40 6L34 44L0 62L-36 42L-40 4Z" fill-rule="evenodd"/><path id="pc" d="M-66 -80L66 -80L64 -58L56 -58L40 84L-40 84L-56 -58L-64 -58Z" fill-rule="evenodd"/></defs><rect width="1600" height="1000" fill="#8d0505"/><g fill="#b90f0c"><use href="#pK" transform="translate(150 190)rotate(-18)scale(0.62)"/><use href="#pA" transform="translate(470 95)rotate(24)scale(0.5)"/><use href="#pO" transform="translate(760 60)rotate(72)scale(0.5)"/><use href="#pR" transform="translate(1130 120)rotate(-28)scale(0.6)"/><use href="#pK" transform="translate(1480 130)rotate(14)scale(0.6)"/><use href="#pO" transform="translate(95 560)rotate(12)scale(0.6)"/><use href="#pR" transform="translate(210 900)rotate(24)scale(0.66)"/><use href="#pA" transform="translate(640 930)rotate(-14)scale(0.55)"/><use href="#pK" transform="translate(980 950)rotate(38)scale(0.5)"/><use href="#pO" transform="translate(1290 900)rotate(-34)scale(0.6)"/><use href="#pA" transform="translate(1500 560)rotate(-12)scale(0.66)"/><use href="#pR" transform="translate(1560 930)rotate(16)scale(0.5)"/><use href="#pn" transform="translate(310 60)rotate(10)scale(0.9)"/><use href="#pi" transform="translate(620 170)rotate(18)scale(0.8)"/><use href="#pd" transform="translate(930 130)rotate(-20)scale(0.8)"/><use href="#pb" transform="translate(1300 250)rotate(-50)scale(1)"/><use href="#pc" transform="translate(1330 60)rotate(10)scale(0.7)"/><use href="#pb" transform="translate(50 370)rotate(60)scale(1)"/><use href="#pd" transform="translate(300 400)rotate(14)scale(0.8)"/><use href="#pi" transform="translate(330 700)rotate(-14)scale(0.8)"/><use href="#pn" transform="translate(60 790)rotate(30)scale(0.9)"/><use href="#pb" transform="translate(420 900)rotate(-20)scale(1)"/><use href="#pc" transform="translate(820 900)rotate(-12)scale(0.8)"/><use href="#pn" transform="translate(1130 850)rotate(-24)scale(0.8)"/><use href="#pd" transform="translate(1450 790)rotate(24)scale(0.8)"/><use href="#pb" transform="translate(1340 680)rotate(40)scale(0.9)"/><use href="#pi" transform="translate(1310 440)rotate(8)scale(0.8)"/><use href="#pn" transform="translate(1570 330)rotate(40)scale(0.8)"/><use href="#pb" transform="translate(900 30)rotate(12)scale(0.8)"/><use href="#pb" transform="translate(20 30)rotate(-30)scale(0.9)"/><use href="#pd" transform="translate(400 240)rotate(40)scale(0.6)"/><use href="#pi" transform="translate(1130 960)rotate(20)scale(0.5)"/><use href="#pb" transform="translate(620 30)rotate(-8)scale(0.7)"/></g><path d="M318 262L520 248L760 262L1010 244L1290 258L1282 420L1296 610L1284 762L1040 750L800 768L560 752L310 766L322 590L306 430Z" fill="#6b0202"/><path transform="translate(388 238)scale(.557)" fill="#fbf4e6" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115ZM542 118L439 176L439 762L575 828L686 717L705 167ZM883 151L849 162L851 472L912 427L896 153ZM1237 186L1199 574L1256 564L1270 190ZM558 209L557 710L585 737L580 229Z"/><g transform="translate(1000 668)rotate(-4)"><path d="M0 6L330 -4L338 118L6 126Z" fill="#ffd23f"/><text x="169" y="96" text-anchor="middle" font-family="Londrina Solid,Impact,sans-serif" font-weight="900" font-size="104" fill="#6b0202">MEMBER</text></g></svg></span><span><b>Check your points</b><small>Khusus member Kora</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Museum+Lambung+Mangkurat+Banjarbaru"><span><b>Find us</b><small>Halaman Museum Lambung Mangkurat, Banjarbaru</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+    <a href="https://wa.me/6285828786836?text=Halo%20Kora%2C%20saya%20mau%20tanya%20soal%20booking%20buat%20acara."><span><b>Book us for events</b><small>WhatsApp, buat event dan wedding</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+    <a href="https://www.instagram.com/kora.bdj/"><span><b>Follow us</b><small>Instagram @kora.bdj</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+  </nav>
+  <footer>Kopi gerobakan dari Banjarbaru</footer>
+</main>
+</body>
+</html>
