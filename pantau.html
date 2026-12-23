@@ -68,6 +68,30 @@
   @keyframes isi{from{width:0}}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+  .tabs button{padding:8px 2px}
+  .sub{display:flex;gap:8px}
+  .sub button{flex:1;border:1.5px solid #eadcc4;background:#fff;color:#1d1410;border-radius:12px;padding:12px;font-size:15px;font-weight:700}
+  .sub button.on{background:#1d1410;border-color:#1d1410;color:#fbf4e6}
+  .item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid #f3ead9;padding:12px 0;min-height:44px;font-size:15px;color:#1d1410}
+  .item:last-child{border-bottom:0}
+  .item.off b{color:#8a7864;text-decoration:line-through}
+  .item .muted{display:block;margin-top:2px}
+  .alas{position:fixed;inset:0;background:rgba(29,20,16,.55);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+  .laci{background:#fbf4e6;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+  .laci h2{margin:0;font-size:20px}
+  .laci label{display:block;font-size:13px;font-weight:600}
+  .laci input,.laci select{display:block;width:100%;margin-top:5px;padding:12px;border:1.5px solid #eadcc4;border-radius:12px;background:#fff;font-size:16px;font-weight:400;color:#1d1410;font-family:inherit}
+  .dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .resep{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}
+  .resep input,.resep select{margin:0}
+  .btn.t{background:#fff;color:#ab0808;border:1.5px solid #ab0808}
+  .btn.p{background:none;color:#6b5a4a}
+  .btn:disabled{opacity:.5}
+  .x{background:none;border:0;font-size:22px;width:44px;height:44px;color:#6b5a4a}
+  .info{background:#ffe7b3;border-radius:12px;padding:10px 12px;font-size:14px}
+  .oke{background:#dcefd9;border-radius:12px;padding:10px 12px;font-size:14px}
+  .laci .err{text-align:left}
+
   .axis{display:flex;justify-content:space-between;font-size:10px;color:#8a7864;margin-top:4px}
 </style>
 </head>
@@ -102,6 +126,7 @@ function render() {
   if (P.view === 'bulan') { renderBulan(a); return; }
   if (P.view === 'divide') { renderDivide(a); return; }
   if (P.view === 'member') { renderMember(a); return; }
+  if (P.view === 'atur') { renderAtur(a); return; }
   var d = P.data;
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
@@ -154,9 +179,10 @@ function tabs() {
   return '<div class="tabs"><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
     '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button>' +
     '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button>' +
-    '<button class="' + (P.view === 'member' ? 'on' : '') + '" onclick="ganti(\'member\')">Member</button></div>';
+    '<button class="' + (P.view === 'member' ? 'on' : '') + '" onclick="ganti(\'member\')">Member</button>' +
+    '<button class="' + (P.view === 'atur' ? 'on' : '') + '" onclick="ganti(\'atur\')">Menu</button></div>';
 }
-function ganti(v) { P.view = v; render(); muat(); }
+function ganti(v) { P.view = v; A.laci = null; A.pesan = ''; render(); muat(); }
 function bulanIni() { return today().slice(0, 7); }
 function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
 
@@ -294,12 +320,142 @@ function renderBulan(a) {
   a.innerHTML = html;
 }
 
+// ===== MENU & BARANG =====
+// PIN pemilik cuma disimpan selama halaman kebuka, nggak ikut kesimpan di HP
+var A = { d: null, sub: 'menu', laci: null, pesan: '', err: '', sibuk: false, pin: '', minta: false };
+function rib(n) { return Number(n || 0).toLocaleString('id-ID'); }
+function angka(s) { s = String(s || '').trim(); return s === '' ? '' : Number(s.replace(/\./g, '').replace(',', '.')); }
+function judul(s) { return String(s).toLowerCase().replace(/(^|[\s-])\S/g, function (c) { return c.toUpperCase(); }); }
+function muatAtur() {
+  call('getMaster', [A.pin || P.pin]).then(function (d) { A.d = d; A.minta = false; A.err = ''; P.online = true; if (P.view === 'atur') render(); })
+    .catch(function (e) {
+      if (/PIN|salah/i.test(e.message)) { A.minta = true; A.err = A.pin ? e.message : ''; A.pin = ''; }
+      else { A.err = e.message; P.online = false; }
+      if (P.view === 'atur') render();
+    });
+}
+function pinPemilik() { A.pin = document.getElementById('pinp').value.trim(); if (A.pin) muatAtur(); }
+function renderAtur(a) {
+  var d = A.d, on = d ? d.menu.filter(function (m) { return m.aktif; }).length : 0, bon = d ? d.barang.filter(function (b) { return b.aktif; }).length : 0;
+  var h = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
+    (d ? 'Update ' + esc(d.update) : 'Menu & barang') + '</div></div></div>' + tabs() + '</div><div class="wrap">';
+  if (A.minta) { a.innerHTML = h + '<div class="card login"><b>PIN pemilik</b><input id="pinp" type="password" inputmode="numeric" aria-label="PIN pemilik"><button class="btn" onclick="pinPemilik()">Buka</button><div class="err">' + esc(A.err) + '</div></div></div>'; return; }
+  if (!d) { a.innerHTML = h + (A.err ? '<div class="err" role="alert">' + esc(A.err) + '</div><button class="btn t" onclick="muatAtur()">Coba lagi</button>' : '<div class="muted" style="text-align:center">Memuat data…</div>') + '</div>'; return; }
+  if (!d.siap) { a.innerHTML = h + '<div class="card"><div class="h">Siapin dulu, sekali aja</div><p>Nambah kolom status di KORA SETTING, tab riwayat harga, sama tab catatan perubahan.</p>' +
+    '<button class="btn" style="width:100%" onclick="kirim(\'siapkan\',{},\'Udah siap dipakai\')"' + (A.sibuk ? ' disabled' : '') + '>' + (A.sibuk ? 'Nyiapin…' : 'Siapin sekarang') + '</button><div class="err">' + esc(A.err) + '</div></div></div>'; return; }
+  h += '<div class="sub"><button class="' + (A.sub === 'menu' ? 'on' : '') + '" onclick="A.sub=\'menu\';A.pesan=\'\';render()">Menu · ' + on + '</button><button class="' + (A.sub === 'barang' ? 'on' : '') + '" onclick="A.sub=\'barang\';A.pesan=\'\';render()">Barang · ' + bon + '</button></div>';
+  if (A.pesan) h += '<div class="oke" role="status">' + esc(A.pesan) + '</div>';
+  if (d.shift) h += '<div class="info">Crew lagi shift. Nambah menu atau barang bisa lagi abis jam 24.00.</div>';
+  var menu = A.sub === 'menu', list = menu ? d.menu : d.barang;
+  h += '<button class="btn" onclick="buka(\'baru\')"' + (d.shift ? ' disabled' : '') + '>' + (menu ? 'Tambah menu' : 'Tambah barang') + '</button>';
+  var baris = function (x) {
+    var i = list.indexOf(x);
+    return '<button class="item' + (x.aktif ? '' : ' off') + '" onclick="buka(' + i + ')"><span><b>' + esc(judul(x.nama)) + '</b><span class="muted">' +
+      (menu ? esc(x.kode) + ' · HPP ' + rp(x.cost) : (x.isi ? 'isi ' + rib(x.isi) : 'bikin sendiri') + (x.dipakai.length ? ' · dipakai ' + x.dipakai.length + ' menu' : '')) + '</span></span><b style="white-space:nowrap">' + (menu || x.harga ? rp(x.harga) : '-') + '</b></button>';
+  };
+  var grup = function (jud, f) { var l = list.filter(f); return l.length ? '<div class="card"><div class="h">' + jud + '</div>' + l.map(baris).join('') + '</div>' : ''; };
+  h += menu ? grup('Coffee', function (m) { return m.aktif && m.kategori === 'coffee'; }) + grup('Non coffee', function (m) { return m.aktif && m.kategori === 'non'; }) + grup('Lagi di-takedown', function (m) { return !m.aktif; })
+    : grup('Dipakai', function (b) { return b.aktif; }) + grup('Udah dihilangin', function (b) { return !b.aktif; });
+  if (d.log.length) h += '<div class="card"><div class="h">Catatan perubahan</div>' + d.log.map(function (l) {
+    return '<div class="line"><span><b>' + esc(judul(l.nama)) + '</b><div class="muted">' + esc(l.ket) + '</div></span><span class="muted" style="text-align:right">' + esc(l.waktu) + '<br>' + esc(judul(l.oleh)) + '</span></div>'; }).join('') + '</div>';
+  a.innerHTML = h + '</div>' + (A.laci ? laci() : '');
+}
+function buka(i) {
+  var menu = A.sub === 'menu', x = i === 'baru' ? null : (menu ? A.d.menu : A.d.barang)[i], oleh = ''; try { oleh = localStorage.getItem('kp_oleh') || ''; } catch (e) {}
+  A.err = ''; A.pesan = '';
+  A.laci = { x: x, v: { oleh: oleh, nama: '', kode: '', kategori: 'coffee', harga: x ? rib(x.harga) : '', cost: x ? rib(x.cost) : '', isi: x ? String(x.isi).replace('.', ',') : '', batas: '' }, resep: [['CUP', '1'], ['', '']], yakin: '' };
+  render();
+}
+function tutup() { if (A.sibuk) return; A.laci = null; A.err = ''; render(); }
+function ambil() {
+  [].forEach.call(document.querySelectorAll('.laci [data-v]'), function (e) { A.laci.v[e.getAttribute('data-v')] = e.value; });
+  [].forEach.call(document.querySelectorAll('.laci [data-r]'), function (e) { var k = e.getAttribute('data-r').split('-'); A.laci.resep[+k[0]][+k[1]] = e.value; });
+}
+function kolom(k, label, opsi) { return '<label>' + label + '<input data-v="' + k + '" value="' + esc(A.laci.v[k]) + '" autocomplete="off" ' + (opsi || '') + '></label>'; }
+var ANGKA = 'inputmode="decimal"';
+function laci() {
+  var L = A.laci, x = L.x, menu = A.sub === 'menu', h, off = A.sibuk ? ' disabled' : '';
+  h = '<div class="alas" onclick="if(event.target===this)tutup()"><div class="laci" role="dialog" aria-modal="true"><div class="row"><h2>' + (x ? esc(judul(x.nama)) : menu ? 'Menu baru' : 'Barang baru') + '</h2><button class="x" onclick="tutup()" aria-label="Tutup">×</button></div>';
+  if (L.yakin) {
+    return h + '<div>' + L.yakin + '</div>' + (A.d.shift ? '<div class="info">Crew lagi jualan. Kasir baru ikut berubah kalau Kora POS-nya dibuka ulang, dan omzet hari ini kehitung pakai harga baru semua.</div>' : '') +
+      '<div class="err" role="alert">' + esc(A.err) + '</div><button class="btn" onclick="gas()"' + off + '>' + (A.sibuk ? 'Nyimpen…' : 'Ya, simpan') + '</button><button class="btn p" onclick="A.laci.yakin=\'\';A.err=\'\';render()"' + off + '>Balik</button></div></div>';
+  }
+  if (!x) h += kolom('nama', menu ? 'Nama menu' : 'Nama barang', 'maxlength="24"');
+  if (!x || x.aktif) {
+    if (menu) {
+      h += '<div class="dua">' + kolom('harga', 'Harga jual (Rp)', ANGKA) + kolom('cost', 'HPP per cup (Rp)', ANGKA) + '</div>';
+      if (!x) h += '<div class="dua"><label>Kategori<select data-v="kategori"><option value="coffee">Coffee</option><option value="non"' + (L.v.kategori === 'non' ? ' selected' : '') + '>Non coffee</option></select></label>' + kolom('kode', 'Kode di cup', 'maxlength="4" placeholder="otomatis"') + '</div>' +
+        '<div><b style="font-size:13px">Resep per cup</b><div class="muted">Dalam gram, kecuali cup. Dipakai buat ngitung sisa stok.</div></div>' + L.resep.map(function (r, i) {
+          return '<div class="resep"><select data-r="' + i + '-0" aria-label="Bahan ' + (i + 1) + '"><option value="">Pilih bahan</option>' + A.d.barang.filter(function (b) { return b.aktif && b.distok; }).map(function (b) { return '<option value="' + esc(b.nama) + '"' + (b.nama === r[0] ? ' selected' : '') + '>' + esc(judul(b.nama)) + '</option>'; }).join('') +
+            '</select><input data-r="' + i + '-1" value="' + esc(r[1]) + '" ' + ANGKA + ' placeholder="gram" aria-label="Takaran ' + (i + 1) + '"><button class="x" aria-label="Hapus bahan" onclick="ambil();A.laci.resep.splice(' + i + ',1);render()">×</button></div>'; }).join('') +
+        '<button class="btn t" onclick="ambil();A.laci.resep.push([\'\',\'\']);render()">Tambah bahan</button>';
+    } else {
+      h += '<div class="dua">' + kolom('harga', 'Harga per kemasan (Rp)', ANGKA) + kolom('isi', 'Isi kemasan (gr/pcs)', ANGKA) + '</div>';
+      if (!x) h += kolom('batas', 'Tandain mau abis kalau sisa (boleh kosong)', ANGKA);
+      else if (x.dipakai.length) h += '<div class="muted">Dipakai di ' + esc(x.dipakai.map(judul).join(', ')) + '. HPP menu nggak otomatis ikut berubah, sesuaiin di Menu.</div>';
+    }
+  }
+  h += kolom('oleh', 'Siapa yang ngubah', 'maxlength="20"') + '<div class="err" role="alert">' + esc(A.err) + '</div>';
+  if (!x || x.aktif) h += '<button class="btn" onclick="cek(\'simpan\')">Simpan</button>';
+  if (x) h += '<button class="btn' + (x.aktif ? ' t' : '') + '" onclick="cek(\'status\')">' + (x.aktif ? (menu ? 'Takedown menu ini' : 'Hilangin barang ini') : 'Nyalain lagi') + '</button>';
+  return h + '</div></div>';
+}
+function cek(jenis) {
+  ambil();
+  var L = A.laci, v = L.v, x = L.x, menu = A.sub === 'menu', d = { oleh: v.oleh.trim() }, salah = function (t) { A.err = t; render(); };
+  if (!d.oleh) return salah('Isi dulu siapa yang ngubah.');
+  try { localStorage.setItem('kp_oleh', d.oleh); } catch (e) {}
+  if (jenis === 'status') {
+    if (!menu && x.aktif && x.dipakai.length) return salah('Masih dipakai di ' + x.dipakai.map(judul).join(', ') + '. Takedown menunya dulu.');
+    L.aksi = menu ? 'menuStatus' : 'barangStatus'; d.nama = x.nama; d.aktif = !x.aktif;
+    L.yakin = '<b>' + esc(judul(x.nama)) + '</b> ' + (x.aktif ? (menu ? 'bakal ilang dari kasir. Riwayat penjualannya tetap ada, dan bisa dinyalain lagi kapan aja.' : 'bakal ilang dari form stok. Bisa dinyalain lagi kapan aja.') : 'bakal muncul lagi.');
+  } else {
+    d.nama = x ? x.nama : v.nama.trim().toUpperCase(); d.harga = angka(v.harga);
+    if (!d.nama) return salah('Namanya belum diisi.');
+    if (d.harga === '' || isNaN(d.harga)) return salah('Harganya belum bener.');
+    if (menu) { d.cost = angka(v.cost); if (d.cost === '' || isNaN(d.cost)) return salah('HPP-nya belum bener.'); if (d.cost >= d.harga) return salah('HPP lebih gede atau sama kayak harga jual, cek lagi.'); }
+    else { d.isi = angka(v.isi); if (d.isi === '' || isNaN(d.isi)) return salah('Isi kemasannya belum bener.'); }
+    if (x) {
+      if (d.harga === x.harga && (menu ? d.cost === x.cost : d.isi === x.isi)) return salah('Belum ada yang diubah.');
+      L.aksi = menu ? 'menuUbah' : 'barangUbah';
+      var b = [];
+      if (d.harga !== x.harga) b.push('Harga ' + rp(x.harga) + ' jadi <b>' + rp(d.harga) + '</b>');
+      if (menu && d.cost !== x.cost) b.push('HPP ' + rp(x.cost) + ' jadi <b>' + rp(d.cost) + '</b>');
+      if (!menu && d.isi !== x.isi) b.push('Isi ' + rib(x.isi) + ' jadi <b>' + rib(d.isi) + '</b>');
+      L.yakin = b.join('<br>') + (menu ? '<div class="muted" style="margin-top:8px">Untung per cup jadi ' + rp(d.harga - d.cost) + '. Omzet sebelum hari ini tetap pakai harga lama.</div>' : '');
+    } else if (menu) {
+      L.aksi = 'menuBaru'; d.kategori = v.kategori; d.kode = v.kode.trim().toUpperCase(); d.resep = {};
+      for (var i = 0; i < L.resep.length; i++) {
+        var r = L.resep[i], g = angka(r[1]);
+        if (!r[0] && !r[1]) continue;
+        if (!r[0] || !(g > 0)) return salah('Ada bahan resep yang belum lengkap.');
+        if (d.resep[r[0]]) return salah(judul(r[0]) + ' keisi dua kali di resep.');
+        d.resep[r[0]] = g;
+      }
+      if (!Object.keys(d.resep).length) return salah('Isi resepnya dulu, biar hitungan stok nggak meleset.');
+      L.yakin = '<b>' + esc(judul(d.nama)) + '</b> dijual ' + rp(d.harga) + ', untung ' + rp(d.harga - d.cost) + ' per cup.<div class="muted" style="margin-top:8px">Resep: ' + Object.keys(d.resep).map(function (k) { return esc(judul(k)) + ' ' + rib(d.resep[k]); }).join(', ') + '. Namanya nggak bisa diganti abis disimpan.</div>';
+    } else {
+      L.aksi = 'barangBaru'; d.batas = angka(v.batas); if (isNaN(d.batas)) return salah('Batas mau abisnya belum bener.');
+      L.yakin = '<b>' + esc(judul(d.nama)) + '</b>, isi ' + rib(d.isi) + ', harga ' + rp(d.harga) + '.<div class="muted" style="margin-top:8px">Bakal muncul di form stok crew. Namanya nggak bisa diganti abis disimpan.</div>';
+    }
+  }
+  L.kirim = d; A.err = ''; render();
+}
+function gas() { if (A.d.shift) A.laci.kirim.paksa = true; kirim(A.laci.aksi, A.laci.kirim, judul(A.laci.kirim.nama) + ' udah kesimpan. Kasir ikut berubah pas Kora POS dibuka ulang.'); }
+function kirim(aksi, d, pesan) {
+  if (A.sibuk) return;
+  if (!d.oleh) d.oleh = 'Fuad';
+  A.sibuk = true; A.err = ''; render();
+  call('ubahMaster', [A.pin || P.pin, aksi, d]).then(function (r) { A.sibuk = false; A.d = r; A.laci = null; A.pesan = pesan; render(); window.scrollTo(0, 0); })
+    .catch(function (e) { A.sibuk = false; A.err = /^SHIFT/.test(e.message) ? 'Shift baru mulai. Muat ulang halaman ini dulu.' : /fetch|network/i.test(e.message) ? 'Sinyal putus. Muat ulang halaman dan cek dulu udah masuk belum, sebelum nyimpan lagi.' : e.message; render(); });
+}
+
 function masuk() {
   var v = document.getElementById('pin').value.trim();
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function keluar() { A.pin = ''; A.d = null; localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
 function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -326,6 +482,7 @@ function muat(cekLogin) {
     });
     return;
   }
+  if (P.view === 'atur') { muatAtur(); return; }
   if (P.view === 'bulan') {
     if (P.ikutBulanIni && P.ym !== bulanIni()) { P.ym = bulanIni(); P.bln = null; }
     var ym = P.ym;
@@ -374,8 +531,8 @@ render = function () {
     requestAnimationFrame(step);
   });
 };
-setInterval(function () { if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
-document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
+setInterval(function () { if (P.view === 'atur') return; if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && P.view !== 'atur') muat(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
