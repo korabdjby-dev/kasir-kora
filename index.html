@@ -333,14 +333,15 @@ function suksesView() {
     (t.payment === 'CASH' && t.diterima ? '<div class="row"><span>Kembalian</span><b style="font-size:22px">' + rp(t.kembalian) + '</b></div>' : '') + '</div>' +
     (t.member ? '<div class="card"><div class="row"><b>Member ' + esc(t.memberNama || '') + '</b><span class="ok">≈ +' + (t.poinEst || 0) + ' poin</span></div>' +
       '<span class="small" style="color:#5c4b44;opacity:1">Saldo sekarang ≈ <b>' + (t.saldoEst || 0) + ' poin</b>' + (t.reward ? ' (sudah dipotong reward ' + t.reward.tier + ')' : '') + '. Kabarin ke pembeli ya!</span></div>' : '') + '</div>' +
-    '<div style="padding:12px 18px 18px"><button class="btn" onclick="go(\'order\')">Order berikutnya</button></div>';
+    '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px"><button class="btn ghost" onclick="cetakStruk(\'' + t.id + '\')">Cetak struk</button>' +
+    '<button class="btn" onclick="go(\'order\')">Order berikutnya</button></div>';
 }
 function rekapView() {
   var st = stats(), pct = Math.min(100, Math.round(st.cpt / S.setup.targetCupPerTrx * 100));
   var laku = Object.keys(st.per).sort(function (a, b) { return st.per[b] - st.per[a]; }).slice(0, 3);
   var daftar = S.trx.slice().reverse().slice(0, 30).map(function (t) {
-    return '<div class="trx' + (t.batal ? ' batal' : '') + '"><span>#' + t.no + ' · ' + esc(t.cust || '-') + ' · ' + t.totalCup + ' cup · ' + (t.payment === 'QR' ? 'QR' : 'Cash') + '</span><span>' + rp(t.total) +
-      (t.batal ? '' : ' <button class="link" onclick="batal(\'' + t.id + '\')">Batal</button>') + '</span></div>';
+    return '<div class="trx' + (t.batal ? ' batal' : '') + '"><span>#' + t.no + ' · ' + esc(t.cust || '-') + ' · ' + t.totalCup + ' cup · ' + (t.payment === 'QR' ? 'QR' : 'Cash') + '</span><span style="white-space:nowrap">' + rp(t.total) +
+      (t.batal ? '' : ' <button class="link" onclick="cetakStruk(\'' + t.id + '\')">Struk</button> <button class="link" onclick="batal(\'' + t.id + '\')">Batal</button>') + '</span></div>';
   }).join('') || '<div class="small" style="color:#5c4b44">Belum ada transaksi</div>';
   return header('REKAP SHIFT', S.shift.rayon + ' · ' + S.shift.tanggal + ' · ' + S.shift.nama, 'order') + '<div class="body">' +
     '<div class="two"><div class="card"><span class="lbl">Cup terjual</span><span class="big">' + st.cup + '</span>' +
@@ -352,7 +353,7 @@ function rekapView() {
     '<div class="row" style="font-size:13px;color:#5c4b44"><span>Cash</span><span>' + rp(st.cash) + '</span></div>' +
     '<div class="row" style="font-size:13px;color:#5c4b44"><span>QRIS</span><span>' + rp(st.qr) + '</span></div></div>' +
     (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + st.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
-    '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div></div>' +
+    '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div>' + printerCard() + '</div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
     '<button class="btn" style="background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.tambah={};go(\'stoktambah\')">+ Tambah stok (bahan habis / restock)</button>' +
     '<button class="btn" onclick="go(\'stokout\')"' + (S.queue.length ? ' disabled' : '') + '>Tutup shift</button>' +
@@ -642,6 +643,144 @@ function batal(id) {
   if (inQueue) { S.queue = S.queue.filter(function (q) { return q.id !== id; }); t.batal = true; save(); render(); return; }
   call('batalkanTransaksi', [S.pin, id], function () { t.batal = true; save(); render(); toast('Transaksi #' + t.no + ' dibatalkan'); });
 }
+
+// ---------- cetak struk ----------
+// Terpisah dari simpan transaksi: gagal cetak nggak ngubah data, struk bisa dicetak ulang dari Rekap.
+var PRN = { cara: localStorage.getItem('kk_prn_cara') || 'bt', lebar: Number(localStorage.getItem('kk_prn_lebar')) || 32, port: null, sibuk: false, logo: null };
+function setPrn(k, v) { PRN[k] = v; localStorage.setItem('kk_prn_' + k, v); render(); }
+function printerCard() {
+  var chip = function (k, v, label) {
+    return '<button class="chip"' + (PRN[k] === v ? ' style="border-color:#ab0808;color:#ab0808"' : '') + ' onclick="setPrn(\'' + k + '\',' + (typeof v === 'number' ? v : '\'' + v + '\'') + ')">' + label + '</button>';
+  };
+  return '<div class="card"><b style="font-size:13px">Printer struk</b>' +
+    '<span class="small" style="color:#5c4b44;opacity:1">' + (PRN.cara === 'bt' ? 'Pairing dulu printernya di setelan Bluetooth HP, terus pilih di sini.' : 'Struk dikirim ke aplikasi RawBT. Pilih printernya di RawBT.') + '</span>' +
+    '<div class="two">' + chip('cara', 'bt', 'Bluetooth') + chip('cara', 'rawbt', 'RawBT (cadangan)') + '</div>' +
+    '<div class="two">' + chip('lebar', 32, 'Kertas 58 mm') + chip('lebar', 48, 'Kertas 80 mm') + '</div>' +
+    (PRN.cara === 'bt' ? '<button class="chip" onclick="pilihPrinter()">Pilih / ganti printer</button>' : '') +
+    '<button class="chip" onclick="tesCetak()">Tes cetak</button></div>';
+}
+function polos(s) {
+  s = String(s == null ? '' : s).replace(/×/g, 'x');
+  if (s.normalize) s = s.normalize('NFKD');
+  return s.replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
+}
+function barisKK(kiri, kanan) {
+  var w = PRN.lebar, out = [];
+  kiri = polos(kiri); kanan = polos(kanan);
+  var muat = w - kanan.length - 1;
+  while (kiri.length > muat) {
+    var p = kiri.lastIndexOf(' ', muat); if (p < 1) p = muat;
+    out.push(kiri.slice(0, p)); kiri = kiri.slice(p).trim();
+  }
+  out.push(kiri + new Array(w - kiri.length - kanan.length + 1).join(' ') + kanan);
+  return out.join('\n');
+}
+function siapLogo() {
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var w = 240, h = Math.round(img.height * w / img.width), c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, b = [29, 118, 48, 0, w / 8, 0, h & 255, h >> 8];
+      for (var i = 0; i < w * h; i += 8) {
+        var v = 0; for (var j = 0; j < 8; j++) if (d[(i + j) * 4 + 3] > 110) v |= 128 >> j;
+        b.push(v);
+      }
+      PRN.logo = b;
+    } catch (e) {}
+  };
+  img.src = 'logo.png';
+}
+function susunStruk(t) {
+  var b = [27, 64], w = PRN.lebar, garis = new Array(w + 1).join('-');
+  var tulis = function (s) { for (var i = 0; i < s.length; i++) b.push(s.charCodeAt(i) & 255); b.push(10); };
+  var d = new Date(t.waktu), dd = function (n) { return String(n).padStart(2, '0'); };
+  b.push(27, 97, 1);
+  if (PRN.logo) { b = b.concat(PRN.logo); b.push(10); } else tulis('KORA');
+  tulis(polos(t.rayon));
+  b.push(27, 97, 0); tulis(garis);
+  tulis(barisKK('No. #' + t.no, dd(d.getDate()) + '/' + dd(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + dd(d.getHours()) + ':' + dd(d.getMinutes())));
+  if (polos(t.cust)) tulis(barisKK('Nama: ' + polos(t.cust), ''));
+  tulis(garis);
+  // Harga satuan nggak disimpan di transaksi. Kalau menu berubah dan jumlahnya nggak cocok, cukup cetak totalnya.
+  var jml = 0, item = Object.keys(t.items).map(function (k) {
+    var m = S.setup && menuBy(k), sub = m ? m.harga * t.items[k] : NaN; jml += sub; return [t.items[k] + 'x ' + k, sub];
+  });
+  item.forEach(function (i) { tulis(barisKK(i[0], jml === t.total ? rp(i[1]) : '')); });
+  if (t.reward) tulis(barisKK('1x ' + t.reward.menu + ' (REWARD)', 'Rp0'));
+  tulis(garis);
+  b.push(27, 69, 1); tulis(barisKK('TOTAL', rp(t.total))); b.push(27, 69, 0);
+  tulis(barisKK('Bayar', t.payment === 'QR' ? 'QRIS' : 'Cash'));
+  if (t.payment === 'CASH' && t.diterima) { tulis(barisKK('Diterima', rp(t.diterima))); tulis(barisKK('Kembalian', rp(t.kembalian))); }
+  b.push(10, 27, 97, 1); tulis('Thank you!'); b.push(27, 97, 0, 10, 10, 10);
+  return new Uint8Array(b);
+}
+function batasWaktu(p, ms) {
+  return new Promise(function (ok, no) {
+    var h = setTimeout(function () { no(new Error('waktu habis')); }, ms);
+    p.then(function (v) { clearTimeout(h); ok(v); }, function (e) { clearTimeout(h); no(e); });
+  });
+}
+function mintaPort() { return navigator.serial.requestPort().then(function (p) { PRN.port = p; return p; }); }
+function ambilPort() {
+  if (PRN.port) return Promise.resolve(PRN.port);
+  return navigator.serial.getPorts().then(function (ps) { return ps.length ? (PRN.port = ps[ps.length - 1]) : mintaPort(); });
+}
+function kirimPort(port, data) {
+  var tutup = function () { return port.close().catch(function () {}); };
+  var buka = port.open({ baudRate: 9600 });
+  return batasWaktu(buka, 12000).catch(function (e) { buka.then(tutup, function () {}); throw e; }).then(function () {
+    var w = port.writable.getWriter(), i = 0;
+    var lanjut = function () {
+      if (i >= data.length) return w.close();
+      var x = data.subarray(i, i + 256); i += 256; return w.write(x).then(lanjut);
+    };
+    return batasWaktu(lanjut(), 20000).then(function () {
+      return new Promise(function (ok) { setTimeout(ok, 400); }); // kasih waktu data nyampe sebelum koneksi ditutup
+    }).then(tutup, function (e) {
+      w.abort().catch(function () {}).then(tutup); throw e;
+    });
+  });
+}
+function bisaBT() {
+  if (navigator.serial) return true;
+  toast('HP ini nggak bisa nyambung langsung. Pakai Chrome Android terbaru, atau pilih RawBT di Rekap'); return false;
+}
+function pesanPrn(e) {
+  if (e && e.name === 'NotFoundError') return 'Belum ada printer dipilih. Pairing dulu di setelan Bluetooth HP';
+  return 'Gagal cetak. Cek printer nyala dan dekat, terus coba lagi. Transaksi aman';
+}
+function cetak(data) {
+  if (PRN.sibuk) return toast('Masih ngirim struk, tunggu sebentar');
+  if (PRN.cara === 'rawbt') {
+    var s = ''; for (var i = 0; i < data.length; i++) s += String.fromCharCode(data[i]);
+    location.href = 'intent:base64,' + btoa(s) + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'; return;
+  }
+  if (!bisaBT()) return;
+  PRN.sibuk = true; toast('Ngirim struk ke printer…');
+  ambilPort().then(function (p) { return kirimPort(p, data); }).then(function () {
+    PRN.sibuk = false; toast('Struk dikirim ke printer');
+  }, function (e) { PRN.sibuk = false; PRN.port = null; toast(pesanPrn(e)); });
+}
+function cetakStruk(id) {
+  var t = S.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+  try { cetak(susunStruk(t)); } catch (e) { PRN.sibuk = false; toast(pesanPrn(e)); }
+}
+function tesCetak() {
+  var m = S.setup.menu[0], it = {}; it[m.nama] = 1;
+  try { cetak(susunStruk({ no: 0, waktu: new Date().toISOString(), rayon: S.shift.rayon, cust: 'TES CETAK', items: it, total: m.harga, payment: 'QR' })); }
+  catch (e) { PRN.sibuk = false; toast(pesanPrn(e)); }
+}
+function pilihPrinter() {
+  if (PRN.sibuk || !bisaBT()) return;
+  mintaPort().then(function (p) {
+    return navigator.serial.getPorts().then(function (ps) {
+      return Promise.all(ps.map(function (q) { return q !== p && q.forget ? q.forget() : null; }));
+    });
+  }).then(function () { toast('Printer dipilih. Pencet Tes cetak'); }, function (e) { toast(pesanPrn(e)); });
+}
+siapLogo();
+
 render();
 setTimeout(kirimAmbil, 3000);
 </script>
