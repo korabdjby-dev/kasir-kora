@@ -116,8 +116,12 @@ function render() {
   html += '<div class="card"><div class="h">Expense crew</div>';
   if (!d.expense.length) html += '<div class="muted">Belum ada expense yang diinput crew.</div>';
   d.expense.forEach(function (e) {
-    html += '<div class="line"><div><b>Shift ' + esc(e.shift) + '</b> <span class="muted">' + esc(e.nama) + '</span>' +
-      '<div class="muted">makan ' + rp(e.makan) + ' · es ' + rp(e.es) + ' · dll ' + rp(e.dll) + (e.notes ? ' (' + esc(e.notes) + ')' : '') + '</div></div><b>' + rp(e.total) + '</b></div>';
+    html += '<div style="padding:8px 0;border-bottom:1px solid #f3ead9"><div class="row"><div><b>Shift ' + esc(e.shift) + '</b> · ' + esc(e.nama || '-') + '</div><b>' + rp(e.total) + '</b></div>' +
+      '<div class="muted">' + (e.waktu ? 'Diinput ' + esc(e.waktu) : 'Jam input tidak tercatat') + '</div>' +
+      '<div class="line" style="border:0;padding:3px 0"><span>Uang makan</span><span>' + rp(e.makan) + '</span></div>' +
+      '<div class="line" style="border:0;padding:3px 0"><span>Es batu</span><span>' + rp(e.es) + '</span></div>' +
+      '<div class="line" style="border:0;padding:3px 0"><span>DLL</span><span>' + rp(e.dll) + '</span></div>' +
+      (e.notes ? '<div class="muted" style="background:#fbf4e6;border-radius:8px;padding:6px 8px;margin-top:4px">Notes DLL: ' + esc(e.notes) + '</div>' : '') + '</div>';
   });
   html += '<div class="line"><b>Total expense</b><b>' + rp(d.expTotal) + '</b></div>' +
     '<div class="line"><span>Cash yang harusnya disetor</span><b>' + rp(d.cash - d.expTotal) + '</b></div></div>';

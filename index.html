@@ -62,6 +62,19 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1410;color:#fbf4e6;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
   .sync{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.22)}
   .hide{display:none!important}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .qty.pop{animation:pop .28s ease}
+  .item:active{transform:scale(.96)}
+  .item{transition:transform .1s}
+  @keyframes geser{from{opacity:0;transform:translateX(18px)}}
+  #app.anim .body,#app.anim .bar{animation:geser .22s ease both}
+  .cek{width:64px;height:64px;display:block;margin:0 auto 6px}
+  .cek circle{stroke:#7CFC9A;stroke-width:5;fill:none;stroke-dasharray:190;stroke-dashoffset:190;animation:garis .45s ease forwards}
+  .cek path{stroke:#7CFC9A;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:garis .3s ease .35s forwards}
+  @keyframes garis{to{stroke-dashoffset:0}}
+  .konfeti{position:fixed;top:-12px;width:9px;height:14px;z-index:20;pointer-events:none;animation:jatuh 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+  @keyframes jatuh{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -179,13 +192,14 @@ function orderView() {
       var q = S.cart[m.nama] || 0;
       return '<div style="position:relative"><button class="item' + (q ? ' sel' : '') + '" style="width:100%" onclick="add(\'' + esc(m.nama) + '\')">' +
         '<span class="nm" style="padding-right:30px">' + esc(m.nama) + '</span><span class="pr">' + rp(m.harga) + '</span>' +
-        (q ? '<span class="qty">' + q + '</span>' : '') + '</button>' +
+        (q ? '<span class="qty' + (S.lastAdd === m.nama ? ' pop' : '') + '">' + q + '</span>' : '') + '</button>' +
         (q ? '<button class="minus" onclick="kurang(\'' + esc(m.nama) + '\')" aria-label="Kurangi ' + esc(m.nama) + '">−</button>' : '') + '</div>';
     }).join('') + '</div></div>' +
     '<div class="bar"><div class="row"><span class="small">#' + no + ' · ' + c.count + ' cup</span>' +
     (c.count ? '<button class="link" onclick="kosongkan()">Kosongkan</button>' : '') + '</div>' +
     '<div class="codes">' + (c.count ? esc(c.lines.join(' · ')) : 'Belum ada menu') + '</div>' +
-    '<button class="btn split" ' + (c.count ? '' : 'disabled') + ' onclick="keBayar()"><span>Bayar</span><span>' + rp(c.total) + '</span></button></div>';
+    (c.count ? '<button class="btn split" onclick="keBayar()"><span>Bayar</span><span>' + rp(c.total) + '</span></button>'
+      : '<button class="btn ghost" onclick="keBayar()">Member / tukar poin</button>') + '</div>';
 }
 function bayarView() {
   var c = cartInfo(), no = nextNo(), kembali = S.diterima - c.total;
@@ -194,7 +208,8 @@ function bayarView() {
   return header('BAYAR #' + no, c.count + ' cup', 'order') + '<div class="body">' +
     '<div class="card"><label class="lbl" for="cust">Atas nama</label>' +
     '<input class="inp" id="cust" autocomplete="off" placeholder="Tanya nama pembeli" value="' + esc(S.cust) + '" oninput="S.cust=this.value"></div>' +
-    '<div class="card">' + rows + '<div style="height:1px;background:#eadfcf"></div><div class="row"><b>Total</b><span class="big" style="color:#ab0808;font-size:24px">' + rp(c.total) + '</span></div></div>' +
+    memberCard() +
+    '<div class="card">' + rows + (S.reward ? '<div class="row" style="font-size:14px;color:#1f6b3a"><span>' + esc(S.reward.menu) + ' × 1 (REWARD −' + S.reward.tier + ' poin)</span><span>Rp0</span></div>' : '') + '<div style="height:1px;background:#eadfcf"></div><div class="row"><b>Total</b><span class="big" style="color:#ab0808;font-size:24px">' + rp(c.total) + '</span></div></div>' +
     '<div><div class="lbl" style="margin-bottom:8px">Metode bayar</div><div class="two">' +
     '<button class="pill' + (S.pay === 'CASH' ? ' on' : '') + '" style="min-height:52px;border-radius:14px" onclick="setPay(\'CASH\')">Cash</button>' +
     '<button class="pill' + (S.pay === 'QR' ? ' on' : '') + '" style="min-height:52px;border-radius:14px" onclick="setPay(\'QR\')">QRIS</button></div></div>' +
@@ -205,13 +220,85 @@ function bayarView() {
     '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="simpan()">Simpan transaksi #' + no + '</button></div>';
 }
+function memberCfg() { return (S.setup && S.setup.member) || { tier: [], rpPerPoin: 1000, hariX2: '' }; }
+function hariIni() { return ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'][new Date().getDay()]; }
+function estPoin(total) { var cfg = memberCfg(), p = Math.floor((total || 0) / (cfg.rpPerPoin || 1000)); return hariIni() === cfg.hariX2 ? p * 2 : p; }
+function memberCard() {
+  var cfg = memberCfg(), m = S.member, h = '<div class="card"><div class="row"><b style="font-size:15px">Member</b>';
+  if (m) {
+    h += '<button class="link" onclick="S.member=null;S.reward=null;S.pTier=null;render()">Ganti</button></div>' +
+      '<div class="row"><span><b>' + esc(m.nama) + '</b><br><span class="small" style="color:#5c4b44;opacity:1">' + esc(m.hp) + '</span></span><span class="big" style="font-size:24px;color:#ab0808">' + m.poin + ' poin</span></div>';
+    if (S.reward) {
+      h += '<div class="row"><span class="ok">✓ Tukar ' + S.reward.tier + ' poin: ' + esc(S.reward.menu) + '</span><button class="link" onclick="S.reward=null;render()">Batal</button></div>';
+    } else {
+      var bisa = cfg.tier.filter(function (t) { return m.poin >= t.poin; });
+      if (bisa.length) {
+        h += '<span class="small" style="color:#5c4b44;opacity:1">Poin cukup buat tukar (maks 1 reward per transaksi):</span><div class="two">' +
+          cfg.tier.map(function (t, i) { return m.poin >= t.poin ? '<button class="chip' + (S.pTier === i ? '" style="border-color:#ab0808;color:#ab0808' : '') + '" onclick="S.pTier=' + i + ';render()">' + t.poin + ' poin<br>menu s/d ' + rp(t.harga) + '</button>' : ''; }).join('') + '</div>';
+        if (S.pTier != null && cfg.tier[S.pTier]) {
+          var tr = cfg.tier[S.pTier];
+          h += '<span class="small" style="color:#5c4b44;opacity:1">Pilih menu gratisnya:</span><div class="two">' +
+            S.setup.menu.filter(function (x) { return x.harga <= tr.harga; }).map(function (x) {
+              return '<button class="chip" onclick="setReward(\'' + esc(x.nama) + '\')">' + esc(x.nama) + '</button>'; }).join('') + '</div>';
+        }
+      } else if (cfg.tier.length) h += '<span class="small" style="color:#5c4b44;opacity:1">' + (cfg.tier[0].poin - m.poin) + ' poin lagi buat reward pertama.</span>';
+    }
+    var e = estPoin(cartInfo().total);
+    h += '<span class="small" style="color:#5c4b44;opacity:1">Transaksi ini ≈ +' + e + ' poin' + (hariIni() === cfg.hariX2 ? ' (hari ini poin ×2!)' : '') + '</span>';
+  } else if (S.daftar) {
+    h += '<button class="link" onclick="S.daftar=false;render()">Batal</button></div>' +
+      '<label class="lbl" for="dnama">Nama</label><input class="inp" id="dnama" autocomplete="off" placeholder="Nama member" value="' + esc(S.dnama || S.cust || '') + '" oninput="S.dnama=this.value">' +
+      '<label class="lbl" for="dhp">Nomor HP</label><input class="inp" id="dhp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" value="' + esc(S.dhp || '') + '" oninput="S.dhp=this.value">' +
+      '<span class="small" style="color:#5c4b44;opacity:1">Daftar langsung dapat +' + (cfg.bonusDaftar || 0) + ' poin. Pastikan nomornya punya pembeli sendiri.</span>' +
+      '<button class="btn" style="min-height:48px" onclick="daftar()"' + (S.mBusy ? ' disabled' : '') + '>' + (S.mBusy ? 'Menyimpan…' : 'Daftarkan member') + '</button>';
+  } else {
+    h += '<button class="link" onclick="S.daftar=true;S.dhp=S.mq||\'\';render()">+ Daftar baru</button></div>' +
+      '<div style="display:flex;gap:8px"><input class="inp" id="mhp" type="tel" inputmode="numeric" placeholder="No HP (min. 4 digit terakhir)" value="' + esc(S.mq || '') + '" oninput="S.mq=this.value" style="flex:1">' +
+      '<button class="btn" style="width:auto;min-height:52px" onclick="cariM()"' + (S.mBusy ? ' disabled' : '') + '>' + (S.mBusy ? '…' : 'Cari') + '</button></div>';
+    if (S.mres) h += S.mres.length ? S.mres.map(function (x, i) {
+      return '<button class="chip" style="text-align:left;padding:8px 12px" onclick="pilihM(' + i + ')"><b>' + esc(x.nama) + '</b> · ' + esc(x.hp) + ' · ' + x.poin + ' poin</button>'; }).join('')
+      : '<span class="warn">Nggak ketemu. Belum member? Pencet "+ Daftar baru".</span>';
+  }
+  return h + '</div>';
+}
+function cariM() {
+  var q = String(S.mq || '').replace(/\D/g, '');
+  if (q.length < 4) return toast('Ketik minimal 4 digit nomor HP');
+  S.mBusy = true; render();
+  call('cariMember', [S.pin, q], function (r) { S.mBusy = false; S.mres = r; if (r.length === 1) pilihM(0); else render(); },
+    function (e) { S.mBusy = false; render(); toast(e.message || 'Gagal, cek sinyal'); });
+}
+function pilihM(i) {
+  var m = S.mres[i]; if (!m) return;
+  if (!confirm('Member atas nama ' + m.nama + '?\nTanya dulu ke pembeli, bener namanya ini?')) return;
+  S.member = m; S.mres = null; S.pTier = null; S.reward = null;
+  if (!String(S.cust || '').trim()) S.cust = m.nama;
+  render();
+}
+function daftar() {
+  var nama = String(S.dnama || S.cust || '').trim(), hp = String(S.dhp || '').replace(/\D/g, '');
+  if (!nama) return toast('Isi nama member');
+  if (!/^(08|628|8)\d{8,12}$/.test(hp)) return toast('Nomor HP belum bener (contoh 0812xxxxxxx)');
+  S.mBusy = true; render();
+  call('daftarMember', [S.pin, hp, nama, { rayon: S.shift.rayon, nama: S.shift.nama }], function (r) {
+    S.mBusy = false; S.daftar = false; S.dnama = ''; S.dhp = '';
+    S.member = r.member; if (!String(S.cust || '').trim()) S.cust = r.member.nama;
+    render(); toast(r.sudah ? 'Nomor ini udah member, langsung dipilih' : 'Member terdaftar, +' + (memberCfg().bonusDaftar || 0) + ' poin');
+  }, function (e) { S.mBusy = false; render(); toast(e.message || 'Gagal, cek sinyal'); });
+}
+function setReward(nama) {
+  var t = memberCfg().tier[S.pTier]; if (!t || !S.member) return;
+  S.reward = { tier: t.poin, menu: nama }; S.pTier = null; render();
+}
 function suksesView() {
   var t = S.last;
   return header('TERSIMPAN #' + t.no, t.payment === 'QR' ? 'QRIS' : 'Cash', null) + '<div class="body">' +
-    '<div class="dark"><div class="small">Tulis di cup</div><div class="wrap"><span class="cup">#' + t.no + ' · ' + esc(t.cust) + '</span></div>' +
+    '<div class="dark"><svg class="cek" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33 l9 9 l17 -19"/></svg><div class="small">Tulis di cup</div><div class="wrap"><span class="cup">#' + t.no + ' · ' + esc(t.cust) + '</span></div>' +
     '<div style="font-size:14px;color:#f3d9a4">' + esc(t.lines.join(' · ')) + '</div></div>' +
     '<div class="card"><div class="row"><span>Total</span><b>' + rp(t.total) + '</b></div>' +
-    (t.payment === 'CASH' && t.diterima ? '<div class="row"><span>Kembalian</span><b style="font-size:22px">' + rp(t.kembalian) + '</b></div>' : '') + '</div></div>' +
+    (t.payment === 'CASH' && t.diterima ? '<div class="row"><span>Kembalian</span><b style="font-size:22px">' + rp(t.kembalian) + '</b></div>' : '') + '</div>' +
+    (t.member ? '<div class="card"><div class="row"><b>Member ' + esc(t.memberNama || '') + '</b><span class="ok">≈ +' + (t.poinEst || 0) + ' poin</span></div>' +
+      '<span class="small" style="color:#5c4b44;opacity:1">Saldo sekarang ≈ <b>' + (t.saldoEst || 0) + ' poin</b>' + (t.reward ? ' (sudah dipotong reward ' + t.reward.tier + ')' : '') + '. Kabarin ke pembeli ya!</span></div>' : '') + '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="go(\'order\')">Order berikutnya</button></div>';
 }
 function rekapView() {
@@ -430,12 +517,20 @@ function resetShift() {
   if (!confirm('Reset shift di HP ini? Data shift dan transaksi yang belum ditutup di HP ini dihapus. Spreadsheet nggak diubah.')) return;
   S.shift = null; S.trx = []; S.queue = []; S.cart = {}; S.stok = {}; save(); S.screen = 'order'; render();
 }
-function go(s) { S.screen = s; render(); window.scrollTo(0, 0); }
+function go(s) { var a = document.getElementById('app'), beda = S.screen !== s; S.screen = s; render(); window.scrollTo(0, 0);
+  if (beda && a && a.classList) { a.classList.remove('anim'); void a.offsetWidth; a.classList.add('anim'); } }
+function konfeti() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var warna = ['#ab0808', '#ffd23f', '#fbf4e6', '#1d1410'];
+  for (var i = 0; i < 40; i++) { var k = document.createElement('div'); k.className = 'konfeti';
+    k.style.left = Math.random() * 100 + 'vw'; k.style.background = warna[i % 4]; k.style.animationDelay = Math.random() * .4 + 's';
+    k.style.animationDuration = 1.2 + Math.random() * .9 + 's'; document.body.appendChild(k); setTimeout(function (x) { x.remove(); }.bind(null, k), 2600); }
+}
 function setTab(t) { S.tab = t; render(); }
-function add(n) { S.cart[n] = (S.cart[n] || 0) + 1; render(); }
+function add(n) { S.cart[n] = (S.cart[n] || 0) + 1; S.lastAdd = n; render(); S.lastAdd = null; }
 function kurang(n) { S.cart[n]--; if (S.cart[n] <= 0) delete S.cart[n]; render(); }
 function kosongkan() { S.cart = {}; render(); }
-function keBayar() { S.pay = 'CASH'; S.diterima = 0; S.cust = ''; go('bayar'); }
+function keBayar() { S.pay = 'CASH'; S.diterima = 0; S.cust = ''; S.member = null; S.reward = null; S.mres = null; S.mq = ''; S.pTier = null; S.daftar = false; go('bayar'); }
 function setPay(p) { S.pay = p; render(); }
 function setUang(v, rerender) {
   S.diterima = Number(v) || 0;
@@ -465,7 +560,8 @@ function bukaShift() {
 }
 function simpan() {
   var c = cartInfo();
-  if (!c.count) return;
+  if (!c.count && !S.reward) return toast('Belum ada menu. Pilih menu atau tukar poin dulu');
+  if (!String(S.cust || '').trim() && S.member) S.cust = S.member.nama;
   S.cust = (S.cust || '').trim();
   if (!S.cust) { toast('Tanya dulu atas nama siapa'); var f = document.getElementById('cust'); if (f) f.focus(); return; }
   if (S.pay === 'CASH' && S.diterima && S.diterima < c.total) return toast('Uang diterima kurang');
@@ -475,8 +571,17 @@ function simpan() {
     nama: S.shift.nama, shift: S.shift.shift, payment: S.pay, items: items, cust: S.cust, lines: c.lines,
     totalCup: c.count, total: c.total, diterima: S.pay === 'CASH' ? S.diterima : 0,
     kembalian: S.pay === 'CASH' && S.diterima ? S.diterima - c.total : 0 };
+  if (S.member) {
+    t.member = S.member.hp; t.memberNama = S.member.nama; t.poinEst = estPoin(c.total);
+    if (S.reward) { t.reward = { tier: S.reward.tier, menu: S.reward.menu }; t.lines = t.lines.concat(['1× ' + S.reward.menu + ' (REWARD)']); }
+    t.saldoEst = S.member.poin - (S.reward ? S.reward.tier : 0) + t.poinEst;
+    if (!c.count) t.payment = 'CASH';
+  }
+  S.member = null; S.reward = null; S.pTier = null;
   S.shift.counter = t.no; S.trx.push(t); S.queue.push(t); S.last = t; S.cart = {};
   save(); go('sukses'); flush();
+  try { if (navigator.vibrate) navigator.vibrate(t.reward ? [60, 60, 60] : 60); } catch (e) {}
+  if (t.reward) konfeti();
 }
 function batal(id) {
   if (!confirm('Batalkan transaksi ini? Cup dan omzetnya nggak dihitung lagi.')) return;
