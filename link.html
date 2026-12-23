@@ -20,9 +20,15 @@
   main{max-width:480px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
   h1{margin:0}
   .logo{display:block;overflow:visible;width:78%;height:auto;margin:0 auto}
-  .logo path{animation:jatuh .6s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:50% 100%}
-  .logo path:nth-child(2){animation-delay:.07s}.logo path:nth-child(3){animation-delay:.14s}.logo path:nth-child(4){animation-delay:.21s}
+  .logo>path{animation:jatuh .6s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:50% 100%}
+  .logo>path:nth-child(2){animation-delay:.07s}.logo>path:nth-child(3){animation-delay:.14s}.logo>path:nth-child(4){animation-delay:.21s}
   @keyframes jatuh{from{opacity:0;transform:translateY(-190px) rotate(-14deg)}}
+  /* logo mengkilap: cahaya lewat, terus cling di ujung A. Diketuk = kilat lagi */
+  .logo{cursor:pointer}
+  .kilat{animation:kilat 4.2s linear 1.1s infinite both}
+  .bintang{transform-origin:0 0;animation:cling 4.2s ease-out 1.1s infinite both}
+  @keyframes kilat{0%{transform:translateX(-700px)}27%,100%{transform:translateX(1500px)}}
+  @keyframes cling{0%,17%{transform:scale(0) rotate(-40deg)}22%{transform:scale(1.15) rotate(0)}32%,100%{transform:scale(0) rotate(50deg)}}
   /* tiga cup nongol dari balik tombol menu, terus goyang pelan. Diketuk = lompat */
   .cup{display:flex;justify-content:center;align-items:flex-end;height:min(46vw,218px);margin-top:14px;clip-path:inset(-60px -60px 0)}
   .cup span{width:37%;flex:none;align-self:flex-start;cursor:pointer;animation:naik .7s cubic-bezier(.2,.9,.3,1.25) .3s both}
@@ -68,12 +74,12 @@
   @media (hover:hover){nav a:hover:not(.tekan) .muka{transform:translateY(-3px)}}
   :focus-visible{outline:4px solid #ffd23f;outline-offset:4px}
   footer{margin-top:24px;text-align:center;font-weight:300}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.kilat,.bintang{display:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1><svg class="logo" viewBox="60 60 1360 780" role="img" aria-label="Kora"><path fill="currentColor" fill-rule="evenodd" d="M70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115Z"/><path fill="currentColor" fill-rule="evenodd" d="M542 118L439 176L439 762L575 828L686 717L705 167ZM558 209L557 710L585 737L580 229Z"/><path fill="currentColor" fill-rule="evenodd" d="M826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM883 151L849 162L851 472L912 427L896 153Z"/><path fill="currentColor" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM1237 186L1199 574L1256 564L1270 190Z"/></svg></h1>
+  <h1><svg class="logo" viewBox="60 60 1360 780" role="img" aria-label="Kora"><path fill="currentColor" fill-rule="evenodd" d="M70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115Z"/><path fill="currentColor" fill-rule="evenodd" d="M542 118L439 176L439 762L575 828L686 717L705 167ZM558 209L557 710L585 737L580 229Z"/><path fill="currentColor" fill-rule="evenodd" d="M826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM883 151L849 162L851 472L912 427L896 153Z"/><path fill="currentColor" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM1237 186L1199 574L1256 564L1270 190Z"/><defs><clipPath id="hrf"><path clip-rule="evenodd" d="M70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115ZM542 118L439 176L439 762L575 828L686 717L705 167ZM558 209L557 710L585 737L580 229ZM826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM883 151L849 162L851 472L912 427L896 153ZM1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM1237 186L1199 574L1256 564L1270 190Z"/></clipPath><linearGradient id="klt"><stop offset="0" stop-color="#e08a1e" stop-opacity="0"/><stop offset="0.3" stop-color="#e08a1e" stop-opacity="0.75"/><stop offset="0.42" stop-color="#ffd98a" stop-opacity="0.9"/><stop offset="0.46" stop-color="#fff" stop-opacity="1"/><stop offset="0.62" stop-color="#fff" stop-opacity="1"/><stop offset="0.66" stop-color="#ffd98a" stop-opacity="0.9"/><stop offset="0.76" stop-color="#e08a1e" stop-opacity="0.6"/><stop offset="1" stop-color="#e08a1e" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#hrf)"><g class="kilat"><rect x="0" y="40" width="520" height="820" fill="url(#klt)" transform="translate(150 0) skewX(-18)"/></g></g><g transform="translate(1300 92)"><path class="bintang" fill="#fff" d="M0-130Q10-10 130 0Q10 10 0 130Q-10 10-130 0Q-10-10 0-130Z"/></g></svg></h1>
   <div class="cup" aria-hidden="true"><span><img src="menu/strawberry-lush.webp" alt=""></span><span><img src="menu/butterscotch.webp" alt=""></span><span><img src="menu/special-matcha.webp" alt=""></span></div>
   <nav aria-label="Link Kora">
     <a href="menu.html"><span class="muka"><span><b>See the menu</b><small>Semua menu sama harganya</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span></a>
@@ -100,6 +106,8 @@ document.querySelectorAll('nav a').forEach(a => {
 });
 // Balik dari halaman lain: tombol jangan nyangkut kepencet
 addEventListener('pageshow', () => document.querySelectorAll('.tekan').forEach(a => a.classList.remove('tekan')));
+document.querySelector('.logo').addEventListener('click', () => document.querySelectorAll('.kilat,.bintang').forEach(k =>
+  k.getAnimations && k.getAnimations().forEach(a => { if (a.currentTime > 1100) a.currentTime = 1100; })));
 document.querySelectorAll('.cup span').forEach(c => c.addEventListener('click', () => {
   if (!gerak || !c.animate) return;
   getar(8);
