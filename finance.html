@@ -67,6 +67,7 @@ function pad(n) { return String(n).padStart(2, '0'); }
 function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function defaultTgl() { var d = new Date(); if (d.getHours() < 8) d.setDate(d.getDate() - 1); return iso(d); }  // lewat tengah malam = closing kemarin
 function rp(n) { return (n < 0 ? '-Rp' : 'Rp') + Math.abs(Math.round(Number(n || 0))).toLocaleString('id-ID'); }
+function titik(v) { var d = String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? Number(d).toLocaleString('id-ID') : ''; }
 function angka(v) { return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function namaHari(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
@@ -189,9 +190,9 @@ function render() {
   var fm = F.form, total = angka(fm.cash) + angka(fm.qr) + angka(fm.exp);
   html += '<div class="card"><div class="h">Omzet final (sesuai fisik)</div>';
   if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + ': cash ' + rp(d.final.cash) + ' · QRIS ' + rp(d.final.qr) + ' · expense ' + rp(d.final.expenses) + '. Simpan lagi akan mengganti angka ini.</div>';
-  html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="F.form.cash=this.value;hitung()" placeholder="contoh 850000">' +
-    '<label class="l" for="fq">QRIS (sesuai bukti)</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="F.form.qr=this.value;hitung()">' +
-    '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="F.form.exp=this.value;hitung()">' +
+  html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="this.value=titik(this.value);F.form.cash=this.value;hitung()" placeholder="contoh 850.000">' +
+    '<label class="l" for="fq">QRIS (sesuai bukti)</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="this.value=titik(this.value);F.form.qr=this.value;hitung()">' +
+    '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="this.value=titik(this.value);F.form.exp=this.value;hitung()">' +
     '<label class="l" for="fn">Catatan (opsional)</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
     '<div id="hitung" style="margin-top:10px">' + hitungHtml() + '</div>' +
     '<button class="btn" onclick="simpan()"' + (F.busy ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : 'Simpan ke DIVIDE') + '</button>' +
@@ -218,8 +219,8 @@ function muat() {
     localStorage.setItem('kf_pin', F.pin);
     if (tgl !== F.tgl || ry !== F.rayon) return;
     F.d = d; F.loading = false;
-    F.form = d.final ? { cash: String(d.final.cash), qr: String(d.final.qr), exp: String(d.final.expenses), catatan: '' }
-      : { cash: '', qr: d.qr ? String(d.qr) : '', exp: String(d.expTotal || 0), catatan: '' };
+    F.form = d.final ? { cash: titik(d.final.cash), qr: titik(d.final.qr), exp: titik(d.final.expenses) || '0', catatan: '' }
+      : { cash: '', qr: d.qr ? titik(d.qr) : '', exp: titik(d.expTotal) || '0', catatan: '' };
     render();
   }).catch(gagal);
 }

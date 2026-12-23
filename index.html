@@ -18,7 +18,22 @@
   .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
   .top{background:#ab0808;color:#fbf4e6;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
   .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .logo{display:block;height:28px;width:auto}
+  .logo{display:block;height:28px;width:auto;align-self:flex-start}
+  .masuk{min-height:100vh;background:#ab0808;color:#fbf4e6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(24px + env(safe-area-inset-bottom));gap:14px}
+  .logo-besar{height:58px;width:auto;display:block}
+  .pos-lbl{font-weight:800;letter-spacing:6px;font-size:13px;opacity:.85;margin-top:-6px}
+  .dots{display:flex;gap:14px;margin-top:18px}
+  .dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fbf4e6;transition:background .12s,transform .12s}
+  .dots i.on{background:#fbf4e6;transform:scale(1.15)}
+  .dots.goyang{animation:goyang .4s}
+  @keyframes goyang{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+  .pin-info{font-size:13px;opacity:.9;min-height:18px}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:8px}
+  .key{position:relative;overflow:hidden;width:76px;height:76px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fbf4e6;font-size:28px;font-weight:700;transition:transform .08s,background .12s}
+  .key:active{transform:scale(.88);background:rgba(0,0,0,.38)}
+  .key.ok{font-size:13px;letter-spacing:1px;background:#fbf4e6;color:#ab0808}
+  .key.ripple::after{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.45);animation:riak .35s ease-out forwards}
+  @keyframes riak{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
   .h{font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1}
   .small{font-size:12px;opacity:.85}
   .stats{display:flex;gap:8px}
@@ -162,10 +177,29 @@ function header(title, sub, back) {
     '</div>';
 }
 function loginView() {
-  return '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">POS</div></div>' +
-    '<div class="body"><div class="card"><label class="lbl" for="pin">PIN kasir</label>' +
-    '<input class="inp" id="pin" type="password" inputmode="numeric" value="' + esc(S.pin) + '"></div>' +
-    '<button class="btn" onclick="login()">Masuk</button></div>';
+  var n = (S.pinIn || '').length, dots = '';
+  for (var i = 0; i < 6; i++) dots += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+  return '<div class="masuk"><img class="logo-besar" src="logo.png" alt="KORA"><div class="pos-lbl">POS</div>' +
+    '<div class="dots' + (S.pinErr ? ' goyang' : '') + '">' + dots + '</div>' +
+    '<div class="pin-info">' + (S.pinBusy ? 'Ngecek PIN…' : (S.pinErr ? 'PIN salah, coba lagi' : 'Masukin PIN kasir')) + '</div>' +
+    '<div class="pad">' + keys.map(function (k) {
+      return '<button class="key' + (k === 'ok' ? ' ok' : '') + '" onpointerdown="tekan(this)" onclick="ketik(\'' + k + '\')"' + (S.pinBusy ? ' disabled' : '') + '>' +
+        (k === 'del' ? '⌫' : k === 'ok' ? 'MASUK' : k) + '</button>';
+    }).join('') + '</div></div>';
+}
+function tekan(el) {
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  el.classList.remove('ripple'); void el.offsetWidth; el.classList.add('ripple');
+}
+function ketik(k) {
+  if (S.pinBusy) return;
+  S.pinErr = false;
+  if (k === 'del') S.pinIn = (S.pinIn || '').slice(0, -1);
+  else if (k === 'ok') return login();
+  else if ((S.pinIn || '').length < 8) S.pinIn = (S.pinIn || '') + k;
+  render();
+  if ((S.pinIn || '').length === 6) setTimeout(login, 150);
 }
 function shiftView() {
   var d = new Date().getDay(), weekend = d === 0 || d >= 5;
@@ -214,7 +248,7 @@ function bayarView() {
     '<button class="pill' + (S.pay === 'CASH' ? ' on' : '') + '" style="min-height:52px;border-radius:14px" onclick="setPay(\'CASH\')">Cash</button>' +
     '<button class="pill' + (S.pay === 'QR' ? ' on' : '') + '" style="min-height:52px;border-radius:14px" onclick="setPay(\'QR\')">QRIS</button></div></div>' +
     (S.pay === 'CASH' ? '<div class="card"><label class="lbl" for="uang">Uang diterima</label>' +
-      '<input class="inp" id="uang" type="number" inputmode="numeric" value="' + (S.diterima || '') + '" oninput="setUang(this.value)">' +
+      '<input class="inp" id="uang" type="text" inputmode="numeric" placeholder="0" value="' + (S.diterima ? titik(S.diterima) : '') + '" oninput="this.value=titik(this.value);setUang(this.value)">' +
       '<div class="four">' + quick.map(function (q) { return '<button class="chip" onclick="setUang(' + q[1] + ',true)">' + q[0] + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span class="lbl">Kembalian</span><b id="kembali" style="font-size:20px">' + (S.diterima ? (kembali >= 0 ? rp(kembali) : 'Uang kurang') : '–') + '</b></div></div>' : '') +
     '</div>' +
@@ -253,17 +287,17 @@ function memberCard() {
       '<button class="btn" style="min-height:48px" onclick="daftar()"' + (S.mBusy ? ' disabled' : '') + '>' + (S.mBusy ? 'Menyimpan…' : 'Daftarkan member') + '</button>';
   } else {
     h += '<button class="link" onclick="S.daftar=true;S.dhp=S.mq||\'\';render()">+ Daftar baru</button></div>' +
-      '<div style="display:flex;gap:8px"><input class="inp" id="mhp" type="tel" inputmode="numeric" placeholder="No HP (min. 4 digit terakhir)" value="' + esc(S.mq || '') + '" oninput="S.mq=this.value" style="flex:1">' +
+      '<div style="display:flex;gap:8px"><input class="inp" id="mhp" type="tel" inputmode="numeric" placeholder="No HP lengkap, 08xxxxxxxxxx" value="' + esc(S.mq || '') + '" oninput="S.mq=this.value" style="flex:1">' +
       '<button class="btn" style="width:auto;min-height:52px" onclick="cariM()"' + (S.mBusy ? ' disabled' : '') + '>' + (S.mBusy ? '…' : 'Cari') + '</button></div>';
     if (S.mres) h += S.mres.length ? S.mres.map(function (x, i) {
       return '<button class="chip" style="text-align:left;padding:8px 12px" onclick="pilihM(' + i + ')"><b>' + esc(x.nama) + '</b> · ' + esc(x.hp) + ' · ' + x.poin + ' poin</button>'; }).join('')
-      : '<span class="warn">Nggak ketemu. Belum member? Pencet "+ Daftar baru".</span>';
+      : '<span class="warn">Nomor ini belum terdaftar. Pencet "+ Daftar baru" buat daftarin.</span>';
   }
   return h + '</div>';
 }
 function cariM() {
   var q = String(S.mq || '').replace(/\D/g, '');
-  if (q.length < 4) return toast('Ketik minimal 4 digit nomor HP');
+  if (q.length < 10) return toast('Ketik nomor HP lengkap (contoh 0812xxxxxxxx)');
   S.mBusy = true; render();
   call('cariMember', [S.pin, q], function (r) { S.mBusy = false; S.mres = r; if (r.length === 1) pilihM(0); else render(); },
     function (e) { S.mBusy = false; render(); toast(e.message || 'Gagal, cek sinyal'); });
@@ -345,10 +379,10 @@ function antrianView() {
 function expenseCard() {
   var f = function (k, label, ph, mode) {
     return '<label class="lbl" for="exp' + k + '">' + label + '</label><input class="inp" style="min-height:46px;font-size:16px" id="exp' + k + '"' +
-      (mode ? ' inputmode="' + mode + '"' : '') + ' placeholder="' + ph + '" value="' + esc(S.exp[k] == null ? '' : S.exp[k]) + '" oninput="S.exp[\'' + k + '\']=this.value">';
+      (mode ? ' inputmode="' + mode + '"' : '') + ' placeholder="' + ph + '" value="' + esc(S.exp[k] == null ? '' : S.exp[k]) + '" oninput="' + (mode ? 'this.value=titik(this.value);' : '') + 'S.exp[\'' + k + '\']=this.value">';
   };
   return '<div class="card"><b style="font-size:15px">Expense crew</b><span class="small" style="color:#5c4b44;opacity:1">Isi pengeluaran shift ini. Yang nggak ada tulis 0.</span>' +
-    f('makan', 'Uang makan', 'contoh 40000', 'numeric') + f('es', 'Es batu', 'contoh 15000', 'numeric') +
+    f('makan', 'Uang makan', 'contoh 40.000', 'numeric') + f('es', 'Es batu', 'contoh 15.000', 'numeric') +
     f('dll', 'DLL (lain-lain)', 'contoh 0', 'numeric') + f('notes', 'Notes DLL', 'wajib kalau DLL lebih dari 0', '') + '</div>';
 }
 function jatahCard() {
@@ -412,6 +446,7 @@ function pilihBukti(inp) {
   });
 }
 function angka(v) { return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0; }
+function titik(v) { var d = String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? Number(d).toLocaleString('id-ID') : ''; }
 function stokView(jenis) {
   var items = S.setup.stokItems || [];
   return header('STOK ' + jenis, jenis === 'IN' ? 'Wajib diisi sebelum buka kasir' : 'Wajib diisi sebelum tutup shift', jenis === 'OUT' ? 'rekap' : null) +
@@ -533,7 +568,7 @@ function kosongkan() { S.cart = {}; render(); }
 function keBayar() { S.pay = 'CASH'; S.diterima = 0; S.cust = ''; S.member = null; S.reward = null; S.mres = null; S.mq = ''; S.pTier = null; S.daftar = false; go('bayar'); }
 function setPay(p) { S.pay = p; render(); }
 function setUang(v, rerender) {
-  S.diterima = Number(v) || 0;
+  S.diterima = Number(String(v).replace(/\D/g, '')) || 0;
   if (rerender) { render(); return; }
   var k = document.getElementById('kembali'), sisa = S.diterima - cartInfo().total;
   if (k) k.textContent = S.diterima ? (sisa >= 0 ? rp(sisa) : 'Uang kurang') : '–';
@@ -543,11 +578,18 @@ function isiNama() {
   document.getElementById('nama').value = (S.setup.team.filter(function (t) { return t.rayon === r; })[0] || {}).nama || '';
 }
 function login() {
-  var pin = document.getElementById('pin').value.trim();
-  if (!pin) return toast('Isi PIN dulu');
+  var pin = String(S.pinIn || '').trim();
+  if (!pin || S.pinBusy) return;
+  S.pinBusy = true; render();
   call('getSetup', [pin], function (setup) {
+    S.pinBusy = false; S.pinIn = '';
     S.pin = pin; localStorage.setItem('kk_pin', pin);
     S.setup = setup; S.screen = 'order'; render(); flush();
+  }, function (e) {
+    S.pinBusy = false; S.pinIn = '';
+    if (/PIN/i.test(e.message || '')) { S.pinErr = true; try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (x) {} }
+    else toast(e.message || 'Gagal, cek sinyal');
+    render();
   });
 }
 function bukaShift() {
