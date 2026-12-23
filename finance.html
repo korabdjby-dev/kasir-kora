@@ -53,6 +53,18 @@
   .foto{width:100%;border-radius:12px;margin-top:8px;border:1px solid #eadcc4}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1410;color:#fbf4e6;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
   .hide{display:none}
+  .tabs{display:flex;gap:6px;margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;color:#fbf4e6;border-radius:9px;padding:10px;font-size:14px;font-weight:700}
+  .tabs button.on{background:#fbf4e6;color:#1d1410}
+  .outlets{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .outlets button{flex:0 0 auto;background:#fff;border:1.5px solid #eadcc4;border-radius:12px;padding:9px 13px;font-size:14px;font-weight:700;color:#1d1410;text-align:left}
+  .outlets button.on{border-color:#ab0808;box-shadow:inset 0 0 0 1px #ab0808}
+  .outlets span{display:block;font-size:11px;font-weight:600;color:#8a7864;margin-top:2px}
+  .outlets span.m{color:#ab0808}
+  .bar{height:6px;border-radius:9px;background:#f1ece4;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;border-radius:9px;background:#1a7f37}
+  .bar.habis i,.bar.mau i{background:#ab0808}.bar.siapin i{background:#d99a00}
+  .stk{padding:10px 0;border-bottom:1px solid #f3ead9;font-size:14px}.stk:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -61,7 +73,7 @@
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var F = { pin: localStorage.getItem('kf_pin') || '', err: '', tgl: '', rayon: localStorage.getItem('kf_rayon') || 'BJB2', rayons: ['BJB1', 'BJB2', 'BJB3', 'BJB4', 'BJB5'],
-  d: null, loading: false, form: {}, foto: {}, busy: false };
+  d: null, loading: false, form: {}, foto: {}, busy: false, page: 'closing', stok: null, stokLoad: false };
 
 function pad(n) { return String(n).padStart(2, '0'); }
 function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -79,7 +91,7 @@ function call(fn, args) {
 }
 function gagal(e) {
   if (/PIN/i.test(e.message)) { localStorage.removeItem('kf_pin'); F.pin = ''; F.err = 'PIN salah'; render(); return; }
-  F.loading = false; F.busy = false; render(); toast(e.message || 'Gagal, cek sinyal');
+  F.loading = false; F.stokLoad = false; F.busy = false; render(); toast(e.message || 'Gagal, cek sinyal');
 }
 
 function render() {
@@ -90,9 +102,12 @@ function render() {
       '<div class="err">' + esc(F.err) + '</div></div>';
     return;
   }
-  var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · closing harian</div></div>' +
-    '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" onclick="muat()">↻</button></div>' +
-    '<div class="sel"><input type="date" value="' + F.tgl + '" onchange="F.tgl=this.value;muat()">' +
+  var kepala = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · ' + (F.page === 'stok' ? 'sisa stok' : 'closing harian') + '</div></div>' +
+    '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" aria-label="Muat ulang" onclick="' + (F.page === 'stok' ? 'muatStok()' : 'muat()') + '">↻</button></div>' +
+    '<div class="tabs"><button' + (F.page === 'closing' ? ' class="on"' : '') + ' onclick="buka(\'closing\')">Closing harian</button>' +
+    '<button' + (F.page === 'stok' ? ' class="on"' : '') + ' onclick="buka(\'stok\')">Sisa stok</button></div>';
+  if (F.page === 'stok') { a.innerHTML = kepala + '</div>' + stokHtml(); return; }
+  var top = kepala + '<div class="sel"><input type="date" value="' + F.tgl + '" onchange="F.tgl=this.value;muat()">' +
     '<select onchange="F.rayon=this.value;localStorage.setItem(\'kf_rayon\',this.value);muat()">' +
     F.rayons.map(function (r) { return '<option' + (r === F.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
     '<div class="small" style="margin-top:8px">' + esc(namaHari(F.tgl)) + '</div></div>';
@@ -201,6 +216,56 @@ function render() {
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
   a.innerHTML = html;
 }
+// ===== Halaman sisa stok =====
+function num(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }); }
+function buka(p) { F.page = p; if (p === 'stok') muatStok(); else if (!F.d && !F.loading) muat(); else render(); window.scrollTo(0, 0); }
+function muatStok() {
+  F.stokLoad = true; render();
+  call('getStok', [F.pin]).then(function (d) { F.stok = d; F.stokLoad = false; render(); }).catch(gagal);
+}
+function pilihOutlet(r) { F.stokRayon = r; render(); }
+function stokHtml() {
+  var d = F.stok, html = '<div class="wrap">';
+  if (!d) return html + '<div class="muted" style="text-align:center">' + (F.stokLoad ? 'Memuat stok…' : 'Stok belum kebaca. Pencet ↻ buat coba lagi.') + '</div></div>';
+  if (!d.outlet.length) return html + '<div class="warn">Belum ada data stok dari outlet mana pun.</div></div>';
+  var ada = function (r) { return d.outlet.filter(function (x) { return x.rayon === r; })[0]; };
+  var o = ada(F.stokRayon) || ada(F.rayon) || d.outlet[0];
+  var tipis = function (x) { return x.items.filter(function (s) { return s.status === 'habis' || s.status === 'mau'; }).length; };
+  var lama = function (x) { return x.umurHari >= 3; };
+
+  html += '<div class="outlets">' + d.outlet.map(function (x) {
+    var n = tipis(x);
+    return '<button' + (x === o ? ' class="on"' : '') + ' onclick="pilihOutlet(\'' + esc(x.rayon) + '\')">' + esc(x.rayon) +
+      (lama(x) ? '<span>data lama</span>' : '<span' + (n ? ' class="m"' : '') + '>' + (n ? n + ' mau abis' : 'aman') + '</span>') + '</button>';
+  }).join('') + '</div>';
+
+  if (lama(o)) html += '<div class="warn">Stok ' + esc(o.rayon) + ' terakhir diinput ' + o.umurHari + ' hari lalu, jadi angkanya kemungkinan udah nggak sesuai.</div>';
+  html += '<div class="muted">Input terakhir: stok ' + o.jenis + ' ' + esc(o.waktu) + (o.nama ? ' oleh ' + esc(o.nama) : '') + '. ' +
+    (o.cupJalan ? 'Udah dikurangi perkiraan pemakaian ' + num(o.cupJalan) + ' cup yang kejual sejak shift dibuka.' : 'Ini angka asli dari crew.') +
+    (F.stokLoad ? ' Memuat ulang…' : ' Dicek ' + esc(d.update) + '.') + '</div>';
+
+  var urut = function (a, b) { return (a.hari == null ? 1e9 : a.hari) - (b.hari == null ? 1e9 : b.hari); };
+  var isi = function (st) { return o.items.filter(function (s) { return s.status === st; }).sort(urut); };
+  var baris = function (s) {
+    var sat = s.satuan ? ' ' + s.satuan : '';
+    var tag = { habis: ['bocor', 'habis'], mau: ['bocor', 'mau abis'], siapin: ['cek', 'siapin'], aman: ['', 'aman'], off: ['info', 'nggak dipakai'] }[s.status];
+    return '<div class="stk"><div class="row"><div><b>' + esc(s.item) + '</b> <span class="tag ' + tag[0] + '">' + tag[1] + '</span></div>' +
+      '<b style="white-space:nowrap">' + (o.cupJalan && s.pakai ? '± ' : '') + num(s.sisa) + sat + '</b></div>' +
+      (s.hari != null ? '<div class="bar ' + s.status + '"><i style="width:' + Math.min(100, Math.round(s.hari / 3 * 100)) + '%"></i></div>' : '') +
+      '<div class="row muted" style="margin-top:4px"><span>' + (s.hari != null ? 'cukup ± ' + num(s.hari) + ' hari · pakai ± ' + num(s.perHari < 10 ? s.perHari : Math.round(s.perHari)) + sat + '/hari' : 'nggak ada takaran resep') + '</span>' +
+      (s.tambah ? '<b style="color:#ab0808;white-space:nowrap">' + (s.item === 'KONSENTRAT' ? 'bikin ' + s.tambah + ' batch' : 'tambah ' + s.tambah + (s.isi > 1 && s.satuan ? ' × ' + num(s.isi) + sat : '')) + '</b>' : '') + '</div>' +
+      (s.pakai ? '<div class="muted">Diinput ' + num(s.input) + sat + ', kepakai ± ' + num(s.pakai) + sat + '</div>' : '') + '</div>';
+  };
+  var kritis = isi('habis').concat(isi('mau')), siapin = isi('siapin'), aman = isi('aman'), off = isi('off');
+  html += '<div class="card"><div class="h">Habis / mau abis (' + kritis.length + ')</div>' +
+    (kritis.length ? kritis.map(baris).join('') : '<div class="good">Aman, nggak ada yang mau abis.</div>') + '</div>';
+  if (siapin.length) html += '<div class="card"><div class="h" style="color:#8a5a00">Siapin (' + siapin.length + ')</div>' + siapin.map(baris).join('') + '</div>';
+  if (aman.length) html += '<div class="card"><div class="h" style="color:#1a7f37">Aman (' + aman.length + ')</div>' + aman.map(baris).join('') + '</div>';
+  if (off.length) html += '<div class="muted">Nggak dipakai belakangan ini: ' + esc(off.map(function (s) { return s.item; }).join(', ')) + '</div>';
+  html += '<div class="muted">"Mau abis" = nggak cukup buat 1 hari jualan. Patokan hari ini ± ' + num(o.cupHari) + ' cup (' + (d.akhirPekan ? 'Jumat–Minggu' : 'Senin–Kamis') + '), hitungannya sama kayak tab STOCK SUGGEST.</div>';
+  return html + '</div>';
+}
+
 function hitungHtml() {
   var d = F.d, fm = F.form; if (!d) return '';
   var cash = angka(fm.cash), qr = angka(fm.qr), exp = angka(fm.exp), total = cash + qr + exp;
