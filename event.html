@@ -102,7 +102,7 @@
     <div class="isian" id="isian" hidden>
       <label>Tanggal acara<input type="date" id="tgl"></label>
       <label>Lokasi acara<input type="text" id="lok" maxlength="120" autocomplete="off" placeholder="Nama tempat atau alamat"></label>
-      <p>Boleh dikosongin kalau belum pasti.</p>
+      <p>Boleh dikosongin kalau belum pasti. Pas kamu kirim, pesanan ini juga kecatat di Kora.</p>
     </div>
     <p class="sr" id="baca" aria-live="polite"></p>
   </section>
@@ -160,12 +160,30 @@ let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span
 // Tanggal lokal HP, bukan UTC
 let iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function mepet() { let d = new Date(); d.setDate(d.getDate() + HARI); return $('tgl').value && $('tgl').value < iso(d); }
+// Kode pesanan: sama di pesan WhatsApp dan di Master Kora. Ganti isi lalu kirim lagi = kode sama, kecuali udah lewat 12 jam.
+function kode() {
+  let k = null; try { k = JSON.parse(localStorage.getItem('eventKode')); } catch (e) {}
+  if (!k || Date.now() - k.t > 432e5) {
+    let h = 'BCDFGHJKLMNPQRSTVWXZ', a = crypto.getRandomValues(new Uint32Array(5));
+    k = kode.k || { k: [...a].map(x => h[x % 20]).join(''), t: Date.now() };
+    try { localStorage.setItem('eventKode', JSON.stringify(k)); } catch (e) {}
+  }
+  kode.k = k; return k.k;
+}
+// Catat ke Master Kora. Nggak ditungguin: kalau gagal, WhatsApp tetap kebuka.
+function catat(r) {
+  try {
+    let items = {}; r.item.forEach(m => items[m.k] = m.q);
+    fetch(API, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: 'catatEvent', args: [{ kode: kode(), items, tgl: $('tgl').value, lokasi: $('lok').value.trim() }] }) }).catch(() => {});
+  } catch (e) {}
+}
 function pesan(r) {
   let t = $('tgl').value, l = $('lok').value.trim();
   if (t) t = new Date(t + 'T12:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return 'Halo Kora, saya mau pesan buat acara.\n\n' + r.item.map(m => m.n + ': ' + m.q + ' cup').join('\n') +
     '\nTotal: ' + r.cup + ' cup\nPerkiraan harga: ' + rp(r.total) + (r.t.disk ? ' (udah diskon ' + r.t.disk + '%)' : '') +
-    '\n\nTanggal acara: ' + (t || 'belum pasti') + '\nLokasi: ' + (l || 'belum pasti');
+    '\n\nTanggal acara: ' + (t || 'belum pasti') + '\nLokasi: ' + (l || 'belum pasti') + '\nKode pesanan: ' + kode();
 }
 let jamBaca;
 function tampil() {
@@ -211,6 +229,7 @@ $('pilih').addEventListener('input', e => ubah(e.target.closest('li').dataset.k,
 $('pilih').addEventListener('focusin', e => { if (e.target.matches('input')) e.target.select(); });
 $('pilih').addEventListener('focusout', e => { if (e.target.matches('input')) e.target.value = isi[e.target.closest('li').dataset.k] || 0; });
 $('pilih').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('aksi').addEventListener('click', () => { let r = hitung(); if (r.cup && !r.salah) catat(r); });
 $('contoh').addEventListener('click', () => { ubah('SWEET KORA', 25); ubah('STRAWBERRY LUSH', 25); });
 ['tgl', 'lok'].forEach(i => $(i).addEventListener('input', tampil));
 { let d = new Date(); d.setDate(d.getDate() + HARI); $('tgl').min = iso(d); }

@@ -68,7 +68,9 @@
   @keyframes isi{from{width:0}}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-  .tabs button{padding:8px 2px}
+  .tabs{gap:2px}
+  .tabs button{padding:8px 1px;font-size:13px;min-height:40px}
+  @media (max-width:374px){.tabs button{font-size:12px}}
   .sub{display:flex;gap:8px}
   .sub button{flex:1;border:1.5px solid #eadcc4;background:#fff;color:#1d1410;border-radius:12px;padding:12px;font-size:15px;font-weight:700}
   .sub button.on{background:#1d1410;border-color:#1d1410;color:#fbf4e6}
@@ -97,6 +99,7 @@
 </head>
 <body>
 <div class="app" id="app"></div>
+<script src="event-admin.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -127,6 +130,7 @@ function render() {
   if (P.view === 'divide') { renderDivide(a); return; }
   if (P.view === 'member') { renderMember(a); return; }
   if (P.view === 'atur') { renderAtur(a); return; }
+  if (P.view === 'event') { renderEvent(a); return; }
   var d = P.data;
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
     (d ? (P.online ? 'Update ' + esc(d.update) : 'Offline · data terakhir ' + esc(d.update)) : 'Memuat…') + '</div></div>' +
@@ -180,9 +184,15 @@ function tabs() {
     '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button>' +
     '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button>' +
     '<button class="' + (P.view === 'member' ? 'on' : '') + '" onclick="ganti(\'member\')">Member</button>' +
-    '<button class="' + (P.view === 'atur' ? 'on' : '') + '" onclick="ganti(\'atur\')">Menu</button></div>';
+    '<button class="' + (P.view === 'atur' ? 'on' : '') + '" onclick="ganti(\'atur\')">Menu</button>' +
+    '<button class="' + (P.view === 'event' ? 'on' : '') + '" onclick="ganti(\'event\')">Event</button></div>';
 }
-function ganti(v) { P.view = v; A.laci = null; A.pesan = ''; render(); muat(); }
+function renderEvent(a) {
+  var d = EV.data(), l = d ? d.list.filter(function (o) { return o.status === 'CALON'; }).length : 0;
+  a.innerHTML = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' + (d ? 'Update ' + esc(d.update) : 'Memuat…') + '</div></div></div>' + tabs() +
+    '<div class="small" style="margin-top:12px">Pesanan event dan wedding</div><div class="big">' + (d ? l : '-') + ' <span style="font-size:18px">nunggu di-ACC</span></div></div><div class="wrap">' + EV.html() + '</div>';
+}
+function ganti(v) { P.view = v; A.laci = null; A.pesan = ''; EV.kosongPesan(); render(); muat(); }
 function bulanIni() { return today().slice(0, 7); }
 function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
 
@@ -492,7 +502,7 @@ function masuk() {
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { A.pin = ''; A.d = null; localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function keluar() { A.pin = ''; A.d = null; EV.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
 function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -521,6 +531,7 @@ function muat(cekLogin) {
     return;
   }
   if (P.view === 'atur') { muatAtur(); return; }
+  if (P.view === 'event') { EV.muat(); return; }
   if (P.view === 'bulan') {
     if (P.ikutBulanIni && P.ym !== bulanIni()) { P.ym = bulanIni(); P.bln = null; }
     var ym = P.ym;
@@ -546,6 +557,8 @@ function muat(cekLogin) {
   });
 }
 
+EV.pasang({ call: call, pin: function () { return P.pin; }, mode: 'master', render: function () { P.online = !EV.galat(); if (P.view === 'event') render(); },
+  onPin: function () { EV.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); } });
 P.tgl = today();
 P.ym = bulanIni();
 render();
@@ -569,7 +582,7 @@ render = function () {
     requestAnimationFrame(step);
   });
 };
-setInterval(function () { if (P.view === 'atur') return; if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
+setInterval(function () { if (P.view === 'atur') return; if (P.view === 'event' && Date.now() - (P._le || 0) < 60000) return; P._le = Date.now(); if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && P.view !== 'atur') muat(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
