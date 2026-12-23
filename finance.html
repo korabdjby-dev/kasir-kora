@@ -128,6 +128,9 @@ function render() {
     (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000 ? '<div class="muted">Cash+QRIS dilaporkan beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>' : '') +
     '</div>';
 
+  // 1b. Member
+  html += '<div id="lapmember">' + lapMember(F.mh, F.mhErr) + '</div>';
+
   // 2. Expense
   html += '<div class="card"><div class="h">Expense crew</div>';
   if (!d.expense.length) html += '<div class="muted">Belum ada expense yang diinput crew.</div>';
@@ -216,6 +219,31 @@ function render() {
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
   a.innerHTML = html;
 }
+// ===== Laporan member harian =====
+function lapMember(d, err) {
+  var h = '<div class="card"><div class="h">Member hari itu</div>';
+  if (!d) return h + '<div class="muted">' + (err ? 'Laporan member belum kebaca: ' + esc(err) : 'Memuat laporan member…') + '</div></div>';
+  var rpm = function (n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); };
+  var beli = function (m) { return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return m[k] + '× ' + esc(k); }).join(', '); };
+  var tglPendek = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); };
+  var b = d.baru, s = d.semua, pct = d.omzet ? Math.round(s.omzet / d.omzet * 100) : 0;
+  h += '<div class="grid"><div class="k"><b>' + b.orang + '</b><span>member baru</span></div>' +
+    '<div class="k"><b>' + d.sudahBelanja + '</b><span>udah transaksi</span></div>' +
+    '<div class="k"><b style="font-size:17px">' + rpm(b.omzet) + '</b><span>omzet member baru</span></div></div>';
+  if (b.trx) h += '<div class="line" style="display:block;margin-top:6px"><b>Member baru beli</b><div class="muted">' + beli(b.menu) + '</div></div>';
+  h += '<div class="line"><span>Semua member yang belanja<div class="muted">' + s.orang + ' orang · ' + s.trx + ' transaksi · ' + s.cup + ' cup</div></span>' +
+    '<span style="text-align:right"><b>' + rpm(s.omzet) + '</b><div class="muted">' + pct + '% dari omzet kasir</div></span></div>';
+  if (s.trx) h += '<div class="line" style="display:block"><b>Semua member beli</b><div class="muted">' + beli(s.menu) + '</div></div>';
+  if (d.list.length) {
+    h += '<div class="h" style="margin:14px 0 4px">Yang daftar</div>' + d.list.map(function (m) {
+      var t = m.hariIni, ket = t.trx ? beli(t.menu) : (m.pertama ? 'transaksi pertama ' + tglPendek(m.pertama) : 'belum transaksi');
+      return '<div class="line"><div><b>' + esc(m.nama) + '</b><div class="muted">' + esc(m.hp) + ' · ' + esc(m.jam) + ' · kasir ' + esc(m.kasir) + '</div><div style="font-size:13px;margin-top:2px">' + ket + '</div></div><b>' + (t.omzet ? rpm(t.omzet) : '–') + '</b></div>';
+    }).join('');
+    h += '<div class="h" style="margin:14px 0 4px">Per kasir</div>' + d.kasir.map(function (k) {
+      return '<div class="line"><span>' + esc(k.nama) + '</span><span><b>' + k.belanja + '</b> udah transaksi dari <b>' + k.daftar + '</b> daftar</span></div>'; }).join('');
+  }
+  return h + '</div>';
+}
 // ===== Halaman sisa stok =====
 function num(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }); }
 function buka(p) { F.page = p; if (p === 'stok') muatStok(); else if (!F.d && !F.loading) muat(); else render(); window.scrollTo(0, 0); }
@@ -278,9 +306,12 @@ function hitungHtml() {
 }
 function hitung() { var h = document.getElementById('hitung'); if (h) h.innerHTML = hitungHtml(); }
 
+function gambarMember() { var e = document.getElementById('lapmember'); if (e) e.innerHTML = lapMember(F.mh, F.mhErr); }
 function muat() {
-  F.loading = true; F.d = null; F.foto = {}; render();
+  F.loading = true; F.d = null; F.foto = {}; F.mh = null; F.mhErr = ''; render();
   var tgl = F.tgl, ry = F.rayon;
+  call('getMemberHarian', [F.pin, tgl, ry]).then(function (m) { if (tgl !== F.tgl || ry !== F.rayon) return; F.mh = m; gambarMember(); })
+    .catch(function (e) { if (tgl !== F.tgl || ry !== F.rayon) return; F.mhErr = e.message || 'cek sinyal'; gambarMember(); });
   call('getFinance', [F.pin, tgl, ry]).then(function (d) {
     localStorage.setItem('kf_pin', F.pin);
     if (tgl !== F.tgl || ry !== F.rayon) return;
