@@ -6,23 +6,287 @@
    "acara": "Banjarbaru Year End Fest 2026",
    "jenis": "TENANT",
    "tgl": "2026-12-29",
-   "kapan": "Lagi jalan, 23-29 Desember 2026",
+   "kapan": "23-29 Desember 2026",
    "pic": "Panitia Banjarbaru Year End Fest",
-   "kontak": "IG @banjarbaruyearendfest, nomor stan ada di posternya",
-   "catatan": "Di Lapangan Murdjani. Info pendaftaran stan diposting 14 Desember, ada kategori makanan dan minuman. Belum pasti masih ada stan kosong. Jamnya kemungkinan bareng shift BJB2.",
-   "sumber": "https://www.instagram.com/p/Dg6rktwRsr5/"
+   "kontak": "IG @banjarbaruyearendfest",
+   "catatan": "Festival akhir tahun: bazar, wahana, panggung musik. Ada stan makanan dan minuman. Di poster awal tertulis 25-31 Desember, tanggal terbaru dari profil IG panitia.",
+   "sumber": "https://www.instagram.com/p/Dg6rktwRsr5/",
+   "tempat": "Lapangan Dr. Murdjani",
+   "poster": "poster/TFKRM.jpg"
   },
   {
    "kode": "RTMNB",
    "acara": "Arutmin Borneo Run",
    "jenis": "PROPOSAL",
    "tgl": "2027-01-24",
-   "kapan": "Minggu, 24 Januari 2027, start 05.20 WITA",
+   "kapan": "Minggu, 24 Januari 2027, mulai 05.20 WITA",
    "pic": "Panitia Arutmin Borneo Run",
    "kontak": "IG @arutminborneorun, web arutminborneorun.com",
-   "catatan": "Di Banjarbaru, target 6.500 pelari. Acaranya pagi, jadi nggak tabrakan sama shift BJB2. Belum nemu info open tenant, jadi tanya dulu soal stan minuman.",
-   "sumber": "https://www.instagram.com/arutminborneorun/"
+   "catatan": "Lomba lari 5K, 10K, dan half marathon, target 6.500 peserta. Info stan belum ada.",
+   "sumber": "https://www.instagram.com/arutminborneorun/",
+   "tempat": "Banjarbaru (titik start belum diumumkan)",
+   "poster": "poster/RTMNB.jpg"
   }
  ],
- "ubah": []
+ "ubah": [],
+ "info": {
+  "BBBBB": {
+   "acara": "Pembukaan Gedung Induk Museum Lambung Mangkurat",
+   "kapan": "Target Januari 2027",
+   "tempat": "Museum Lambung Mangkurat",
+   "catatan": "Gedung induk dibuka lagi setelah direvitalisasi. Acara peresmian belum diumumkan.",
+   "kontak": "Kantor UPTD Museum",
+   "dari": {
+    "acara": "Gedung induk Museum Lambung Mangkurat buka lagi",
+    "kapan": "Target Januari 2027, tanggal belum ada",
+    "catatan": "Belum ada info bakal ada acara peresmian atau nggak.",
+    "kontak": "Datengin langsung, BJB2 di halamannya"
+   }
+  },
+  "BBBBC": {
+   "acara": "Banjarbaru Ramadan Festival / Pasar Wadai",
+   "kapan": "Sekitar 8 Februari 2027 (awal puasa)",
+   "tempat": "Lapangan Murdjani (tahun 2026)",
+   "catatan": "Bazar Ramadan. Tahun 2026 ada 161 UMKM, stannya gratis, plus ruang khusus pedagang gerobak. Pendaftaran tutup sebelum puasa.",
+   "kontak": "Panitia 2027 belum diumumkan",
+   "dari": {
+    "acara": "Banjarbaru Ramadan Festival / Pasar Wadai",
+    "kapan": "Puasa diperkirakan mulai 8 Februari 2027",
+    "catatan": "Tahun 2026 stannya gratis buat UMKM Banjarbaru, daftarnya tutup sebelum puasa. Mulai tanya awal Januari. Jam jualannya sore, bareng shift BJB2.",
+    "kontak": "EO 2027 belum diumumin"
+   }
+  },
+  "BBBBD": {
+   "acara": "Wedding Fair Hotel Aeris",
+   "kapan": "Tanggal 2027 belum diumumkan",
+   "tempat": "Hotel Aeris Banjarbaru",
+   "catatan": "Pameran vendor nikah. Tahun 2026: 6-7 Februari.",
+   "dari": {
+    "acara": "Wedding Fair Hotel Aeris Banjarbaru",
+    "kapan": "Belum ada info 2027 (2026: 6-7 Februari)",
+    "catatan": "Belum pasti ada lagi di 2027. Nomornya dari tahun lalu."
+   }
+  },
+  "BBBBF": {
+   "acara": "Hari Jadi Banjarbaru: UMKM Expo, Job Fair, Fun Walk",
+   "kapan": "April 2027",
+   "tempat": "Lapangan Murdjani (tahun 2026)",
+   "catatan": "Perayaan hari jadi kota. UMKM Expo 2026 dibuka 17 April.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Hari Jadi Banjarbaru: UMKM Expo, Job Fair, Fun Walk",
+    "kapan": "April 2027, tanggal belum ada",
+    "catatan": "Expo 2026 dibuka 17 April di Lapangan Murdjani.",
+    "kontak": "Nomor belum ketemu, datengin kantornya"
+   }
+  },
+  "BBBBG": {
+   "acara": "Festival Layang-Layang",
+   "kapan": "Pertengahan 2027",
+   "tempat": "Amanah Borneo Park",
+   "catatan": "Agenda resmi kalender event Banjarbaru 2027. Nomor kontak dari data 2022.",
+   "dari": {
+    "acara": "Festival Layang-Layang, Amanah Borneo Park",
+    "kapan": "Pertengahan 2027, tanggal belum ada",
+    "catatan": "Nomornya dari halaman tahun 2022, mungkin udah ganti."
+   }
+  },
+  "BBBBH": {
+   "acara": "Kalsel Expo",
+   "kapan": "Sekitar Agustus 2027",
+   "tempat": "Perkantoran Gubernur Kalsel, Banjarbaru",
+   "catatan": "Pameran terbesar Kalsel, ratusan stan. Tahun 2026: 12-18 Agustus.",
+   "kontak": "",
+   "dari": {
+    "acara": "Kalsel Expo",
+    "kapan": "Perkiraan Agustus 2027 (2026: 12-18 Agustus)",
+    "catatan": "Di Perkantoran Gubernur, Banjarbaru. Tahun 2026 ada ratusan stan.",
+    "kontak": "Nomor panitia belum ketemu"
+   },
+   "poster": "poster/BBBBH.jpg",
+   "posterKet": "Poster 2026"
+  },
+  "BBBBJ": {
+   "acara": "Dies Natalis ULM: Expo dan Job Fair",
+   "kapan": "Sekitar September 2027",
+   "tempat": "Kampus ULM Banjarbaru",
+   "catatan": "Stan 2026 diisi usaha mahasiswa. Peluangnya minuman buat panitia dan tamu.",
+   "kontak": "",
+   "dari": {
+    "acara": "Dies Natalis ULM: Expo dan Job Fair",
+    "kapan": "Perkiraan September 2027 (2026: 17 September)",
+    "catatan": "Stan 2026 diisi usaha mahasiswa, jadi mending nawarin minuman buat panitia dan tamu.",
+    "kontak": "Nomor panitia belum ketemu"
+   }
+  },
+  "BBBBK": {
+   "acara": "Banjarbaru Murdjani Festival",
+   "kapan": "Akhir 2027",
+   "tempat": "Lapangan Dr. Murdjani",
+   "catatan": "Festival budaya dan kuliner. Tahun 2026: 1-3 Desember, 40 tenant, 15 di antaranya kuliner.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Banjarbaru Murdjani Festival",
+    "kapan": "Akhir tahun 2027 (2026: dibuka 1 Desember)",
+    "catatan": "Tahun 2026 ada 15 tenant kuliner dari total 40.",
+    "kontak": "Nomor belum ketemu"
+   },
+   "poster": "poster/BBBBK.jpg",
+   "posterKet": "Poster 2026"
+  },
+  "BBBBL": {
+   "acara": "Festival Kuliner Banjar dan Festival Pasar Terapung",
+   "kapan": "2027, tanggal belum diumumkan",
+   "tempat": "Kabupaten Banjar",
+   "catatan": "Dua agenda resmi Kabupaten Banjar. Festival kulinernya fokus makanan tradisional.",
+   "kontak": "",
+   "dari": {
+    "acara": "Festival Kuliner Banjar dan Festival Pasar Terapung",
+    "kapan": "Bulan 2027 belum ada (2026: Desember)",
+    "catatan": "Festival Kuliner fokus makanan tradisional, jadi kopi belum tentu masuk.",
+    "kontak": "Nomor belum ketemu"
+   }
+  },
+  "BBBBM": {
+   "acara": "Kalsel Food Festival",
+   "kapan": "2027, tanggal belum diumumkan",
+   "tempat": "Banjarbaru",
+   "catatan": "Festival kuliner, agenda resmi kalender event Banjarbaru 2027.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Kalsel Food Festival",
+    "kapan": "2027, bulan belum diumumin",
+    "catatan": "Temanya kuliner, jadi paling nyambung.",
+    "kontak": "Nomor belum ketemu, datengin kantornya"
+   }
+  },
+  "BBBBN": {
+   "acara": "Banjarbaru Fashion Week, Banua Culture Fest, Pasar Seni",
+   "kapan": "2027, tanggal belum diumumkan",
+   "tempat": "Banjarbaru",
+   "catatan": "Tiga agenda resmi kalender event Banjarbaru 2027.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Banjarbaru Fashion Week, Banua Culture Fest, Pasar Seni",
+    "kapan": "2027, bulan belum diumumin",
+    "catatan": "Sekalian minta kalender lengkap 35 acara 2027.",
+    "kontak": "Nomor belum ketemu, datengin kantornya"
+   }
+  },
+  "BBBBP": {
+   "acara": "Panggung Musik Minggu Raya",
+   "kapan": "Tiap akhir pekan",
+   "tempat": "Minggu Raya, Banjarbaru",
+   "catatan": "Panggung musik rutin.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Panggung musik Minggu Raya",
+    "kapan": "Rutin tiap akhir pekan",
+    "catatan": "Jamnya mungkin bareng shift BJB2.",
+    "kontak": "Nomor belum ketemu, datengin kantornya"
+   }
+  },
+  "BBBBQ": {
+   "acara": "Parade Senja",
+   "kapan": "Tiap bulan",
+   "tempat": "Depan Balai Kota Banjarbaru",
+   "catatan": "Acara rutin bulanan. Sumber beda-beda: ada yang nulis tanggal 17, ada yang akhir bulan.",
+   "kontak": "Kantor Disporabudpar Banjarbaru, IG @disporabudparbjbreal",
+   "dari": {
+    "acara": "Parade Senja, depan Balai Kota",
+    "kapan": "Rutin tiap bulan (ada yang nulis tanggal 17, ada yang akhir bulan)",
+    "catatan": "Tanya boleh buka gerobak nggak pas acaranya.",
+    "kontak": "Nomor belum ketemu, datengin kantornya"
+   }
+  },
+  "BBBBR": {
+   "acara": "Event dan Pameran QMall",
+   "kapan": "Sepanjang tahun",
+   "tempat": "QMall Banjarbaru",
+   "catatan": "Sewa booth di event dan pameran mall. Tarif belum ada.",
+   "dari": {
+    "acara": "Event dan pameran di QMall Banjarbaru",
+    "kapan": "Sepanjang tahun, jadwal 2027 belum ada",
+    "catatan": "Tanya tarif booth, hitung dulu sama target cup."
+   }
+  },
+  "BBBBS": {
+   "acara": "Grand Maya by ARTOTEL, paket nikah",
+   "kapan": "Kapan aja",
+   "tempat": "Grand Maya by ARTOTEL Banjarbaru",
+   "catatan": "Hotel dengan paket resepsi. Peluangnya jadi vendor minuman.",
+   "dari": {
+    "acara": "Grand Maya by ARTOTEL, paket nikah",
+    "kapan": "Kapan aja",
+    "catatan": "Tawarin jadi vendor minuman resepsi."
+   }
+  },
+  "BBBBT": {
+   "catatan": "Wedding organizer di Banjarbaru. Belum dicek masih aktif atau nggak.",
+   "tempat": "Banjarbaru",
+   "kontak": "IG @bee.creative_id (belum dicek)",
+   "dari": {
+    "catatan": "Dari direktori, belum dicek masih aktif nggak.",
+    "kontak": "Kemungkinan akun IG, cek dulu"
+   }
+  },
+  "BBBBV": {
+   "catatan": "Wedding organizer di Banjarbaru. Belum dicek masih aktif atau nggak.",
+   "tempat": "Banjarbaru",
+   "kontak": "IG @nusantara.organizer (belum dicek)",
+   "dari": {
+    "catatan": "Dari direktori, belum dicek masih aktif nggak.",
+    "kontak": "Kemungkinan akun IG, cek dulu"
+   }
+  },
+  "BBBBW": {
+   "catatan": "Wedding organizer di Banjarbaru. Belum dicek masih aktif atau nggak.",
+   "tempat": "Banjarbaru",
+   "kontak": "IG @future.organizer (belum dicek)",
+   "dari": {
+    "catatan": "Dari direktori, belum dicek masih aktif nggak.",
+    "kontak": "Kemungkinan akun IG, cek dulu"
+   }
+  },
+  "BBBBX": {
+   "catatan": "Wedding organizer di Banjarbaru. Belum dicek masih aktif atau nggak.",
+   "tempat": "Banjarbaru",
+   "kontak": "IG @simfoniorganizer (belum dicek)",
+   "dari": {
+    "catatan": "Dari direktori, belum dicek masih aktif nggak.",
+    "kontak": "Kemungkinan akun IG, cek dulu"
+   }
+  },
+  "BBBBZ": {
+   "catatan": "Wedding organizer di Banjarbaru. Belum dicek masih aktif atau nggak.",
+   "tempat": "Banjarbaru",
+   "kontak": "IG @sitiliawedding_service (belum dicek)",
+   "dari": {
+    "catatan": "Dari direktori, belum dicek masih aktif nggak.",
+    "kontak": "Kemungkinan akun IG, cek dulu"
+   }
+  },
+  "TFKRM": {
+   "kapan": "23-29 Desember 2026",
+   "tempat": "Lapangan Dr. Murdjani",
+   "catatan": "Festival akhir tahun: bazar, wahana, panggung musik. Ada stan makanan dan minuman. Di poster awal tertulis 25-31 Desember, tanggal terbaru dari profil IG panitia.",
+   "kontak": "IG @banjarbaruyearendfest",
+   "dari": {
+    "kapan": "Lagi jalan, 23-29 Desember 2026",
+    "catatan": "Di Lapangan Murdjani. Info pendaftaran stan diposting 14 Desember, ada kategori makanan dan minuman. Belum pasti masih ada stan kosong. Jamnya kemungkinan bareng shift BJB2.",
+    "kontak": "IG @banjarbaruyearendfest, nomor stan ada di posternya"
+   }
+  },
+  "RTMNB": {
+   "kapan": "Minggu, 24 Januari 2027, mulai 05.20 WITA",
+   "tempat": "Banjarbaru (titik start belum diumumkan)",
+   "catatan": "Lomba lari 5K, 10K, dan half marathon, target 6.500 peserta. Info stan belum ada.",
+   "kontak": "IG @arutminborneorun, web arutminborneorun.com",
+   "dari": {
+    "kapan": "Minggu, 24 Januari 2027, start 05.20 WITA",
+    "catatan": "Di Banjarbaru, target 6.500 pelari. Acaranya pagi, jadi nggak tabrakan sama shift BJB2. Belum nemu info open tenant, jadi tanya dulu soal stan minuman.",
+    "kontak": "IG @arutminborneorun, web arutminborneorun.com"
+   }
+  }
+ }
 }
