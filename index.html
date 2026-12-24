@@ -150,7 +150,7 @@ function flush() {
   call('simpanTransaksi', [S.pin, S.queue], function (savedIds) {
     S.busy = false;
     S.queue = S.queue.filter(function (q) { return savedIds.indexOf(q.id) < 0; });
-    save(); render(); kirimAmbil();
+    save(); render(); kirimAmbil(); kirimBatal();
   }, function () { S.busy = false; render(); });
 }
 setInterval(flush, 20000);
@@ -341,7 +341,8 @@ function rekapView() {
   var laku = Object.keys(st.per).sort(function (a, b) { return st.per[b] - st.per[a]; }).slice(0, 3);
   var daftar = S.trx.slice().reverse().slice(0, 30).map(function (t) {
     return '<div class="trx' + (t.batal ? ' batal' : '') + '"><span>#' + t.no + ' · ' + esc(t.cust || '-') + ' · ' + t.totalCup + ' cup · ' + (t.payment === 'QR' ? 'QR' : 'Cash') + '</span><span style="white-space:nowrap">' + rp(t.total) +
-      (t.batal ? '' : ' <button class="link" onclick="cetakStruk(\'' + t.id + '\')">Struk</button> <button class="link" onclick="batal(\'' + t.id + '\')">Batal</button>') + '</span></div>';
+      (t.batal ? '' : ' <button class="link" onclick="cetakStruk(\'' + t.id + '\')">Struk</button> <button class="link" onclick="tanyaBatal(\'' + t.id + '\')">' + (S.bt === t.id ? 'Nggak jadi' : 'Batal') + '</button>') + '</span></div>' +
+      (t.batal && t.alasan ? '<div class="small" style="color:#5c4b44;opacity:1">Batal: ' + esc(t.alasan) + (t.batalKirim ? ' (nunggu terkirim)' : '') + '</div>' : '') + (S.bt === t.id && !t.batal ? alasanCard(t) : '');
   }).join('') || '<div class="small" style="color:#5c4b44">Belum ada transaksi</div>';
   return header('REKAP SHIFT', S.shift.rayon + ' · ' + S.shift.tanggal + ' · ' + S.shift.nama, 'order') + '<div class="body">' +
     '<div class="two"><div class="card"><span class="lbl">Cup terjual</span><span class="big">' + st.cup + '</span>' +
@@ -356,8 +357,8 @@ function rekapView() {
     '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div>' + printerCard() + '</div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
     '<button class="btn" style="background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.tambah={};go(\'stoktambah\')">+ Tambah stok (bahan habis / restock)</button>' +
-    '<button class="btn" onclick="go(\'stokout\')"' + (S.queue.length ? ' disabled' : '') + '>Tutup shift</button>' +
-    '<div class="small" style="color:#5c4b44;text-align:center;opacity:1">' + (S.queue.length ? 'Tunggu semua transaksi terkirim dulu' : 'Stok OUT + expense crew + rekap penjualan, sekali kirim') + '</div>' +
+    '<button class="btn" onclick="go(\'stokout\')"' + (S.queue.length || batalNunggu() ? ' disabled' : '') + '>Tutup shift</button>' +
+    '<div class="small" style="color:#5c4b44;text-align:center;opacity:1">' + (S.queue.length || batalNunggu() ? 'Tunggu semua transaksi terkirim dulu' : 'Stok OUT + expense crew + rekap penjualan, sekali kirim') + '</div>' +
     '<button class="link" style="color:#5c4b44" onclick="resetShift()">Reset shift di HP ini (tanpa kirim apa-apa)</button></div>';
 }
 
@@ -382,9 +383,29 @@ function expenseCard() {
     return '<label class="lbl" for="exp' + k + '">' + label + '</label><input class="inp" style="min-height:46px;font-size:16px" id="exp' + k + '"' +
       (mode ? ' inputmode="' + mode + '"' : '') + ' placeholder="' + ph + '" value="' + esc(S.exp[k] == null ? '' : S.exp[k]) + '" oninput="' + (mode ? 'this.value=titik(this.value);' : '') + 'S.exp[\'' + k + '\']=this.value">';
   };
-  return '<div class="card"><b style="font-size:15px">Expense crew</b><span class="small" style="color:#5c4b44;opacity:1">Isi pengeluaran shift ini. Yang nggak ada tulis 0.</span>' +
-    f('makan', 'Uang makan', 'contoh 40.000', 'numeric') + f('es', 'Es batu', 'contoh 15.000', 'numeric') +
-    f('dll', 'DLL (lain-lain)', 'contoh 0', 'numeric') + f('notes', 'Notes DLL', 'wajib kalau DLL lebih dari 0', '') + '</div>';
+  var foto = function (k, id) {
+    return '<label class="btn" style="min-height:44px;font-size:14px;background:#fff;color:#ab0808;border:1.5px dashed #ab0808">' + (S.upNota === k ? 'Mengirim foto...' : id ? '✓ Nota terkirim, ganti?' : 'Foto nota (boleh kosong)') +
+      '<input type="file" accept="image/*" style="display:none" onchange="pilihNota(this,' + k + ')"' + (S.upNota != null ? ' disabled' : '') + '></label>';
+  };
+  return '<div class="card"><b style="font-size:15px">Expense crew</b><span class="small" style="color:#5c4b44;opacity:1">Isi pengeluaran shift ini. Yang nggak ada tulis 0. Tokonya nggak ngasih nota? Fotonya kosongin aja.</span>' +
+    f('makan', 'Uang makan', 'contoh 40.000', 'numeric') + f('es', 'Es batu', 'contoh 15.000', 'numeric') + foto(-1, S.exp.esFoto) +
+    lainList().map(function (x, n) {
+      return '<div style="border-top:1px dashed #e3d4ba;padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:8px"><label class="lbl" for="lk' + n + '">Belanja lain, buat apa?</label>' +
+        '<input class="inp" style="min-height:46px;font-size:16px" id="lk' + n + '" maxlength="80" placeholder="contoh tisu" value="' + esc(x.ket) + '" oninput="S.exp.lain[' + n + '].ket=this.value">' +
+        '<div style="display:flex;gap:8px"><input class="inp" style="min-height:46px;font-size:16px;flex:1;min-width:0" id="lr' + n + '" aria-label="Harga belanja" inputmode="numeric" placeholder="harganya" value="' + esc(x.rp) + '" oninput="this.value=titik(this.value);S.exp.lain[' + n + '].rp=this.value">' +
+        '<button class="btn ghost" style="min-height:46px;width:auto;padding:0 14px;font-size:14px" onclick="hapusLain(' + n + ')">Hapus</button></div>' + foto(n, x.foto) + '</div>';
+    }).join('') +
+    '<button class="btn ghost" style="min-height:44px;font-size:14px" onclick="lainList().push({ket:\'\',rp:\'\',foto:\'\'});render()">+ Belanja lain</button></div>';
+}
+function lainList() { return S.exp.lain || (S.exp.lain = []); }
+function hapusLain(n) { if (S.upNota != null) return toast('Tunggu fotonya terkirim dulu'); S.exp.lain.splice(n, 1); render(); }
+function pilihNota(inp, k) {
+  var f = (inp.files || [])[0]; inp.value = ''; if (!f || S.upNota != null) return;
+  var tuju = k < 0 ? S.exp : S.exp.lain[k], kolom = k < 0 ? 'esFoto' : 'foto', selesai = function (m) { S.upNota = null; render(); toast(m); };
+  S.upNota = k; render();
+  kecilkan(f, 1200, 0.7, function (b64) {
+    call('uploadNota', [S.pin, S.shift, b64, 'image/jpeg'], function (r) { tuju[kolom] = r.id; selesai('Foto nota terkirim'); }, function (e) { selesai('Foto nota gagal: ' + (e.message || 'cek sinyal') + '. Coba lagi, atau kosongin aja'); });
+  }, function () { selesai('Foto tidak bisa dibaca'); });
 }
 function jatahCard() {
   if (!S.jatah) S.jatah = [{ nama: S.shift.nama || '', m: ['', ''] }];
@@ -502,10 +523,15 @@ function kirimStok(jenis) {
   if (kosong.length) return toast('Belum diisi: ' + kosong.slice(0, 3).join(', ') + (kosong.length > 3 ? ' +' + (kosong.length - 3) : ''));
   var exp = null;
   if (jenis === 'OUT') {
-    var kurang = ['makan', 'es', 'dll'].filter(function (k) { return String(S.exp[k] == null ? '' : S.exp[k]).trim() === ''; });
+    var kurang = ['makan', 'es'].filter(function (k) { return String(S.exp[k] == null ? '' : S.exp[k]).trim() === ''; });
     if (kurang.length) return toast('Expense crew belum lengkap (yang nggak ada tulis 0)');
-    exp = { makan: angka(S.exp.makan), es: angka(S.exp.es), dll: angka(S.exp.dll), notes: String(S.exp.notes || '').trim() };
-    if (exp.dll > 0 && !exp.notes) return toast('Isi Notes DLL: buat apa pengeluaran lain-lainnya');
+    if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
+    if (S.queue.length || batalNunggu()) return toast('Tunggu semua transaksi terkirim dulu');
+    var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
+    if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
+    if (lain.some(function (x) { return !x.rp; })) return toast('Isi harga belanja lainnya');
+    exp = { makan: angka(S.exp.makan), es: angka(S.exp.es), dll: lain.reduce(function (a, x) { return a + x.rp; }, 0), notes: lain.map(function (x) { return x.ket + ' ' + rp(x.rp); }).join(', '),
+      rinci: (angka(S.exp.es) ? [{ jenis: 'ES', ket: 'Es batu', rp: angka(S.exp.es), foto: S.exp.esFoto || '' }] : []).concat(lain) };
     if (stats().qr > 0 && !(S.shift.bukti > 0)) return toast('Upload foto bukti QRIS dulu');
     var jatah = jatahList();
     if (!jatah) return toast('Jatah minum: isi nama crew yang ngambil minuman');
@@ -636,13 +662,30 @@ function simpan() {
   try { if (navigator.vibrate) navigator.vibrate(t.reward ? [60, 60, 60] : 60); } catch (e) {}
   if (t.reward) konfeti();
 }
-function batal(id) {
-  if (!confirm('Batalkan transaksi ini? Cup dan omzetnya nggak dihitung lagi.')) return;
-  var t = S.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
-  var inQueue = S.queue.some(function (q) { return q.id === id; });
-  if (inQueue) { S.queue = S.queue.filter(function (q) { return q.id !== id; }); t.batal = true; save(); render(); return; }
-  call('batalkanTransaksi', [S.pin, id], function () { t.batal = true; save(); render(); toast('Transaksi #' + t.no + ' dibatalkan'); });
+var ALASAN_BATAL = ['Salah input', 'Pembeli batal, kopi belum dibuat', 'Kopi udah dibuat', 'Lainnya'];
+function tanyaBatal(id) { S.bt = S.bt === id ? null : id; S.btLain = false; S.btTeks = ''; render(); }
+function alasanCard(t) {
+  return '<div class="card" style="background:#fff0cd;margin:6px 0"><b style="font-size:14px">Kenapa #' + t.no + ' dibatalin?</b><div class="two">' + ALASAN_BATAL.map(function (a, n) {
+      return '<button class="chip" onclick="pilihAlasan(' + n + ')">' + a + '</button>'; }).join('') + '</div>' +
+    (S.btLain ? '<label class="lbl" for="btl">Tulis alasannya</label><input class="inp" id="btl" style="min-height:46px;font-size:16px" maxlength="100" value="' + esc(S.btTeks) + '" oninput="S.btTeks=this.value"><button class="btn" style="min-height:46px" onclick="batal(S.bt,S.btTeks)">Batalin transaksi</button>' : '') + '</div>';
 }
+function pilihAlasan(n) { if (n === 3) { S.btLain = true; render(); var f = document.getElementById('btl'); if (f) f.focus(); return; } batal(S.bt, ALASAN_BATAL[n]); }
+function batal(id, alasan) {
+  alasan = String(alasan || '').trim(); if (!alasan) return toast('Tulis alasannya dulu');
+  var t = S.trx.filter(function (x) { return x.id === id; })[0]; if (!t || t.batal) return;
+  t.batal = true; t.alasan = alasan; t.batalKirim = true; S.bt = null; S.btLain = false; S.btTeks = '';
+  save(); render(); toast('Transaksi #' + t.no + ' dibatalkan'); kirimBatal();
+}
+// kirim pembatalan ke server, diulang sampai berhasil. Transaksi yang masih di antrian dikirim dulu, biar tetap kelihatan pas closing
+function batalNunggu() { return S.trx.some(function (t) { return t.batalKirim; }); }
+var batalBusy = false;
+function kirimBatal() {
+  if (batalBusy || !S.pin) return;
+  var t = S.trx.filter(function (x) { return x.batalKirim && !S.queue.some(function (q) { return q.id === x.id; }); })[0]; if (!t) return;
+  batalBusy = true;
+  call('batalkanTransaksi', [S.pin, t.id, t.alasan], function () { batalBusy = false; t.batalKirim = false; save(); render(); kirimBatal(); }, function () { batalBusy = false; });
+}
+setInterval(function () { if (batalNunggu()) { if (S.queue.length) flush(); else kirimBatal(); } }, 15000);
 
 // ---------- cetak struk ----------
 // Terpisah dari simpan transaksi: gagal cetak nggak ngubah data, struk bisa dicetak ulang dari Rekap.

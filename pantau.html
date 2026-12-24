@@ -99,6 +99,7 @@
 </head>
 <body>
 <div class="app" id="app"></div>
+<script src="cek-closing.js?v=1"></script>
 <script src="event-admin.js?v=1"></script>
 <script src="peluang-admin.js?v=3"></script>
 <script src="link-admin.js?v=1"></script>
@@ -144,7 +145,7 @@ function render() {
   if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
 
   var cpt = d.trx ? (d.cup / d.trx) : 0;
-  var html = top + '<div class="wrap">';
+  var html = top + '<div class="wrap">' + CK.htmlMaster();
   html += '<div class="card"><div class="grid">' +
     '<div class="k"><b>' + d.cup + '</b><span>cup</span></div>' +
     '<div class="k"><b>' + d.trx + '</b><span>transaksi</span></div>' +
@@ -505,7 +506,7 @@ function masuk() {
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function keluar() { CK.lupa(); A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
 function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -551,10 +552,11 @@ function muat(cekLogin) {
   }
   if (P.ikutHariIni && P.tgl !== today()) { P.tgl = today(); P.data = null; }   // otomatis ganti hari
   var tgl = P.tgl;
+  if (P.online && P.data) CK.muat();
   call('getLive', [P.pin, tgl]).then(function (d) {
     if (cekLogin) localStorage.setItem('kp_pin', P.pin);
     if (tgl !== P.tgl) return;
-    P.data = d; P.online = true; render();
+    P.data = d; P.online = true; if (!CK.mengetik()) render(); CK.muat();
   }).catch(function (e) {
     if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
     P.online = false; render();
@@ -565,6 +567,7 @@ var EVC;
 PL.pasang(EVC = { call: call, pin: function () { return P.pin; }, mode: 'master', render: function () { P.online = !EV.galat() && !PL.galat(); if (P.view === 'event') render(); },
   onPin: function () { EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); } });
 EV.pasang(EVC);
+CK.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari') render(); } });
 P.tgl = today();
 P.ym = bulanIni();
 render();

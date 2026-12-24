@@ -70,6 +70,7 @@
 <body>
 <div class="app" id="app"></div>
 <div class="toast hide" id="toast"></div>
+<script src="cek-closing.js?v=1"></script>
 <script src="event-admin.js?v=1"></script>
 <script src="peluang-admin.js?v=3"></script>
 <script>
@@ -131,6 +132,9 @@ function render() {
     (d.trx.n ? '<div class="line"><span>Transaksi di kasir</span><b>' + d.trx.n + (d.trx.batal ? ' <span class="muted">(' + d.trx.batal + ' batal)</span>' : '') + '</b></div>' : '') +
     (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000 ? '<div class="muted">Cash+QRIS dilaporkan beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>' : '') +
     '</div>';
+
+  // 1a. Cek closing
+  html += CK.htmlCek();
 
   // 1b. Member
   html += '<div id="lapmember">' + lapMember(F.mh, F.mhErr) + '</div>';
@@ -215,9 +219,10 @@ function render() {
   html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="this.value=titik(this.value);F.form.cash=this.value;hitung()" placeholder="contoh 850.000">' +
     '<label class="l" for="fq">QRIS (sesuai bukti)</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="this.value=titik(this.value);F.form.qr=this.value;hitung()">' +
     '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="this.value=titik(this.value);F.form.exp=this.value;hitung()">' +
-    '<label class="l" for="fn">Catatan (opsional)</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
+    '<label class="l" for="fn">Catatan' + (CK.aktif() ? ' (wajib kalau ada selisih)' : ' (opsional)') + '</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value;CK.segar()" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
     '<div id="hitung" style="margin-top:10px">' + hitungHtml() + '</div>' +
-    '<button class="btn" onclick="simpan()"' + (F.busy ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : 'Simpan ke DIVIDE') + '</button>' +
+    CK.htmlAlasan() + '<button class="btn" id="ckb" onclick="simpan()"' + (F.busy || CK.kurang() ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : CK.aktif() ? (d.final ? 'Simpan perubahan' : 'Closing') : 'Simpan ke DIVIDE') + '</button>' +
+    '<div id="ckt" role="status" style="font-size:13px;margin-top:8px">' + esc(CK.ketTombol()) + '</div>' +
     '<div class="muted" style="margin-top:8px">Tersimpan ke tab EXPENSES di MANAGEMENT KORA, lalu otomatis kebagi di DIVIDE.</div></div>';
   if (d.log.length) html += '<div class="card"><div class="h">Catatan sebelumnya</div>' + d.log.map(function (l) { return '<div class="line"><span>' + esc(l.catatan) + '</span><span class="muted">' + esc(l.waktu) + '</span></div>'; }).join('') + '</div>';
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
@@ -308,7 +313,7 @@ function hitungHtml() {
   return '<div class="line"><span>Total (cash + QRIS + expense)</span><b>' + rp(total) + '</b></div>' +
     row('Selisih vs omzet menu', sel) + row('Selisih cash vs laporan crew', selU) + row('Selisih QRIS vs kasir', selQ);
 }
-function hitung() { var h = document.getElementById('hitung'); if (h) h.innerHTML = hitungHtml(); }
+function hitung() { var h = document.getElementById('hitung'); if (h) h.innerHTML = hitungHtml(); CK.segar(); }
 
 function gambarMember() { var e = document.getElementById('lapmember'); if (e) e.innerHTML = lapMember(F.mh, F.mhErr); }
 function muat() {
@@ -322,7 +327,8 @@ function muat() {
     F.d = d; F.loading = false;
     F.form = d.final ? { cash: titik(d.final.cash), qr: titik(d.final.qr), exp: titik(d.final.expenses) || '0', catatan: '' }
       : { cash: '', qr: d.qr ? titik(d.qr) : '', exp: titik(d.expTotal) || '0', catatan: '' };
-    render();
+    F.awal = { cash: F.form.cash, qr: F.form.qr, exp: F.form.exp, catatan: '' };
+    CK.mulai(d, tgl, ry); render();
   }).catch(gagal);
 }
 function lihat(id) {
@@ -331,12 +337,14 @@ function lihat(id) {
 }
 function simpan() {
   var fm = F.form, d = F.d;
+  if (CK.kurang()) return toast(CK.kurang());
   if (!String(fm.cash || '').trim() || !String(fm.qr || '').trim()) return toast('Isi cash fisik dan QRIS (kalau nggak ada tulis 0)');
   var data = { tanggal: F.tgl, rayon: F.rayon, cash: angka(fm.cash), qr: angka(fm.qr), expenses: angka(fm.exp), catatan: String(fm.catatan || '').trim(), omzSistem: d.omzMenu };
+  if (CK.aktif()) data.cek = CK.kiriman();
   if (!confirm('Simpan omzet final ' + F.rayon + ' ' + F.tgl + '?\nCash ' + rp(data.cash) + ' · QRIS ' + rp(data.qr) + ' · Expense ' + rp(data.expenses))) return;
   F.busy = true; render();
   call('simpanFinal', [F.pin, data]).then(function (r) {
-    F.busy = false; toast(r.update ? 'Omzet final diperbarui' : 'Omzet final tersimpan'); muat();
+    F.busy = false; CK.beres(); toast(r.cek === false ? 'Uangnya kesimpen, tapi catatan ceknya gagal. Kabarin Fuad' : r.update ? 'Omzet final diperbarui' : 'Omzet final tersimpan'); muat();
   }).catch(gagal);
 }
 function ubahBayar(id, ke) {
@@ -349,12 +357,13 @@ function ubahBayar(id, ke) {
   }).catch(gagal);
 }
 function masuk() { var v = document.getElementById('pin').value.trim(); if (!v) return; F.pin = v; F.err = ''; muat(); }
-function keluar() { EV.lupa(); PL.lupa(); localStorage.removeItem('kf_pin'); F.pin = ''; F.d = null; render(); }
+function keluar() { CK.lupa(); EV.lupa(); PL.lupa(); localStorage.removeItem('kf_pin'); F.pin = ''; F.d = null; render(); }
 
 var EVC;
 PL.pasang(EVC = { call: call, pin: function () { return F.pin; }, mode: 'finance', render: function () { if (F.page === 'event') render(); },
   onPin: function () { EV.lupa(); PL.lupa(); gagal(new Error('PIN salah')); } });
 EV.pasang(EVC);
+CK.pasang({ call: call, pin: function () { return F.pin; }, form: function () { return F.form; }, awal: function () { return F.awal || {}; }, render: render, gagal: gagal });
 F.tgl = defaultTgl();
 render();
 if (F.pin) muat();
