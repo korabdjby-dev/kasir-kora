@@ -1,1 +1,28 @@
-{"dicek": "2026-12-24", "baru": [], "ubah": []}
+{
+ "dicek": "2026-12-24",
+ "baru": [
+  {
+   "kode": "TFKRM",
+   "acara": "Banjarbaru Year End Fest 2026",
+   "jenis": "TENANT",
+   "tgl": "2026-12-29",
+   "kapan": "Lagi jalan, 23-29 Desember 2026",
+   "pic": "Panitia Banjarbaru Year End Fest",
+   "kontak": "IG @banjarbaruyearendfest, nomor stan ada di posternya",
+   "catatan": "Di Lapangan Murdjani. Info pendaftaran stan diposting 14 Desember, ada kategori makanan dan minuman. Belum pasti masih ada stan kosong. Jamnya kemungkinan bareng shift BJB2.",
+   "sumber": "https://www.instagram.com/p/Dg6rktwRsr5/"
+  },
+  {
+   "kode": "RTMNB",
+   "acara": "Arutmin Borneo Run",
+   "jenis": "PROPOSAL",
+   "tgl": "2027-01-24",
+   "kapan": "Minggu, 24 Januari 2027, start 05.20 WITA",
+   "pic": "Panitia Arutmin Borneo Run",
+   "kontak": "IG @arutminborneorun, web arutminborneorun.com",
+   "catatan": "Di Banjarbaru, target 6.500 pelari. Acaranya pagi, jadi nggak tabrakan sama shift BJB2. Belum nemu info open tenant, jadi tanya dulu soal stan minuman.",
+   "sumber": "https://www.instagram.com/arutminborneorun/"
+  }
+ ],
+ "ubah": []
+}
