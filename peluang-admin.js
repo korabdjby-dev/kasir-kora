@@ -15,11 +15,32 @@ var PL = (function () {
 
   function muat() {
     EV.muat();
-    return C.call('getPeluang', [C.pin()]).then(function (d) { S.d = d; if (!S.laci) { S.err = ''; C.render(); } }).catch(function (e) {
+    return C.call('getPeluang', [C.pin()]).then(function (d) { S.d = d; if (!S.laci) { S.err = ''; C.render(); } impor(); }).catch(function (e) {
       if (/^PIN salah/i.test(e.message)) return S.buka ? C.onPin() : null;   // di tab pesanan, EV yang ngurus PIN salah
       if (S.laci) return;
       S.err = /fetch|network|load failed/i.test(e.message) ? 'Sinyal putus. Coba lagi.' : /tidak dikenal/i.test(e.message) ? 'Server belum dipasang buat fitur ini.' : e.message; C.render();
     });
+  }
+
+  // Hasil pencarian mingguan ditaruh di peluang-baru.json (publik, jadi jangan isi nomor HP). Yang belum ada di sheet dimasukin waktu tab ini dibuka.
+  // baru: baris baru, kode-nya tetap, jadi nggak bakal dobel. ubah: cuma jalan kalau keterangan waktunya masih sama kayak "dari", jadi editan admin aman.
+  function impor() {
+    if (S.impor) return; S.impor = true;
+    return fetch('peluang-baru.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var antre = [], tambah = 0;
+      (j.baru || []).forEach(function (x) { if (!cari(x.kode)) antre.push(['baru', x.kode, x]); });
+      (j.ubah || []).forEach(function (x) { var o = cari(x.kode); if (o && o.kapan === x.dari) antre.push(['ubah', x.kode, x]); });
+      return antre.reduce(function (p, a) {
+        return p.then(function () {
+          var d = {}, o = a[0] === 'ubah' && S.d && cari(a[1]);
+          if (!S.d || (a[0] === 'ubah' && !o)) return;
+          if (o) ['acara', 'jenis', 'tgl', 'kapan', 'pic', 'hp', 'kontak', 'catatan', 'sumber', 'teks', 'versi'].forEach(function (k) { d[k] = o[k]; });
+          Object.keys(a[2]).forEach(function (k) { if (k !== 'dari' && k !== 'versi' && k !== 'hp') d[k] = a[2][k]; });
+          d.oleh = 'CLAUDE';
+          return C.call('ubahPeluang', [C.pin(), a[0], d]).then(function (r) { if (S.d) { S.d = r; tambah++; } }).catch(function () {});   // gagal satu, lanjut; dicoba lagi waktu dimuat ulang
+        });
+      }, Promise.resolve()).then(function () { if (tambah) { S.info = tambah + ' info baru dari pencarian otomatis udah masuk.'; if (!S.laci) C.render(); } });
+    }).catch(function () {}).then(function () { S.impor = false; });
   }
 
   function kartu(o) {
@@ -47,7 +68,7 @@ var PL = (function () {
   function html() {
     if (!S.d) return S.err ? '<div class="ev-e" role="alert">' + esc(S.err) + '</div><button class="ev-b t" onclick="PL.muat()">Coba lagi</button>' : '<div class="muted" style="text-align:center">Memuat daftar peluang…</div>';
     var l = S.d.list.filter(function (o) { return !S.saring || o.status === S.saring; });
-    return (S.oke ? '<div class="ev-o" role="status">' + esc(S.oke) + '</div>' : '') + (S.err && !S.laci ? '<div class="ev-e" role="alert">' + esc(S.err) + '</div>' : '') +
+    return (S.info ? '<div class="ev-o" role="status">' + esc(S.info) + '</div>' : '') + (S.oke ? '<div class="ev-o" role="status">' + esc(S.oke) + '</div>' : '') + (S.err && !S.laci ? '<div class="ev-e" role="alert">' + esc(S.err) + '</div>' : '') +
       '<button class="ev-b' + (C.mode === 'master' ? ' t' : '') + '" onclick="PL.buka(\'baru\')">Tambah peluang</button>' +
       '<div class="ev-f">' + [['', 'Semua', S.d.list.length], ['DIAJUIN', 'Nunggu ACC'], ['BARU', 'Belum diajuin'], ['ACC', 'Siap dikirim'], ['TERKIRIM', 'Udah dikirim'], ['TOLAK', 'Nggak diambil']].map(function (x) {
         return '<button class="' + (S.saring === x[0] ? 'on' : '') + '" aria-pressed="' + (S.saring === x[0]) + '" onclick="PL.saring(\'' + x[0] + '\')">' + x[1] + ' ' + (x[0] ? jumlah(x[0]) : x[2]) + '</button>'; }).join('') + '</div>' +
@@ -115,6 +136,6 @@ var PL = (function () {
     contoh: function () { var t = document.querySelector('#pl-laci [data-e=teks]'), j = document.querySelector('#pl-laci [data-e=jenis]'); if (t && t.placeholder) t.placeholder = S.d.contoh[j.value]; },
     pindah: function (v) { S.buka = v; S.oke = ''; EV.kosongPesan(); C.render(); }, saring: function (x) { S.saring = x; S.oke = ''; C.render(); },
     diPeluang: function () { return S.buka; }, nunggu: function () { return S.d ? jumlah('DIAJUIN') : '-'; }, galat: function () { return S.buka && !!S.err; },
-    lupa: function () { S.d = null; S.oke = ''; S.laci = null; gambar(); }, kosongPesan: function () { S.oke = ''; }
+    lupa: function () { S.d = null; S.oke = ''; S.info = ''; S.laci = null; gambar(); }, kosongPesan: function () { S.oke = ''; }
   };
 })();
