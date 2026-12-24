@@ -100,6 +100,7 @@
 <body>
 <div class="app" id="app"></div>
 <script src="event-admin.js?v=1"></script>
+<script src="peluang-admin.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -190,9 +191,9 @@ function tabs() {
 function renderEvent(a) {
   var d = EV.data(), l = d ? d.list.filter(function (o) { return o.status === 'CALON'; }).length : 0;
   a.innerHTML = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' + (d ? 'Update ' + esc(d.update) : 'Memuat…') + '</div></div></div>' + tabs() +
-    '<div class="small" style="margin-top:12px">Pesanan event dan wedding</div><div class="big">' + (d ? l : '-') + ' <span style="font-size:18px">nunggu di-ACC</span></div></div><div class="wrap">' + EV.html() + '</div>';
+    '<div class="small" style="margin-top:12px">' + (PL.diPeluang() ? 'Peluang event' : 'Pesanan event dan wedding') + '</div><div class="big">' + (PL.diPeluang() ? PL.nunggu() : d ? l : '-') + ' <span style="font-size:18px">nunggu di-ACC</span></div></div><div class="wrap">' + PL.halaman() + '</div>';
 }
-function ganti(v) { P.view = v; A.laci = null; A.pesan = ''; EV.kosongPesan(); render(); muat(); }
+function ganti(v) { P.view = v; A.laci = null; A.pesan = ''; EV.kosongPesan(); PL.kosongPesan(); render(); muat(); }
 function bulanIni() { return today().slice(0, 7); }
 function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
 
@@ -502,7 +503,7 @@ function masuk() {
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { A.pin = ''; A.d = null; EV.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function keluar() { A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
 function gantiTgl(v) { if (!v) return; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -531,7 +532,7 @@ function muat(cekLogin) {
     return;
   }
   if (P.view === 'atur') { muatAtur(); return; }
-  if (P.view === 'event') { EV.muat(); return; }
+  if (P.view === 'event') { PL.muat(); return; }
   if (P.view === 'bulan') {
     if (P.ikutBulanIni && P.ym !== bulanIni()) { P.ym = bulanIni(); P.bln = null; }
     var ym = P.ym;
@@ -557,8 +558,10 @@ function muat(cekLogin) {
   });
 }
 
-EV.pasang({ call: call, pin: function () { return P.pin; }, mode: 'master', render: function () { P.online = !EV.galat(); if (P.view === 'event') render(); },
-  onPin: function () { EV.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); } });
+var EVC;
+PL.pasang(EVC = { call: call, pin: function () { return P.pin; }, mode: 'master', render: function () { P.online = !EV.galat() && !PL.galat(); if (P.view === 'event') render(); },
+  onPin: function () { EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); } });
+EV.pasang(EVC);
 P.tgl = today();
 P.ym = bulanIni();
 render();

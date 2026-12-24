@@ -71,6 +71,7 @@
 <div class="app" id="app"></div>
 <div class="toast hide" id="toast"></div>
 <script src="event-admin.js?v=1"></script>
+<script src="peluang-admin.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var F = { pin: localStorage.getItem('kf_pin') || '', err: '', tgl: '', rayon: localStorage.getItem('kf_rayon') || 'BJB2', rayons: ['BJB1', 'BJB2', 'BJB3', 'BJB4', 'BJB5'],
@@ -104,12 +105,12 @@ function render() {
     return;
   }
   var kepala = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · ' + ({ stok: 'sisa stok', event: 'event dan wedding' }[F.page] || 'closing harian') + '</div></div>' +
-    '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" aria-label="Muat ulang" onclick="' + ({ stok: 'muatStok()', event: 'EV.muat()' }[F.page] || 'muat()') + '">↻</button></div>' +
+    '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" aria-label="Muat ulang" onclick="' + ({ stok: 'muatStok()', event: 'PL.muat()' }[F.page] || 'muat()') + '">↻</button></div>' +
     '<div class="tabs"><button' + (F.page === 'closing' ? ' class="on"' : '') + ' onclick="buka(\'closing\')">Closing harian</button>' +
     '<button' + (F.page === 'stok' ? ' class="on"' : '') + ' onclick="buka(\'stok\')">Sisa stok</button>' +
     '<button' + (F.page === 'event' ? ' class="on"' : '') + ' onclick="buka(\'event\')">Event</button></div>';
   if (F.page === 'stok') { a.innerHTML = kepala + '</div>' + stokHtml(); return; }
-  if (F.page === 'event') { a.innerHTML = kepala + '</div><div class="wrap">' + EV.html() + '</div>'; return; }
+  if (F.page === 'event') { a.innerHTML = kepala + '</div><div class="wrap">' + PL.halaman() + '</div>'; return; }
   var top = kepala + '<div class="sel"><input type="date" value="' + F.tgl + '" onchange="F.tgl=this.value;muat()">' +
     '<select onchange="F.rayon=this.value;localStorage.setItem(\'kf_rayon\',this.value);muat()">' +
     F.rayons.map(function (r) { return '<option' + (r === F.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
@@ -249,7 +250,7 @@ function lapMember(d, err) {
 }
 // ===== Halaman sisa stok =====
 function num(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }); }
-function buka(p) { F.page = p; EV.kosongPesan(); if (p === 'stok') muatStok(); else if (p === 'event') { render(); EV.muat(); } else if (!F.d && !F.loading) muat(); else render(); window.scrollTo(0, 0); }
+function buka(p) { F.page = p; EV.kosongPesan(); PL.kosongPesan(); if (p === 'stok') muatStok(); else if (p === 'event') { render(); PL.muat(); } else if (!F.d && !F.loading) muat(); else render(); window.scrollTo(0, 0); }
 function muatStok() {
   F.stokLoad = true; render();
   call('getStok', [F.pin]).then(function (d) { F.stok = d; F.stokLoad = false; render(); }).catch(gagal);
@@ -348,10 +349,12 @@ function ubahBayar(id, ke) {
   }).catch(gagal);
 }
 function masuk() { var v = document.getElementById('pin').value.trim(); if (!v) return; F.pin = v; F.err = ''; muat(); }
-function keluar() { EV.lupa(); localStorage.removeItem('kf_pin'); F.pin = ''; F.d = null; render(); }
+function keluar() { EV.lupa(); PL.lupa(); localStorage.removeItem('kf_pin'); F.pin = ''; F.d = null; render(); }
 
-EV.pasang({ call: call, pin: function () { return F.pin; }, mode: 'finance', render: function () { if (F.page === 'event') render(); },
-  onPin: function () { EV.lupa(); gagal(new Error('PIN salah')); } });
+var EVC;
+PL.pasang(EVC = { call: call, pin: function () { return F.pin; }, mode: 'finance', render: function () { if (F.page === 'event') render(); },
+  onPin: function () { EV.lupa(); PL.lupa(); gagal(new Error('PIN salah')); } });
+EV.pasang(EVC);
 F.tgl = defaultTgl();
 render();
 if (F.pin) muat();
