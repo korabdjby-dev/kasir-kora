@@ -101,6 +101,7 @@
 <div class="app" id="app"></div>
 <script src="event-admin.js?v=1"></script>
 <script src="peluang-admin.js?v=3"></script>
+<script src="link-admin.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -265,6 +266,7 @@ function muatMemberHarian() {
   }).catch(function (e) { if (/PIN/i.test(e.message)) return; P.mhErr = e.message || 'cek sinyal'; if (P.view === 'member' && P.mb) render(); });
 }
 function renderMember(a) {
+  if (LT.buka) { LT.render(a); return; }
   var d = P.mb;
   var pct = d && d.omzet ? Math.round(d.omzetMember / d.omzet * 100) : 0;
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
@@ -274,8 +276,8 @@ function renderMember(a) {
     '<div class="split"><div class="pill"><span class="small">Baru minggu ini</span><b>' + (d ? d.baruMinggu : '-') + '</b></div>' +
     '<div class="pill"><span class="small">Baru bulan ini</span><b>' + (d ? d.baruBulan : '-') + '</b></div>' +
     '<div class="pill"><span class="small">Omzet member</span><b>' + pct + '%</b></div></div></div>';
-  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
-  var html = top + '<div class="wrap">';
+  if (!d) { a.innerHTML = top + '<div class="wrap">' + LT.pilih() + '<div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+  var html = top + '<div class="wrap">' + LT.pilih();
   var mhTgl = P.mhTgl || hariKerja();
   html += '<div class="row"><b>' + esc(namaHari(mhTgl)) + '</b><input class="date" style="background:#1d1410" type="date" aria-label="Tanggal laporan member" value="' + mhTgl + '" max="' + hariKerja() + '" onchange="gantiTglMember(this.value)"></div>' +
     lapMember(P.mh && P.mh.tanggal === mhTgl ? P.mh : null, P.mhErr);
@@ -519,6 +521,7 @@ function muat(cekLogin) {
     });
     return;
   }
+  if (P.view === 'member' && LT.buka) { LT.muat(); return; }
   if (P.view === 'member') {
     muatMemberHarian();
     call('getMemberStats', [P.pin]).then(function (d) {
@@ -569,7 +572,7 @@ muat();
 var _renderAsli = render;
 render = function () {
   _renderAsli();
-  var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: P.mb }[P.view];
+  var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: LT.buka ? null : P.mb }[P.view];
   if (!P.pin || !data || P._anim === P.view) return;
   P._anim = P.view;
   var a = document.getElementById('app');
