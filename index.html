@@ -397,6 +397,15 @@ function expenseCard() {
     }).join('') +
     '<button class="btn ghost" style="min-height:44px;font-size:14px" onclick="lainList().push({ket:\'\',rp:\'\',foto:\'\'});render()">+ Belanja lain</button></div>';
 }
+var BARANG_HITUNG = ['Meja', 'Kursi lipat', 'Kursi sender', 'Kursi bakso'];
+function hitungBarang() { return S.exp.hitung || (S.exp.hitung = {}); }
+function hitungKosong() { return BARANG_HITUNG.filter(function (b) { return String(hitungBarang()[b] == null ? '' : hitungBarang()[b]).trim() === ''; }); }
+function mejaCard() {
+  return '<div class="card"><b style="font-size:15px">Meja &amp; kursi</b><span class="small" style="color:#5c4b44;opacity:1">Hitung semua sesudah diberesin, termasuk yang rusak. Yang nggak ada tulis 0.</span><div class="two">' +
+    BARANG_HITUNG.map(function (b, n) {
+      return '<div><label class="lbl" for="hit' + n + '">' + b + '</label><input class="inp" style="min-height:46px;font-size:16px;width:100%" id="hit' + n + '" inputmode="numeric" maxlength="3" value="' + esc(hitungBarang()[b] == null ? '' : hitungBarang()[b]) + '" oninput="this.value=this.value.replace(/\\D/g,\'\');hitungBarang()[BARANG_HITUNG[' + n + ']]=this.value"></div>';
+    }).join('') + '</div></div>';
+}
 function lainList() { return S.exp.lain || (S.exp.lain = []); }
 function hapusLain(n) { if (S.upNota != null) return toast('Tunggu fotonya terkirim dulu'); S.exp.lain.splice(n, 1); render(); }
 function pilihNota(inp, k) {
@@ -486,7 +495,7 @@ function stokView(jenis) {
     '<div class="two">' + items.map(function (it, i) {
       return '<div class="card" style="padding:10px"><label class="lbl" for="stk' + i + '">' + esc(it) + '</label>' +
         '<input class="inp" style="min-height:46px;font-size:16px" id="stk' + i + '" inputmode="decimal" value="' + esc(S.stok[it] == null ? '' : S.stok[it]) + '" oninput="S.stok[\'' + esc(it) + '\']=this.value"></div>';
-    }).join('') + '</div>' + (jenis === 'OUT' ? buktiCard() + jatahCard() + expenseCard() : '') + '</div>' +
+    }).join('') + '</div>' + (jenis === 'OUT' ? mejaCard() + buktiCard() + jatahCard() + expenseCard() : '') + '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="kirimStok(\'' + jenis + '\')">' +
     (jenis === 'IN' ? 'Simpan stok IN &amp; buka kasir' : 'Simpan stok OUT &amp; tutup shift') + '</button></div>';
 }
@@ -523,6 +532,7 @@ function kirimStok(jenis) {
   if (kosong.length) return toast('Belum diisi: ' + kosong.slice(0, 3).join(', ') + (kosong.length > 3 ? ' +' + (kosong.length - 3) : ''));
   var exp = null;
   if (jenis === 'OUT') {
+    if (hitungKosong().length) return toast('Belum dihitung: ' + hitungKosong().join(', '));
     var kurang = ['makan', 'es'].filter(function (k) { return String(S.exp[k] == null ? '' : S.exp[k]).trim() === ''; });
     if (kurang.length) return toast('Expense crew belum lengkap (yang nggak ada tulis 0)');
     if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
@@ -530,7 +540,7 @@ function kirimStok(jenis) {
     var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
     if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
     if (lain.some(function (x) { return !x.rp; })) return toast('Isi harga belanja lainnya');
-    exp = { makan: angka(S.exp.makan), es: angka(S.exp.es), dll: lain.reduce(function (a, x) { return a + x.rp; }, 0), notes: lain.map(function (x) { return x.ket + ' ' + rp(x.rp); }).join(', '),
+    exp = { hitung: BARANG_HITUNG.map(function (b) { return { nama: b, jml: angka(hitungBarang()[b]) }; }), makan: angka(S.exp.makan), es: angka(S.exp.es), dll: lain.reduce(function (a, x) { return a + x.rp; }, 0), notes: lain.map(function (x) { return x.ket + ' ' + rp(x.rp); }).join(', '),
       rinci: (angka(S.exp.es) ? [{ jenis: 'ES', ket: 'Es batu', rp: angka(S.exp.es), foto: S.exp.esFoto || '' }] : []).concat(lain) };
     if (stats().qr > 0 && !(S.shift.bukti > 0)) return toast('Upload foto bukti QRIS dulu');
     var jatah = jatahList();

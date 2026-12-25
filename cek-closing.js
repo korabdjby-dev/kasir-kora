@@ -34,7 +34,18 @@ var CK = (function () {
         isi: bocor.map(function (s) { return s.item + ' kepakai ' + num(s.pakai) + ', harusnya ' + num(s.harus); }).join('; ') +
           (cupBatal && bocor.some(function (s) { return s.item === 'CUP'; }) ? '. Ada ' + cupBatal + ' cup di transaksi yang dibatalin' : '') });
     }
+    var bm = bedaMeja(d);
+    if (bm) out.push({ k: 'meja-' + mejaTeks(c.meja) + '-' + mejaTeks(c.patokan), jenis: 'meja', judul: 'Meja kursi ' + bm, kanan: 'nggak pas', isi: 'Dihitung ' + mejaTeks(c.meja) + ', harusnya ' + mejaTeks(c.patokan) });
     return out;
+  }
+  function mejaTeks(l) { return l.map(function (x) { return x.jml + ' ' + x.nama.toLowerCase(); }).join(', '); }
+  function bedaMeja(d) {
+    var m = d.cek.meja, p = d.cek.patokan, out = []; if (!m || !p) return '';
+    var jml = function (l, n) { var x = l.filter(function (y) { return y.nama.toLowerCase() === n; })[0]; return x ? x.jml : 0; };
+    m.concat(p).map(function (x) { return x.nama.toLowerCase(); }).filter(function (n, i, a) { return a.indexOf(n) === i; }).forEach(function (n) {
+      var b = jml(m, n) - jml(p, n); if (b) out.push((b < 0 ? 'kurang ' : 'lebih ') + Math.abs(b) + ' ' + n);
+    });
+    return out.join(', ');
   }
   function belumTutup(d) {
     if (d.sumber && d.sumber.indexOf('belum') >= 0) return true;
@@ -93,6 +104,7 @@ var CK = (function () {
     if (belumTutup(D)) h += '<div class="warn">Crew belum tutup shift, jadi pengeluaran dan stoknya bisa belum masuk. Tunggu dulu, terus pencet ↻ di atas.</div>';
     h += '<div class="card"><div class="h">Perlu dicek' + (sisa ? ' (' + sisa + ')' : '') + '</div>';
     if (!bs.length) h += '<div class="good">Nggak ada transaksi batal, pengeluaran, atau stok yang aneh.</div>';
+    if (D.cek.meja && !bedaMeja(D)) h += '<div class="muted">Meja kursi: ' + mejaTeks(D.cek.meja) + ', pas.</div>';
     bs.forEach(function (b, i) {
       var c = cek[b.k] || {}, oke = b.jenis === 'exp' ? 'ACC' : 'Oke', f = b.foto && foto[b.foto];
       var tb = function (s, l, w) { return '<button class="btn2" aria-pressed="' + (c.s === s) + '" style="flex:1;min-height:44px;' + (c.s === s ? w : 'color:#1d1410;border-color:#cdbb9f') + '" onclick="CK.pilih(' + i + ',\'' + s + '\')">' + l + '</button>'; };
