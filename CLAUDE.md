@@ -62,5 +62,6 @@ Kode server dan semua tes ada di repo privat `korabdjby-dev/kora-server`.
 - Jalan: semua halaman di atas, server Versi 27.
 - Baru dipasang 28/12: checklist kerja crew. Foto dari kamera HP kasir belum dites.
 - Baru dipasang 28/12: Finance jadi kartu yang bisa dipencet + angka gap stok, Divide per hari, animasi di Finance dan POS. Belum dites di HP kasir. Plastik 1, Plastik 2, dan sedotan sengaja nggak tampil di Sisa stok.
+- Baru dipasang 28/12: Master Kora versi Mac/PC (maket 3D sepenuh layar, bisa diputer, ada orang nongkrong sejumlah trx dan cup). Tata letak maket di HP ikut baru. Belum dites di Safari, Windows, dan HP asli.
 - Belum dites: cetak struk ke printer asli.
 - Ditunda: game poin member dan mahjong, masih contoh.
