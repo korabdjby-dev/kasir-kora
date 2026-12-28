@@ -1,9 +1,10 @@
-// Penghalus layar Master Kora. Layar baru digambar di kertas dulu, terus cuma bagian yang beda yang dipindah ke halaman.
+// Penghalus layar, dipakai Master Kora, Kora Finance, dan Kora POS. Layar baru digambar di kertas dulu, terus cuma bagian yang beda yang dipindah ke halaman.
 // Jadi nggak kedip tiap 15 detik, gulungan dan isian nggak ilang, dan popup bisa masuk-keluar dengan gerakan.
 var HL = (function () {
   var diam = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var LAPIS = '.alas,.ev-alas', LACI = '.laci,.ev-laci', ANGKA = '.big,.pill b,.k b', PELAN = 'cubic-bezier(.22,.8,.24,1)';
   var jalan = false;   // angka boleh ngitung naik/turun
+  var A = { isi: '.wrap', geser: '.wrap,.top > .big,.top > .split,.top > .small', angka: ANGKA, lama: 650 };   // bisa diganti per aplikasi lewat HL.atur
 
   function gerak(el, dari, ke, ms) { if (diam || !el.animate) return null; return el.animate([dari, ke], { duration: ms, easing: PELAN }); }
   function tanda(n) {
@@ -22,7 +23,7 @@ var HL = (function () {
     requestAnimationFrame(function maju(ts) {
       if (node._no !== no) return;
       if (mulai === null) mulai = ts;
-      var p = Math.min(1, (ts - mulai) / 650), e = 1 - Math.pow(1 - p, 3);
+      var p = Math.min(1, (ts - mulai) / A.lama), e = 1 - Math.pow(1 - p, 3);
       node.nodeValue = p < 1 ? ke.replace(b.t, Math.round(a.n + (b.n - a.n) * e).toLocaleString('id-ID')) : ke;
       if (p < 1) requestAnimationFrame(maju);
     });
@@ -42,7 +43,7 @@ var HL = (function () {
       var lama = el._teks === undefined ? el.nodeValue : el._teks, t = baru.nodeValue;
       if (lama === t) return;
       el._teks = t;
-      if (jalan && el.parentNode.matches && el.parentNode.matches(ANGKA)) hitung(el, lama, t); else { el._no = (el._no || 0) + 1; el.nodeValue = t; }
+      if (jalan && el.parentNode.matches && el.parentNode.matches(A.angka)) hitung(el, lama, t); else { el._no = (el._no || 0) + 1; el.nodeValue = t; }
       return;
     }
     if (el.hasAttribute('data-tetap') && baru.hasAttribute('data-tetap')) return;
@@ -111,7 +112,7 @@ var HL = (function () {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(geser);
 
   function kerangka(k) {
-    [].forEach.call(k.querySelectorAll('.wrap .muted'), function (m) {
+    [].forEach.call(k.querySelectorAll(A.isi + ' .muted'), function (m) {
       if (m.children.length || !/^Memuat .*…$/.test(m.textContent)) return;
       var s = document.createElement('div'), n = m.closest('.card') ? 1 : 3; s.className = 'sk'; s.setAttribute('role', 'status'); s.setAttribute('aria-label', m.textContent);
       while (n--) s.insertAdjacentHTML('beforeend', '<div class="' + (m.closest('.card') ? '' : 'card') + '"><i></i><i></i><i></i></div>');
@@ -119,9 +120,10 @@ var HL = (function () {
     });
   }
   function merah(a) { var t = a.querySelector('.top'), p = a.querySelector('.panggung'); return { t: t ? t.offsetHeight : 0, p: p ? p.offsetHeight : 0 }; }
-  function letak(a) { return [].slice.call(a.querySelectorAll('.wrap > *')).map(function (n) { return [n, n.offsetTop]; }); }
+  function letak(a) { return [].slice.call(a.querySelectorAll(A.isi + ' > *')).map(function (n) { return [n, n.offsetTop]; }); }
 
   return {
+    atur: function (o) { Object.keys(o).forEach(function (k) { A[k] = o[k]; }); },
     // pindah: null kalau layarnya masih sama, selain itu 1 (ke kanan) atau -1 (ke kiri)
     app: function (a, kertas, pindah) {
       kerangka(kertas);
@@ -133,7 +135,7 @@ var HL = (function () {
       if (pindah) {
         if (p && !dulu.p) { gerak(p, { height: Math.max(0, dulu.t - kini.t) + 'px' }, { height: kini.p + 'px' }, 420); if (dulu.t < kini.t) gerak(t, { height: dulu.t + 'px' }, { height: kini.t + 'px' }, 420); }
         else if (t && dulu.t + dulu.p !== kini.t + kini.p) gerak(t, { height: dulu.t + dulu.p - kini.p + 'px' }, { height: kini.t + 'px' }, 380);
-        [].forEach.call(a.querySelectorAll('.wrap,.top > .big,.top > .split,.top > .small'), function (n) { gerak(n, { opacity: 0, transform: 'translateX(' + pindah * 22 + 'px)' }, { opacity: 1, transform: 'none' }, 320); });
+        [].forEach.call(a.querySelectorAll(A.geser), function (n) { gerak(n, { opacity: 0, transform: 'translateX(' + pindah * 22 + 'px)' }, { opacity: 1, transform: 'none' }, 320); });
         return;
       }
       if (p && !dulu.p) gerak(p, { height: 0 }, { height: kini.p + 'px' }, 420);

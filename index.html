@@ -32,8 +32,6 @@
   .key{position:relative;overflow:hidden;width:76px;height:76px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fbf4e6;font-size:28px;font-weight:700;transition:transform .08s,background .12s}
   .key:active{transform:scale(.88);background:rgba(0,0,0,.38)}
   .key.ok{font-size:13px;letter-spacing:1px;background:#fbf4e6;color:#ab0808}
-  .key.ripple::after{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.45);animation:riak .35s ease-out forwards}
-  @keyframes riak{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
   .h{font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1}
   .small{font-size:12px;opacity:.85}
   .stats{display:flex;gap:8px}
@@ -78,12 +76,16 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1410;color:#fbf4e6;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
   .sync{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.22)}
   .hide{display:none!important}
-  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
-  .qty.pop{animation:pop .28s ease}
-  .item:active{transform:scale(.96)}
-  .item{transition:transform .1s}
-  @keyframes geser{from{opacity:0;transform:translateX(18px)}}
-  #app.anim .body,#app.anim .bar{animation:geser .22s ease both}
+  .item{transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .22s}
+  .item:active{transform:scale(.95);transition-duration:.05s}
+  button{cursor:pointer;touch-action:manipulation}
+  .pill,.chip,.btn,.minus,.link{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+  .pill:active,.chip:active,.btn:active:not(:disabled),.minus:active{transform:scale(.96);transition-duration:.05s}
+  .top{overflow:hidden}
+  .meter i{transition:width .6s cubic-bezier(.22,.8,.24,1)}
+  .toast{transition:opacity .2s,transform .28s cubic-bezier(.22,.9,.26,1)}
+  .toast.hide{display:block!important;opacity:0;transform:translate(-50%,24px);pointer-events:none}
+  .terbang{position:fixed;left:0;top:0;z-index:8;width:26px;height:26px;border-radius:50%;background:#ab0808;pointer-events:none}
   .cek{width:64px;height:64px;display:block;margin:0 auto 6px}
   .cek circle{stroke:#7CFC9A;stroke-width:5;fill:none;stroke-dasharray:190;stroke-dashoffset:190;animation:garis .45s ease forwards}
   .cek path{stroke:#7CFC9A;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:garis .3s ease .35s forwards}
@@ -96,7 +98,8 @@
 <body>
 <div class="app" id="app"></div>
 <div class="toast hide" id="toast"></div>
-<script src="ceklis.js?v=1"></script>
+<script src="ceklis.js?v=2"></script>
+<script src="halus.js?v=2"></script>
 
 <script>
 var S = {
@@ -158,8 +161,18 @@ function flush() {
 setInterval(flush, 20000);
 
 // ---------- layar ----------
+// Layar digambar di kertas dulu, terus cuma yang beda yang dipindah ke halaman (halus.js). Kalau filenya gagal dimuat, digambar langsung kayak dulu.
+var KERTAS = document.createElement('div'), URUT = ['login', 'shift', 'IN', 'ceklis', 'order', 'antrian', 'rekap', 'stoktambah', 'stokout', 'bayar', 'sukses'];
+if (window.HL) HL.atur({ isi: '.body', geser: '.body,.bar,.masuk,.top .h', angka: '.stat b,.btn.split span', lama: 280 });
+function layar() { return !S.setup ? 'login' : !S.shift ? 'shift' : S.screen === 'ceklis' && window.CL ? 'ceklis' : !S.shift.stokIn ? 'IN' : S.screen; }
 function render() {
-  var a = document.getElementById('app');
+  var a = document.getElementById('app'), v = layar(), dulu = S._layar;
+  S._layar = v;
+  if (!window.HL) { gambar(a); return; }
+  gambar(KERTAS);
+  HL.app(a, KERTAS, dulu && dulu !== v ? (dulu !== 'sukses' && URUT.indexOf(v) < URUT.indexOf(dulu) ? -1 : 1) : null); KERTAS.textContent = '';
+}
+function gambar(a) {
   if (!S.setup) { a.innerHTML = loginView(); return; }
   if (!S.shift) { a.innerHTML = shiftView(); return; }
   if (S.screen === 'ceklis' && window.CL) { a.innerHTML = ceklisView(); return; }
@@ -198,7 +211,7 @@ function loginView() {
 }
 function tekan(el) {
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-  el.classList.remove('ripple'); void el.offsetWidth; el.classList.add('ripple');
+  if (el.animate && !diam()) el.animate([{ boxShadow: '0 0 0 0 rgba(251,244,230,.55)' }, { boxShadow: '0 0 0 16px rgba(251,244,230,0)' }], { duration: 380, easing: 'ease-out' });
 }
 function ketik(k) {
   if (S.pinBusy) return;
@@ -232,9 +245,9 @@ function orderView() {
     '<button class="pill" onclick="go(\'rekap\')">Rekap</button></div>' +
     '<div class="grid">' + list.map(function (m, i) {
       var q = S.cart[m.nama] || 0;
-      return '<div style="position:relative"><button class="item' + (q ? ' sel' : '') + '" style="width:100%" onclick="add(\'' + esc(m.nama) + '\')">' +
+      return '<div style="position:relative"><button class="item' + (q ? ' sel' : '') + '" style="width:100%" onclick="add(\'' + esc(m.nama) + '\',this)">' +
         '<span class="nm" style="padding-right:30px">' + esc(m.nama) + '</span><span class="pr">' + rp(m.harga) + '</span>' +
-        (q ? '<span class="qty' + (S.lastAdd === m.nama ? ' pop' : '') + '">' + q + '</span>' : '') + '</button>' +
+        (q ? '<span class="qty">' + q + '</span>' : '') + '</button>' +
         (q ? '<button class="minus" onclick="kurang(\'' + esc(m.nama) + '\')" aria-label="Kurangi ' + esc(m.nama) + '">−</button>' : '') + '</div>';
     }).join('') + '</div></div>' +
     '<div class="bar"><div class="row"><span class="small">#' + no + ' · ' + c.count + ' cup</span>' +
@@ -611,8 +624,7 @@ function resetShift() {
   if (!confirm('Reset shift di HP ini? Data shift dan transaksi yang belum ditutup di HP ini dihapus. Spreadsheet nggak diubah.')) return;
   S.shift = null; S.trx = []; S.queue = []; S.cart = {}; S.stok = {}; save(); S.screen = 'order'; render();
 }
-function go(s) { var a = document.getElementById('app'), beda = S.screen !== s; S.screen = s; render(); window.scrollTo(0, 0);
-  if (beda && a && a.classList) { a.classList.remove('anim'); void a.offsetWidth; a.classList.add('anim'); } }
+function go(s) { S.screen = s; render(); window.scrollTo(0, 0); }
 function konfeti() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var warna = ['#ab0808', '#ffd23f', '#fbf4e6', '#1d1410'];
@@ -621,7 +633,17 @@ function konfeti() {
     k.style.animationDuration = 1.2 + Math.random() * .9 + 's'; document.body.appendChild(k); setTimeout(function (x) { x.remove(); }.bind(null, k), 2600); }
 }
 function setTab(t) { S.tab = t; render(); }
-function add(n) { S.cart[n] = (S.cart[n] || 0) + 1; S.lastAdd = n; render(); S.lastAdd = null; }
+function add(n, el) { S.cart[n] = (S.cart[n] || 0) + 1; render(); if (el) terbang(el); }
+function diam() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+// Gerakan doang: angka di menu mantul, titik merah terbang ke bar bawah. Pesanannya udah kecatat duluan, jadi boleh dipencet cepat
+function terbang(el) {
+  var q = el.querySelector('.qty'), b = document.querySelector('.bar'); if (!q || !b || !q.animate || diam()) return;
+  q.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+  if (document.querySelectorAll('.terbang').length > 4) return;
+  var r = q.getBoundingClientRect(), t = b.getBoundingClientRect(), d = document.createElement('div'), x = r.left, y = r.top, X = t.left + 30, Y = t.top + 20;
+  d.className = 'terbang'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d);
+  d.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)', opacity: 1 }, { transform: 'translate(' + (x + X) / 2 + 'px,' + (Math.min(y, Y) - 30) + 'px) scale(.9)', opacity: 1, offset: .45 }, { transform: 'translate(' + X + 'px,' + Y + 'px) scale(.3)', opacity: .3 }], { duration: 420, easing: 'cubic-bezier(.4,.1,.6,1)' }).onfinish = function () { d.remove(); };
+}
 function kurang(n) { S.cart[n]--; if (S.cart[n] <= 0) delete S.cart[n]; render(); }
 function kosongkan() { S.cart = {}; render(); }
 function keBayar() { S.pay = 'CASH'; S.diterima = 0; S.cust = ''; S.member = null; S.reward = null; S.mres = null; S.mq = ''; S.pTier = null; S.daftar = false; go('bayar'); }
