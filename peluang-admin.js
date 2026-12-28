@@ -126,16 +126,17 @@ var PL = (function () {
   }
   function gambar() {
     var el = document.getElementById('pl-laci'); if (!el) { el = document.createElement('div'); el.id = 'pl-laci'; document.body.appendChild(el); }
-    var x = S.laci; if (!x) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="ev-alas" onclick="if(event.target===this)PL.tutup()"><div class="ev-laci" role="dialog" aria-modal="true" aria-label="' + x.judul + '" tabindex="-1"><div class="row"><h2>' + x.judul + '</h2><button class="ev-x" aria-label="Tutup" onclick="PL.tutup()">×</button></div>' + x.html +
+    var x = S.laci; var isi = function (h) { if (window.HL) HL.isi(el, h); else el.innerHTML = h; };
+    if (!x) { isi(''); return; }
+    isi('<div class="ev-alas" onclick="if(event.target===this)PL.tutup()"><div class="ev-laci" role="dialog" aria-modal="true" aria-label="' + x.judul + '" tabindex="-1"><div class="row"><h2>' + x.judul + '</h2><button class="ev-x" aria-label="Tutup" onclick="PL.tutup()">×</button></div>' + x.html +
       '<div class="ev-e" id="pl-err" role="alert"></div><button class="ev-b" id="pl-ok" onclick="PL.simpan()">' + x.ok + '</button>' +
-      (x.jenis === 'ubah' && x.o.status !== 'BARU' ? '<button class="ev-b p" onclick="PL.buka(\'mundur\',\'' + x.o.kode + '\')">Salah pencet? Balikin satu langkah</button>' : '') + '</div></div>';
+      (x.jenis === 'ubah' && x.o.status !== 'BARU' ? '<button class="ev-b p" onclick="PL.buka(\'mundur\',\'' + x.o.kode + '\')">Salah pencet? Balikin satu langkah</button>' : '') + '</div></div>');
   }
   function poster(kode) {
     var o = cari(kode), dulu = document.activeElement, el = document.createElement('div'); if (!o) return;
     el.className = 'pl-b'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Poster ' + o.acara);
     el.innerHTML = '<img src="' + esc(o.poster) + '" alt="Poster ' + esc(o.acara) + '"><button>Tutup</button>';
-    var tutup = function () { el.remove(); document.removeEventListener('keydown', esk); if (dulu && dulu.focus) dulu.focus(); }, esk = function (e) { if (e.key === 'Escape') tutup(); };
+    var tutup = function () { if (window.HL) HL.pudar(el); else el.remove(); document.removeEventListener('keydown', esk); if (dulu && dulu.focus) dulu.focus(); }, esk = function (e) { if (e.key === 'Escape') tutup(); };
     el.onclick = function (e) { if (e.target.tagName !== 'IMG') tutup(); }; document.addEventListener('keydown', esk);
     document.body.appendChild(el); el.querySelector('button').focus();
   }
