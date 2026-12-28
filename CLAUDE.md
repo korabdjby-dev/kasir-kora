@@ -18,6 +18,7 @@ Aplikasi kasir dan admin buat Kora, kopi gerobakan di Banjarbaru. Pemiliknya Fua
 | `link.html` | Link di bio IG |
 | `cek-closing.js`, `event-admin.js`, `peluang-admin.js` | Dipakai bareng Finance dan Master |
 | `link-admin.js` | Kunjungan link tree di Master |
+| `maket.js`, `three/` | Maket 3D di Master, tab Hari ini. `three/` itu Three.js 0.185.1, jangan diedit |
 | `peluang-baru.json` | Peluang event dari pencarian mingguan |
 | `sw.js` | Cache biar halaman kebuka waktu offline |
 
