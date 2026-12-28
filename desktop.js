@@ -1,63 +1,42 @@
-// Master Kora di layar lebar (Mac, PC, iPad miring). Data, PIN, dan tombolnya sama persis kayak versi HP di pantau.html, cuma susunannya yang beda.
-// Dipanggil gambar() di pantau.html lewat MD.aktif() dan MD.gambar(). Gayanya di desktop.css, semuanya di bawah html.mac.
+// Master Kora di layar lebar (Mac, PC, iPad miring): maket 3D jadi latar sepenuh layar, tab dan tabelnya ngambang di dalamnya.
+// Data, PIN, dan tombolnya sama persis kayak versi HP di pantau.html. Dipanggil gambar() lewat MD.aktif() dan MD.gambar(). Gayanya di desktop.css, semuanya di bawah html.mac.
 var MD = (function () {
   var lebar = window.matchMedia('(min-width:960px)'), polos = window.matchMedia('(display-mode: standalone)'), pasangan = null;
   var simpan = { pin: '', bln: {}, minta: {} };   // omzet harian bulan lain, buat grafik di Hari ini
   var HP = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
-
-  var IK = {
-    hari: '<path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/>', bulan: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>', divide: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.6A9 9 0 0 1 20.4 8H16z"/>',
-    member: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.6c2.2 .8 3.5 2.7 3.5 5.4"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.5 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.1-1.3"/>',
-    pesanan: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', peluang: '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>', menu: '<path d="M5 9.5h14M6.5 9.5 8 21h8l1.5-11.5M12 9.5 13.5 3H17M7.2 14.5h9.6"/>', barang: '<path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9zM3.5 7.5 12 12l8.5-4.5M12 12v9"/>'
-  };
-  function ikon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + IK[k] + '</svg>'; }
-  // kunci, tulisan, layar, pilihan di dalam layar
-  var NAV = [['Pantau'], ['hari', 'Hari ini', 'hari'], ['bulan', 'Bulanan', 'bulan'], ['divide', 'Divide', 'divide'], ['Pelanggan'], ['member', 'Member', 'member', false], ['link', 'Link tree', 'member', true],
-    ['Event'], ['pesanan', 'Pesanan', 'event', false], ['peluang', 'Peluang', 'event', true], ['Kelola'], ['menu', 'Menu dan harga', 'atur', 'menu'], ['barang', 'Barang', 'atur', 'barang']];
-  function kini() { return P.view === 'member' ? (LT.buka ? 'link' : 'member') : P.view === 'event' ? (PL.diPeluang() ? 'peluang' : 'pesanan') : P.view === 'atur' ? A.sub : P.view; }
-  function ke(k) {
-    var n = NAV.filter(function (x) { return x[0] === k && x[1]; })[0]; if (!n || k === kini()) return;
-    tipHilang();
-    var sama = P.view === n[2]; window.scrollTo(0, 0);
-    if (n[2] === 'atur') { A.sub = n[3]; A.pesan = ''; A.err = ''; if (sama) return render(); }
-    if (n[2] === 'member') { if (sama) return LT.ke(n[3]); LT.buka = n[3]; }
-    if (n[2] === 'event') { PL.pindah(n[3]); if (sama) return; }
-    ganti(n[2]);
-  }
+  var panel = 'menu', tutup = false;   // isi panel di Hari ini; tutup = animasinya doang
+  var OBJEK = { omzet: 'shift', cup: 'shift', menu: 'menu', antre: 'trx', trx: 'trx' };
 
   // ---------- kerangka ----------
-  function sisi() {
-    var k = kini(), n = PL.nunggu(), no = 0;
-    return '<aside class="sisi"><div class="merek"><img src="icon-pantau-192.png" alt=""><div><b>Master Kora</b><span>BJB2, Banjarbaru</span></div></div><nav aria-label="Menu utama">' + NAV.map(function (x) {
-      if (!x[1]) return '<div class="gr">' + x[0] + '</div>';
-      no++; return '<button data-v="' + x[0] + '" class="nv' + (x[0] === k ? ' on' : '') + '"' + (x[0] === k ? ' aria-current="page"' : '') + ' title="Tombol ' + no + '" onclick="MD.ke(\'' + x[0] + '\')">' + ikon(x[0]) + '<span>' + x[1] + '</span>' + (x[0] === 'peluang' && n > 0 ? '<em aria-label="' + n + ' nunggu ACC">' + n + '</em>' : '') + '</button>';
-    }).join('') + '</nav><div class="bawah">' + htmlPasang() + '<button class="nv" data-v="keluar" onclick="keluar()"><span>Keluar</span></button></div></aside>';
-  }
+  function lebarPanel() { return P.view === 'hari' ? 392 : Math.round(Math.max(540, Math.min(900, innerWidth * .56))); }
   function safari() { return /Macintosh/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent) && !navigator.maxTouchPoints; }
-  function htmlPasang() {
-    if (polos.matches) return '';
-    if (pasangan) return '<button class="psg" onclick="MD.pasang()">Pasang jadi app</button>';
-    return safari() ? '<p class="psg-k">Mau jadi app? Di Safari, pilih File, terus Add to Dock.</p>' : '';
+  function pinggir() {   // tempat kosong buat maketnya, urutannya: atas, kanan, bawah, kiri
+    if (!P.pin) return [40, 0, 40, 0, 13.4, 16.8];
+    var k = tutup ? 24 : lebarPanel() + 44;
+    // Hari ini: maketnya di samping angka omzet, di atas grafik. Kalau jendelanya sempit grafiknya disembunyiin (desktop.css) dan maketnya turun ke bawah angka
+    if (P.view === 'hari' && !tutup) return innerWidth < 1140 ? [215, k, 20, 20, 12.6, 15.2] : [110, k, 178, 230, 12.6, 15.2];
+    return P.view === 'hari' ? [84, k, 178, 24, 12.6, 16.6] : [tutup ? 84 : 250, k, 24, 24, 12.6, 16.6];
   }
-  function kepala(judul, ket, alat, jam) {
-    return '<header class="kpl"><div><h1>' + judul + '</h1><p>' + ket + '</p></div><div class="alat">' + (alat || '') +
-      '<span class="jam" role="status"><span class="live' + (P.online ? '' : ' off') + '"></span>' + (P.online ? (jam ? 'Update ' + esc(String(jam).slice(0, 5)) : 'Memuat') : jam ? 'Offline, data jam ' + esc(String(jam).slice(0, 5)) : 'Offline, lagi nyoba lagi') + '</span></div></header>';
+  function atas(jam) {
+    return '<header class="atas"><img class="logo" src="logo.png" alt="KORA">' + tabs() + '<div class="alat"><span class="jam" role="status"><span class="live' + (P.online ? '' : ' off') + '"></span>' + (P.online ? (jam ? 'Update ' + esc(String(jam).slice(0, 5)) : 'Memuat') : jam ? 'Offline, data jam ' + esc(String(jam).slice(0, 5)) : 'Offline, lagi nyoba lagi') + '</span>' +
+      (pasangan && !polos.matches ? '<button class="kc" onclick="MD.pasang()">Pasang jadi app</button>' : '') + '<button class="kc" aria-pressed="' + tutup + '" onclick="MD.tutup()">' + (tutup ? 'Tampilin tabel' : 'Animasi aja') + '</button><button class="kc" onclick="keluar()">Keluar</button></div></header>';
   }
   function pilihTgl(jenis, nilai, maks, fn, label) {
-    return '<div class="ptg"><button aria-label="' + (jenis === 'month' ? 'Bulan' : 'Hari') + ' sebelumnya" onclick="MD.geser(-1)">‹</button><input type="' + jenis + '" aria-label="' + label + '" value="' + nilai + '" max="' + maks + '" onchange="' + fn + '(this.value)"><button aria-label="' + (jenis === 'month' ? 'Bulan' : 'Hari') + ' berikutnya" onclick="MD.geser(1)"' + (nilai >= maks ? ' disabled' : '') + '>›</button></div>';
+    var n = jenis === 'month' ? 'Bulan' : 'Hari';
+    return '<div class="ptg"><button aria-label="' + n + ' sebelumnya" onclick="MD.geser(-1)">‹</button><input type="' + jenis + '" aria-label="' + label + '" value="' + nilai + '" max="' + maks + '" onchange="' + fn + '(this.value)"><button aria-label="' + n + ' berikutnya" onclick="MD.geser(1)"' + (nilai >= maks ? ' disabled' : '') + '>›</button></div>';
   }
-  function badan(isi) { return sisi() + '<main class="isi-mac">' + isi + '</main>'; }
+  // kepala = tulisan di atas maket, isi = panel yang ngambang di kanan
+  function badan(jam, kepala, isi, kunci, ekor) {
+    return '<div class="panggung" id="panggung" data-tetap></div>' + atas(jam) + '<section class="judul" data-v="' + P.view + '">' + kepala + '</section>' + (ekor || '') +
+      (tutup ? '' : '<main class="pn" data-v="' + kunci + '" tabindex="-1"><div class="wrap">' + isi + '</div></main>');
+  }
 
   // ---------- potongan ----------
   function dua(cash, qr) {   // satu batang: Cash dan QRIS
-    var t = cash + qr || 1, b = function (w, n, l) { return '<div><i style="background:' + w + '"></i>' + l + '<b class="hit">' + rp(n) + '</b><span>' + Math.round(n / t * 100) + '%</span></div>'; };
-    return '<div class="belah" aria-hidden="true"><i data-v="c" style="width:' + cash / t * 100 + '%;background:#ab0808"></i><i data-v="q" style="width:' + qr / t * 100 + '%;background:#d99a00"></i></div><div class="belah-k">' + b('#ab0808', cash, 'Cash') + b('#d99a00', qr, 'QRIS') + '</div>';
+    var t = cash + qr || 1, b = function (w, n, l) { return '<div><i class="' + w + '"></i>' + l + '<b class="hit">' + rp(n) + '</b></div>'; };
+    return '<div class="belah" aria-hidden="true"><i class="c" data-v="c" style="width:' + cash / t * 100 + '%"></i><i class="q" data-v="q" style="width:' + qr / t * 100 + '%"></i></div><div class="belah-k">' + b('c', cash, 'Cash') + b('q', qr, 'QRIS') + '</div>';
   }
-  function ubin(k, label, nilai, ket, tambah) { return '<div class="card ubin" data-v="' + k + '"><div class="lb-u">' + label + '</div><div class="nl">' + nilai + '</div><div class="kt">' + ket + '</div>' + (tambah || '') + '</div>'; }
-  function cincin(pct) {
-    var c = 2 * Math.PI * 26, p = Math.max(0, Math.min(1, pct));
-    return '<svg class="cincin" viewBox="0 0 64 64" role="img" aria-label="' + Math.round(pct * 100) + ' persen dari target"><circle cx="32" cy="32" r="26"/><circle class="k" cx="32" cy="32" r="26" style="stroke-dasharray:' + (p * c).toFixed(1) + ' ' + c.toFixed(1) + '"' + (p ? '' : ' visibility="hidden"') + '/><text x="32" y="36.5">' + Math.round(pct * 100) + '%</text></svg>';
-  }
+  function naik(a, b) { var p = Math.round((a - b) / b * 100); return '<b>' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</b>'; }
   function urutMenu(o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (x, y) { return y[1] - x[1]; }); }
   function menuBar(o, jud, satuan) {
     var l = urutMenu(o), mx = l.length ? l[0][1] : 1, t = l.reduce(function (n, m) { return n + m[1]; }, 0) || 1;
@@ -92,56 +71,46 @@ var MD = (function () {
     return simpan.bln[ym];
   }
   function tipHilang() { if (tip) tip.classList.remove('ada'); }
-  function bukaHari(t) { tipHilang(); if (P.view !== 'hari') { P.view = 'hari'; window.scrollTo(0, 0); } P.objek = null; gantiTgl(t); }
+  function bukaHari(t) { tipHilang(); if (t === P.tgl && P.view === 'hari') return; if (P.view !== 'hari') { P.view = 'hari'; } P.objek = null; gantiTgl(t); }
 
   // ---------- layar ----------
   function layarHari(a) {
-    var d = P.data, ini = P.tgl === today(), alat = (ini ? '' : '<button class="kc" onclick="gantiTgl(today())">Balik ke hari ini</button>') + pilihTgl('date', P.tgl, today(), 'gantiTgl', 'Tanggal'), k = d ? MK.keadaan(d, ini, new Date().getHours()) : '';
-    var html = kepala(ini ? 'Hari ini' : 'Penjualan', esc(namaHari(P.tgl)) + (ini && k ? '<span class="buka ' + k + '">' + { buka: 'Udah jualan', siap: 'Lagi siap-siap', tutup: 'Tutup' }[k] + '</span>' : ''), alat, d && d.update);
-    if (!d) { a.innerHTML = badan(html + '<div class="wrap"><div class="muted">Memuat data…</div></div>'); return; }
-    var maket = pakaiMaket(), sh = Object.keys(d.shift).sort(), s = sh.length ? d.shift[sh[sh.length - 1]] : null, ym = P.tgl.slice(0, 7), hr = harianBulan(ym), ck = CK.htmlMaster(), cl = CL.htmlMaster(), acc = (ck.match(/>(\d+) nunggu ACC</g) || []).reduce(function (n, x) { return n + parseInt(x.slice(1), 10); }, 0);
-    if (hr && (ini || d.trx)) { hr = Object.assign({}, hr); if (ini) hr[P.tgl] = { omzet: d.omzet, cup: d.cup }; }
-
+    var d = P.data, ini = P.tgl === today(), k = d ? MK.keadaan(d, ini, new Date().getHours()) : '', ym = P.tgl.slice(0, 7), hr = harianBulan(ym);
+    if (P.objek) { panel = OBJEK[P.objek] || panel; P.objek = null; tutup = false; }   // benda di maket dipencet: panelnya pindah ke rincian benda itu
+    if (d && hr && ini) { hr = Object.assign({}, hr); hr[P.tgl] = { omzet: d.omzet, cup: d.cup }; }
     // Pembanding: hari yang sama minggu lalu. Hari ini belum selesai, jadi nggak dihitung persennya
-    var l = hariDari(P.tgl); l.setDate(l.getDate() - 7); var tl = isoDari(l), dl = hr && (tl.slice(0, 7) === ym ? hr[tl] : null), banding = '';
-    if (dl && dl.omzet) { var p = Math.round((d.omzet - dl.omzet) / dl.omzet * 100), nm = l.toLocaleDateString('id-ID', { weekday: 'long' }); banding = ini ? nm + ' minggu lalu total ' + rp(dl.omzet) : '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span> dari ' + nm + ' sebelumnya'; }
-
-    html += '<div class="wrap">' + (acc ? '<button class="info awas" onclick="MD.lihat(\'.closing\')"><b>' + acc + ' hal dari closing nunggu ACC</b><span>Lihat</span></button>' : '') + '<div class="kisi">' +
-      '<section class="card k6 utama" data-v="omzet"><div class="lb-u">Omzet</div><div class="big">' + rp(d.omzet) + '</div><div class="kt">' + (banding || '&nbsp;') + '</div>' + dua(d.cash, d.qr) + '</section>' +
-      '<div class="k6 tiga">' + ubin('cup', 'Cup terjual', '<span class="hit">' + d.cup + '</span>', sh.length > 1 ? sh.length + ' shift, target ' + d.target + ' per shift' : 'Target ' + d.target + (s ? '<br>' + esc(judul(s.nama)) : ''), cincin(d.target && s ? s.cup / d.target : 0)) +
-      ubin('trx', 'Transaksi', '<span class="hit">' + d.trx + '</span>', (d.trx ? (d.cup / d.trx).toFixed(1).replace('.', ',') : '0') + ' cup per transaksi' + (d.batal ? '<br>' + d.batal + ' dibatalin' : '')) +
-      ubin('antre', 'Belum diambil', '<span class="hit">' + d.menunggu + '</span>', d.menunggu ? 'orderan masih nunggu' : 'Semua udah diambil') + '</div>' +
-      (maket ? '<section class="k7 mkt" data-v="maket"><div class="panggung" id="panggung" data-tetap></div></section>' : '') +
-      '<div class="' + (maket ? 'k5' : 'k12') + ' isi-menu">' + menuBar(d.menu, 'Menu terjual', 'Belum ada yang kejual.') + '</div>' +
-      '<section class="card k12" data-v="grafik"><div class="h">Omzet ' + esc(blnNama(ym, true)) + '</div>' + (hr ? grafik(ym, hr, P.tgl) : '<div class="gf-t">Grafiknya lagi diambil</div>') + '</section>' +
-      '<div class="' + (ck || cl ? 'k7' : 'k12') + '">' + tabelTrx(d.terakhir) + '</div>' + (ck || cl || sh.length > 1 ? '<div class="k5 tumpuk closing">' + (sh.length > 1 ? kartuShift(d) : '') + ck + cl + '</div>' : '') +
-      '</div>' + (MK.gagal() ? '' : '<button class="gantirupa" onclick="gantiRupa()">' + (maket ? 'Sembunyiin maket 3D' : 'Tampilin maket 3D') + '</button>') + '</div>';
-    a.innerHTML = badan(html) + (P.objek ? laciMaket(d) : '');
-  }
-  function tabelTrx(l) {
-    return '<div class="card" data-v="trx"><div class="h">Transaksi terakhir</div>' + (l.length ? '<table class="tb diam trx"><thead><tr><th>No</th><th>Jam</th><th>Nama</th><th>Pesanan</th><th>Bayar</th><th>Total</th><th>Status</th></tr></thead><tbody>' + l.map(function (t) {
-      return '<tr data-v="' + esc(t.shift + '-' + t.no) + '"' + (t.batal ? ' class="btl"' : '') + '><td>' + esc(t.no) + '</td><td>' + esc(t.jam) + '</td><td><b>' + esc(t.cust || '-') + '</b></td><td>' + Object.keys(t.items).map(function (k) { return t.items[k] + ' ' + esc(judul(k)); }).join(', ') + '</td><td>' + (t.pay === 'QR' ? 'QRIS' : 'Cash') + '</td><td><b>' + rp(t.total) + '</b></td><td>' +
-        (t.batal ? '<span class="tag x">batal</span>' : t.diambil ? '<span class="tag">diambil</span>' : '<span class="tag w">nunggu</span>') + '</td></tr>'; }).join('') + '</tbody></table>' + (l.length >= 20 ? '<div class="muted" style="margin-top:10px">Cuma 20 transaksi terakhir yang tampil di sini.</div>' : '') : '<div class="kosong">Belum ada transaksi.</div>') + '</div>';
+    var l = hariDari(P.tgl); l.setDate(l.getDate() - 7); var tl = isoDari(l), dl = hr && tl.slice(0, 7) === ym ? hr[tl] : null, banding = '&nbsp;', nm = l.toLocaleDateString('id-ID', { weekday: 'long' });
+    if (d && dl && dl.omzet) banding = ini ? nm + ' minggu lalu total ' + rp(dl.omzet) : naik(d.omzet, dl.omzet) + ' dari ' + nm + ' sebelumnya';
+    var kepala = pilihTgl('date', P.tgl, today(), 'gantiTgl', 'Tanggal') + '<div class="lb-u">' + esc(namaHari(P.tgl)) + (ini ? (k ? '<span class="buka">' + { buka: 'Udah jualan', siap: 'Lagi siap-siap', tutup: 'Tutup' }[k] + '</span>' : '') : '<button class="buka" onclick="gantiTgl(today())">Balik ke hari ini</button>') + '</div>' +
+      '<div class="big">' + (d ? rp(d.omzet) : '…') + '</div><div class="kt">' + banding + '</div>' + (d ? dua(d.cash, d.qr) : '');
+    var ekor = '<section class="strip" data-v="strip" aria-label="Omzet ' + esc(blnNama(ym, true)) + '"><div class="lb-u">Omzet ' + esc(blnNama(ym, true)) + '</div>' + (hr ? grafik(ym, hr, P.tgl) : '<div class="gf-t">Grafiknya lagi diambil</div>') + '</section>';
+    if (!d) { a.innerHTML = badan('', kepala, '<div class="muted">Memuat data…</div>', 'hari', ekor); return; }
+    var ck = CK.htmlMaster(), cl = CL.htmlMaster(), acc = (ck.match(/>(\d+) nunggu ACC</g) || []).reduce(function (n, x) { return n + parseInt(x.slice(1), 10); }, 0);
+    var isi = { menu: function () { return menuBar(d.menu, 'Menu terjual', 'Belum ada yang kejual.'); }, trx: function () { return kartuTrx(d.terakhir, 'Transaksi terakhir') + (d.terakhir.length >= 20 ? '<div class="muted">Cuma 20 transaksi terakhir yang tampil di sini.</div>' : ''); },
+      shift: function () { return kartuShift(d) + kartuAngka(d); }, closing: function () { return ck + cl || '<div class="muted">Belum ada closing atau checklist.</div>'; } };
+    var ruas = '<div class="ruas" role="group" aria-label="Isi panel">' + [['menu', 'Menu'], ['trx', 'Transaksi'], ['shift', 'Shift'], ['closing', 'Closing']].map(function (x) {
+      return '<button class="' + (panel === x[0] ? 'on' : '') + '" aria-pressed="' + (panel === x[0]) + '" onclick="MD.panel(\'' + x[0] + '\')">' + x[1] + (x[0] === 'closing' && acc ? '<em aria-label="' + acc + ' nunggu ACC">' + acc + '</em>' : '') + '</button>'; }).join('') + '</div>';
+    a.innerHTML = badan(d.update, kepala, ruas + isi[panel](), 'hari-' + panel, ekor);
   }
 
   function layarBulan(a) {
-    var d = P.bln, ini = P.ym === bulanIni(), html = kepala('Bulanan', esc(blnNama(P.ym, true)) + (ini ? ', sampai hari ini' : ''), pilihTgl('month', P.ym, bulanIni(), 'gantiBln', 'Bulan'), d && d.update);
-    if (!d) { a.innerHTML = badan(html + '<div class="wrap"><div class="muted">Memuat data…</div></div>'); return; }
-    var c = d.bulan[0], lalu = d.bulan[1], key = ini ? 'omzetSd' : 'omzet', mx = Math.max.apply(null, d.bulan.map(function (b) { return b[key]; }).concat([1])), p = lalu && lalu[key] ? Math.round((c[key] - lalu[key]) / lalu[key] * 100) : null, ry = Object.keys(d.rayon).sort();
-    html += '<div class="wrap"><div class="kisi"><section class="card k6 utama" data-v="omzet"><div class="lb-u">Omzet</div><div class="big">' + rp(c.omzet) + '</div><div class="kt">' + (p === null ? '&nbsp;' : '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span> dari ' + esc(blnNama(lalu.bulan, true)) + (ini ? ' di tanggal yang sama' : '')) + '</div>' + dua(c.cash, c.qr) +
-      (c.omzet && Math.abs(c.omzet - c.uang) >= 1000 ? '<div class="muted" style="margin-top:12px">Uang masuk yang dilaporkan ' + rp(c.uang) + ', selisih ' + rp(c.omzet - c.uang) + ' dari omzet menu.</div>' : '') + '</section>' +
-      '<div class="k6 tiga">' + ubin('cup', 'Cup terjual', '<span class="hit">' + c.cup.toLocaleString('id-ID') + '</span>', c.hariJualan ? Math.round(c.cup / c.hariJualan) + ' cup per hari' : '') + ubin('hari', 'Hari jualan', '<span class="hit">' + c.hariJualan + '</span>', 'hari ada transaksi') + ubin('rata', 'Rata-rata', rpk(c.rata), 'omzet per hari jualan') + '</div>' +
-      '<section class="card k12" data-v="grafik"><div class="h">Omzet per hari</div>' + grafik(P.ym, d.harian, '', c.rata) + '<div class="muted" style="margin-top:10px">Pencet batangnya buat buka hari itu.</div></section>' +
-      '<div class="k6 tumpuk"><div class="card" data-v="banding"><div class="h">Dibanding bulan lain' + (ini ? ', tanggal 1 sampai ' + d.batasHari : '') + '</div><div class="mn bl">' + d.bulan.map(function (b, i) {
+    var d = P.bln, ini = P.ym === bulanIni(), c = d && d.bulan[0], lalu = d && d.bulan[1], key = ini ? 'omzetSd' : 'omzet';
+    var kepala = pilihTgl('month', P.ym, bulanIni(), 'gantiBln', 'Bulan') + '<div class="lb-u">' + esc(blnNama(P.ym, true)) + (ini ? ', sampai hari ini' : '') + '</div><div class="big">' + (c ? rp(c.omzet) : '…') + '</div><div class="kt">' + (lalu && lalu[key] ? naik(c[key], lalu[key]) + ' dari ' + esc(blnNama(lalu.bulan, true)) + (ini ? ' di tanggal yang sama' : '') : '&nbsp;') + '</div>' + (c ? dua(c.cash, c.qr) : '');
+    if (!d) { a.innerHTML = badan('', kepala, '<div class="muted">Memuat data…</div>', 'bulan'); return; }
+    var mx = Math.max.apply(null, d.bulan.map(function (b) { return b[key]; }).concat([1])), ry = Object.keys(d.rayon).sort(), k = function (n, l) { return '<div class="k"><b>' + n + '</b><span>' + l + '</span></div>'; };
+    var isi = '<div class="card" data-v="angka"><div class="grid">' + k(c.cup.toLocaleString('id-ID'), 'cup') + k(c.hariJualan, 'hari jualan') + k(rpk(c.rata), 'rata-rata per hari') + '</div>' +
+      (c.omzet && Math.abs(c.omzet - c.uang) >= 1000 ? '<div class="muted" style="margin-top:12px">Uang masuk yang dilaporkan ' + rp(c.uang) + ', selisih ' + rp(c.omzet - c.uang) + ' dari omzet menu.</div>' : '') + '</div>' +
+      '<div class="card" data-v="grafik"><div class="h">Omzet per hari</div>' + grafik(P.ym, d.harian, '', c.rata) + '<div class="muted" style="margin-top:10px">Pencet batangnya buat buka hari itu.</div></div>' + menuBar(d.menu, 'Menu terlaris', 'Belum ada yang kejual.') +
+      '<div class="card" data-v="banding"><div class="h">Dibanding bulan lain' + (ini ? ', tanggal 1 sampai ' + d.batasHari : '') + '</div><div class="mn bl">' + d.bulan.map(function (b, i) {
         return '<div data-v="' + b.bulan + '"><span>' + esc(blnNama(b.bulan, true)) + '</span><div class="bar"><i style="width:' + b[key] / mx * 100 + '%' + (i ? ';background:#cfa39b' : '') + '"></i></div><b>' + (b.omzet ? rp(b[key]) : 'belum ada') + '</b></div>'; }).join('') + '</div></div>' +
       '<div class="card" data-v="ringkas"><div class="h">Ringkasan per bulan</div><table class="tb diam"><thead><tr><th>Bulan</th><th>Cup</th><th>Hari</th><th>Rata-rata</th><th>Omzet</th></tr></thead><tbody>' + d.bulan.map(function (b) {
         return '<tr><td>' + esc(blnNama(b.bulan, true)) + '</td>' + (b.omzet ? '<td>' + b.cup.toLocaleString('id-ID') + '</td><td>' + b.hariJualan + '</td><td>' + rpk(b.rata) + '</td><td><b>' + rp(b.omzet) + '</b></td>' : '<td>–</td><td>–</td><td>–</td><td>–</td>') + '</tr>'; }).join('') + '</tbody></table></div>' +
-      (ry.length > 1 ? '<div class="card" data-v="outlet"><div class="h">Per outlet</div>' + ry.map(function (r) { return '<div class="line"><span>' + esc(r) + ' <span class="muted">' + d.rayon[r].cup + ' cup</span></span><b>' + rp(d.rayon[r].omzet) + '</b></div>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="k6">' + menuBar(d.menu, 'Menu terlaris', 'Belum ada yang kejual.') + '</div></div><p class="kaki">Omzet dihitung dari cup dikali harga menu, sama kayak dashboard SALES. Hari ini langsung dari kasir, hari sebelumnya dari rekap shift.</p></div>';
-    a.innerHTML = badan(html);
+      (ry.length > 1 ? '<div class="card" data-v="outlet"><div class="h">Per outlet</div>' + ry.map(function (r) { return '<div class="line"><span>' + esc(r) + ' <span class="muted">' + d.rayon[r].cup + ' cup</span></span><b>' + rp(d.rayon[r].omzet) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<div class="muted">Omzet dihitung dari cup dikali harga menu, sama kayak dashboard SALES. Hari ini langsung dari kasir, hari sebelumnya dari rekap shift.</div>';
+    a.innerHTML = badan(d.update, kepala, isi, 'bulan');
   }
 
-  // Layar lain: isinya digambar fungsi versi HP, terus disusun ulang jadi beberapa kolom. Jadi kalau versi HP berubah, yang ini ikut.
+  // Layar lain: isinya digambar fungsi versi HP, terus dipindah ke panel. Jadi kalau versi HP berubah, yang ini ikut.
   function petik(fn) {
     var k = document.createElement('div'), penuh = window.rpk; if (P.view === 'divide') window.rpk = function (n) { return Math.round(n).toLocaleString('id-ID'); };   // tabelnya muat angka lengkap
     try { fn(k); } finally { window.rpk = penuh; }
@@ -149,45 +118,22 @@ var MD = (function () {
     var top = k.querySelector('.top'), kecil = top.querySelectorAll(':scope > .small'), h = function (s) { var e = top.querySelector(':scope > ' + s); return e ? e.outerHTML : ''; }, l = k.querySelector(':scope > .alas');
     return { kecil: kecil.length ? kecil[kecil.length - 1].innerHTML : '', big: h('.big'), split: h('.split'), hr: h('.hr'), isi: [].slice.call(k.querySelector('.wrap').children), laci: l ? l.outerHTML : '' };
   }
-  function pita(x) { return x.big ? '<section class="card pita" data-v="pita"><div><div class="lb-u">' + x.kecil + '</div>' + x.big + '</div>' + x.split + '</section>' : ''; }
-  function jud(e) { var h = e.querySelector(':scope > .h'); return h ? h.textContent : ''; }
-  function susun(l, kanan, penuh) {   // kartu dibagi dua kolom, yang judulnya cocok sama "kanan" di sebelah kanan
-    var o = { a: '', p: '', l: '', r: '' }, mulai = false;
-    l.forEach(function (e) {
-      var c = e.classList.contains('card'), j = jud(e), s = e.outerHTML;
-      if (c) mulai = true;
-      if (!c || (penuh && penuh.test(j))) { if (mulai) o.p += s; else o.a += s; } else if (kanan.test(j)) o.r += s; else o.l += s;
-    });
-    return o.a + (o.l || o.r ? '<div class="kisi"><div class="' + (o.r ? 'k6' : 'k12') + ' tumpuk">' + o.l + '</div>' + (o.r ? '<div class="k6 tumpuk">' + o.r + '</div>' : '') + '</div>' : '') + o.p;
-  }
   function layarLain(a) {
-    var k = kini(), x, html, isi, alat = '', jam = '';
-    if (k === 'divide') {
-      x = petik(renderDivide); jam = P.dvUpdate; html = kepala('Divide', 'Setoran dibagi ke mana aja bulan ini', '', P.dv && jam); isi = pita(x) + (x.hr ? '<div class="hari-d">' + x.hr + '</div>' : '') + susun(x.isi, /^Sebulan ini per pos/, /^Sebulan ini per tanggal/);
-    } else if (k === 'member') {
-      x = petik(renderMember); jam = P.mb && P.mb.update; x.isi = x.isi.filter(function (e) { return !e.classList.contains('sub') && !e.classList.contains('row'); });
-      html = kepala('Member', 'Laporan harian: ' + esc(namaHari(P.mhTgl || hariKerja())), pilihTgl('date', P.mhTgl || hariKerja(), hariKerja(), 'gantiTglMember', 'Tanggal laporan member'), jam); isi = pita(x) + susun(x.isi, /^(Bulan ini|Utang poin|Udah lama)/);
-    } else if (k === 'link') {
-      x = petik(LT.render); var d = LT.d[LT.hari]; jam = d && d.update; x.isi.shift(); var r = x.isi.shift();
-      html = kepala('Link tree', 'Link di bio IG, TikTok, dan QR', r ? r.outerHTML.replace('class="sub"', 'class="sub ruas"') : '', jam); isi = pita(x) + susun(x.isi, /^(Datang|Link buat)/);
-    } else if (P.view === 'event') {
-      x = petik(renderEvent); jam = EV.data() && EV.data().update; x.isi.shift(); alat = '';
-      x.isi = x.isi.filter(function (e) { if (e.matches('button.ev-b') && /PL\.buka|EV\.buka/.test(e.getAttribute('onclick') || '')) { alat += e.outerHTML; return false; } return true; });
-      var tg = parseInt((/>(\d+)/.exec(x.big) || [])[1], 10);
-      html = kepala(k === 'peluang' ? 'Peluang event' : 'Pesanan event', (k === 'peluang' ? 'Acara yang bisa diajuin buat buka tenant' : 'Event dan wedding') + (tg > 0 ? '<span class="buka siap">' + tg + ' nunggu di-ACC</span>' : ''), alat, jam);
-      var ring = k === 'pesanan' && x.isi.filter(function (e) { return e.classList.contains('card') && e.querySelector('.ev-l') && !e.querySelector('.ev-n'); })[0], kartu = x.isi.filter(function (e) { return e.classList.contains('card') && e !== ring; });
-      isi = (ring ? '<div class="ringkas">' + ring.outerHTML + '</div>' : '') + x.isi.filter(function (e) { return !e.classList.contains('card'); }).map(function (e) { return e.outerHTML; }).join('') + (kartu.length ? '<div class="kartu-ev">' + kartu.map(function (e) { return e.outerHTML; }).join('') + '</div>' : '');
-    } else {
-      x = petik(renderAtur); jam = A.d && A.d.update;
-      x.isi = x.isi.filter(function (e) { if (e.classList.contains('sub')) return false; if (e.matches('button.btn') && /buka\('baru'\)/.test(e.getAttribute('onclick') || '')) { alat += e.outerHTML; return false; } return true; });
-      html = kepala(k === 'menu' ? 'Menu dan harga' : 'Barang', k === 'menu' ? 'Yang diubah di sini langsung ngikut ke KORA SETTING' : 'Bahan dan kemasan, ngikut KORA SETTING', alat, jam); isi = susun(x.isi, /^(Non coffee|Catatan|Udah dihilangin)/);
-    }
-    a.innerHTML = badan(html + '<div class="wrap">' + isi + '</div>') + x.laci;
+    var v = P.view, x = petik(v === 'divide' ? renderDivide : v === 'member' ? renderMember : v === 'event' ? renderEvent : renderAtur), sub = v === 'member' ? (LT.buka ? 'link' : 'member') : v === 'event' ? (PL.diPeluang() ? 'peluang' : 'pesanan') : v === 'atur' ? A.sub : v, isi = '', kartu = '';
+    var jam = v === 'divide' ? P.dvUpdate : sub === 'member' ? P.mb && P.mb.update : sub === 'link' ? (LT.d[LT.hari] || {}).update : v === 'event' ? EV.data() && EV.data().update : A.d && A.d.update;
+    var kepala = x.big ? '<div class="lb-u">' + x.kecil + '</div>' + x.big + x.split : '<div class="big nama">' + (A.sub === 'menu' ? 'Menu dan harga' : 'Barang') + '</div><div class="kt">Ngikut KORA SETTING</div>';
+    // Kartu yang berurutan dijejerin dua kolom kalau panelnya muat, sisanya selebar panel
+    var tuang = function () { if (kartu) isi += '<div class="kolom">' + kartu + '</div>'; kartu = ''; };
+    x.isi.forEach(function (e) { if (v !== 'divide' && e.classList.contains('card') && !e.classList.contains('login')) kartu += e.outerHTML; else { tuang(); isi += e.outerHTML; } }); tuang();
+    a.innerHTML = badan(jam, kepala, (x.hr ? x.hr : '') + isi, sub) + x.laci;
   }
   function gambarMac(a) {
+    var h = document.documentElement; h.setAttribute('data-layar', P.pin ? P.view : 'masuk'); h.style.setProperty('--pn', lebarPanel() + 'px'); MK.bidik(pinggir());
     if (!P.pin) {
-      a.innerHTML = '<div class="gerbang"><div class="kotak"><img src="icon-pantau-192.png" alt=""><h1>Master Kora</h1><p>Masukin PIN buat mantau usaha.</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button><div class="err" role="alert">' + esc(P.err) + '</div></div></div>'; return;
+      a.innerHTML = '<div class="panggung" id="panggung" data-tetap></div><div class="gerbang"><div class="kotak"><img src="icon-pantau-192.png" alt=""><h1>Master Kora</h1><p>Masukin PIN buat mantau usaha.</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button><div class="err" role="alert">' + esc(P.err) + '</div>' +
+        (safari() && !polos.matches ? '<p class="psg-k">Mau jadi app? Di Safari, pilih File, terus Add to Dock.</p>' : '') + '</div></div>'; return;
     }
+    if (P.view !== 'hari') P.objek = null;
     if (P.view === 'hari') layarHari(a); else if (P.view === 'bulan') layarBulan(a); else layarLain(a);
   }
 
@@ -207,8 +153,10 @@ var MD = (function () {
     if (e.key === 'Escape' && laci && !document.querySelector('.pl-b')) return laci.click();
     if (!P.pin || laci || document.querySelector('.pl-b') || /^(INPUT|TEXTAREA|SELECT)$/.test(f.nodeName)) return;
     if (e.key === 'ArrowLeft') geser(-1); else if (e.key === 'ArrowRight') geser(1);
-    else if (/^[1-9]$/.test(e.key)) { var n = NAV.filter(function (x) { return x[1]; })[e.key - 1]; if (n) ke(n[0]); }
+    else if (URUT[e.key - 1]) { tipHilang(); if (P.view !== URUT[e.key - 1]) ganti(URUT[e.key - 1]); }
   });
+  document.addEventListener('pointermove', function (e) { if (aktif() && e.pointerType === 'mouse') MK.lirik(e.clientX / innerWidth * 2 - 1); }, { passive: true });
+  document.addEventListener('click', function (e) { var p = aktif() && e.target.closest && e.target.closest('.gulir tbody tr') && document.querySelector('.pn'); if (p) p.scrollTo({ top: 0, behavior: 'smooth' }); });   // Divide: pencet tanggal, balik ke atas panel
   var tip = null;
   function tunjuk(e) {
     var b = aktif() && e.target.closest && e.target.closest('[data-tip]');
@@ -223,15 +171,16 @@ var MD = (function () {
   // ---------- pasang jadi app, ganti ukuran layar ----------
   window.addEventListener('beforeinstallprompt', function (e) { if (!aktif()) return; e.preventDefault(); pasangan = e; if (window.P) render(); });
   window.addEventListener('appinstalled', function () { pasangan = null; render(); });
+  window.addEventListener('resize', function () { if (aktif() && window.P) { document.documentElement.style.setProperty('--pn', lebarPanel() + 'px'); MK.bidik(pinggir(), true); } });
   function aktif() { return lebar.matches; }
   function dandan() {
-    document.documentElement.classList.toggle('mac', aktif());
-    var t = document.querySelector('meta[name=theme-color]'), v = document.querySelector('meta[name=viewport]'); if (t) t.content = aktif() ? '#f0ece6' : '#ab0808'; if (v) v.content = aktif() ? 'width=device-width, initial-scale=1' : HP;
+    document.documentElement.classList.toggle('mac', aktif()); if (!aktif()) MK.bidik([0, 0, 0, 0, 11.6, 14.9], true);
+    var v = document.querySelector('meta[name=viewport]'); if (v) v.content = aktif() ? 'width=device-width, initial-scale=1' : HP;
   }
-  lebar.addEventListener('change', function () { dandan(); tipHilang(); if (typeof render !== 'function') return; document.getElementById('app').textContent = ''; P._layar = null; P._anim = ''; P._hr = ''; render(); });
+  lebar.addEventListener('change', function () { dandan(); tipHilang(); MK.lirik(0); if (typeof render !== 'function') return; document.getElementById('app').textContent = ''; P._layar = null; P._anim = ''; P._hr = ''; render(); });
   dandan();
 
-  return { aktif: aktif, gambar: gambarMac, ke: ke, geser: geser, bukaHari: bukaHari,
-    lihat: function (s) { var e = document.querySelector(s); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+  return { aktif: aktif, gambar: gambarMac, geser: geser, bukaHari: bukaHari,
+    panel: function (k) { panel = k; render(); }, tutup: function () { tutup = !tutup; render(); },
     pasang: function () { if (!pasangan) return; pasangan.prompt(); pasangan = null; render(); } };
 })();

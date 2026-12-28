@@ -6,6 +6,7 @@ var MK = (function () {
   var tenda, tutupan = [], dagangan, plang, barista, kasir, crew = [], kursi = [], daun = [], uap = [], zzz = [], koin = [], kucing, motor, pejalan, lampu, langit;
   var data = null, trxLama = null, status = 'belum', onPilih = null, onGagal = null;
   var isi = 0, isiTuju = 0, denyut = 0, terakhir = 0, kotor = true, toko = '', buka = 0, hariIni = true, lihat = true, papanLama = '', berat = 0, lelet = 0, hitungan = 0, bingkaiLalu = 0;
+  var bidikan = [0, 0, 0, 0, 11.6, 14.9], bidikTuju = bidikan.slice(), lirik = 0, lirikTuju = 0;   // atas, kanan, bawah, kiri, tinggi dan lebar maket yang harus muat
   var diam = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var OBJEK = [
     ['omzet', 'Omzet', [0.1, 3.35, -0.9]],
@@ -158,11 +159,15 @@ var MK = (function () {
   // ---------- jalan ----------
   function ukur() {
     if (!R || !wadah.clientWidth) return;
-    var w = wadah.clientWidth, h = wadah.clientHeight, t = Math.max(11.6, 14.9 * h / w), l = t * w / h;
-    R.setSize(w, h, false); cam.left = -l / 2; cam.right = l / 2; cam.top = t / 2; cam.bottom = -t / 2; cam.updateProjectionMatrix(); kotor = true;
+    R.setSize(wadah.clientWidth, wadah.clientHeight, false); bingkaiKamera();
+  }
+  // Maketnya dipasin di dalam pinggiran b (px): layar lebar nyisain tempat buat tulisan dan panel di atas kanvas yang sama
+  function bingkaiKamera() {
+    var w = wadah.clientWidth, h = wadah.clientHeight, b = bidikan, lw = Math.max(80, w - b[1] - b[3]), lh = Math.max(80, h - b[0] - b[2]), u = Math.max(b[4], b[5] * lh / lw) / lh, x = b[3] + lw / 2, y = b[0] + lh / 2;
+    cam.left = -u * x; cam.right = u * (w - x); cam.top = u * y; cam.bottom = -u * (h - y); cam.updateProjectionMatrix(); kotor = true;
   }
   function kamera() {
-    var s = Math.PI / 4; cam.position.set(Math.sin(s) * 20, 16.5, Math.cos(s) * 20); cam.lookAt(0, .95, 0); cam.updateMatrixWorld();
+    var s = Math.PI / 4 + lirik; cam.position.set(Math.sin(s) * 20, 16.5, Math.cos(s) * 20); cam.lookAt(0, .95, 0); cam.updateMatrixWorld();
     var v = new T.Vector3(), w = wadah.clientWidth, h = wadah.clientHeight;
     OBJEK.forEach(function (o) {
       v.fromArray(o[2]).project(cam); var el = label[o[0]], lebar = el.offsetWidth / 2 + 6;
@@ -197,6 +202,8 @@ var MK = (function () {
     if (document.hidden || !wadah.isConnected || !lihat || document.documentElement.classList.contains('kunci') || ts - terakhir < (berat > 1 ? 30 : 12)) return;
     var dt = Math.min(.1, (ts - terakhir) / 1000), tuju = toko === 'buka' ? 1 : 0; terakhir = ts;
     if (jeda < 200) { lelet = lelet * .95 + jeda * .05; if (++hitungan > 60 && lelet > 26 && berat < 2) { berat++; hitungan = 0; lelet = 16; R.setPixelRatio(berat > 1 ? 1 : 1.35); ukur(); } }   // HP keberatan: gambarnya diringanin
+    if (bidikan.some(function (v, i) { return Math.abs(v - bidikTuju[i]) > .02; })) { var f = diam ? 1 : Math.min(1, dt * 5.5); bidikan = bidikan.map(function (v, i) { return v + (bidikTuju[i] - v) * f; }); bingkaiKamera(); }
+    if (Math.abs(lirikTuju - lirik) > .0005) { lirik += (lirikTuju - lirik) * Math.min(1, dt * 3); kotor = true; }
     if (diam && !kotor) return;
     buka = diam ? tuju : buka + (tuju - buka) * Math.min(1, dt * 3);
     if (Math.abs(isiTuju - isi) > .001) { isi += (isiTuju - isi) * (diam ? 1 : Math.min(1, dt * 3)); aturCair(); }
@@ -253,6 +260,9 @@ var MK = (function () {
       terap();
       if (status === 'belum') mulai(); else if (status === 'siap') ukur();
     },
+    // Layar lebar: tempat maket di layar (langsung = tanpa gerakan), dan kamera yang ngikut kursor dikit
+    bidik: function (b, langsung) { bidikTuju = b; if (langsung || status !== 'siap') { bidikan = b.slice(); if (status === 'siap') bingkaiKamera(); } },
+    lirik: function (x) { lirikTuju = diam ? 0 : x * .07; },
     lupa: function () { data = null; trxLama = null; }, gantiHari: function () { trxLama = null; },
     gagal: function () { return status === 'gagal'; }, status: function () { return status; }, ringkas: ringkas, keadaan: keadaan
   };
