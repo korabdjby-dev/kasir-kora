@@ -127,7 +127,7 @@
   .maket canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;opacity:0;transition:opacity .4s}
   .maket.siap canvas{opacity:1}
   .maket .lb{position:absolute;left:0;top:0;border:0;background:none;padding:9px 4px;min-height:44px;visibility:hidden;cursor:pointer}
-  .maket .lb[hidden]{display:none}
+  .maket .lb[hidden]{display:none}.maket :is(.kembali,.petunjuk){display:none}
   .maket:not([data-toko=buka]) .lb b{max-width:none}
   .maket.siap.isi .lb{visibility:visible}
   .maket.siap.isi .lb b{animation:muncul .45s cubic-bezier(.2,1.3,.4,1) backwards}
@@ -167,6 +167,7 @@
 
   .axis{display:flex;justify-content:space-between;font-size:10px;color:#8a7864;margin-top:4px}
 </style>
+<link rel="stylesheet" href="desktop.css?v=1">
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -175,8 +176,9 @@
 <script src="event-admin.js?v=2"></script>
 <script src="peluang-admin.js?v=4"></script>
 <script src="link-admin.js?v=1"></script>
-<script src="maket.js?v=2"></script>
+<script src="maket.js?v=3"></script>
 <script src="halus.js?v=2"></script>
+<script src="desktop.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -198,6 +200,7 @@ function call(fn, args) {
 var KERTAS = document.createElement('div');   // layar digambar di sini dulu, terus dicocokin sama halaman lewat HL
 function gambar() {
   var a = KERTAS;
+  if (window.MD && MD.aktif()) { MD.gambar(a); return; }   // layar lebar: desktop.js
   if (!P.pin) {
     a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">Master Kora</div></div>' +
       '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
@@ -728,7 +731,7 @@ function siapin() {
   if (P._siap || !P.pin || !P.data) return; P._siap = true;
   var pin = P.pin, ym = P.ym, isi = function (fn, args, taruh) { return function () { if (P.pin !== pin) return; return call(fn, args).then(function (d) { if (P.pin === pin) taruh(d); }).catch(function () {}); }; };
   setTimeout(function () {
-    Promise.resolve().then(isi('getBulanan', [pin, ym], function (d) { if (!P.bln && P.ym === ym) { P.bln = d; if (P.view === 'bulan') render(); } }))
+    Promise.resolve().then(isi('getBulanan', [pin, ym], function (d) { if (!P.bln && P.ym === ym) { P.bln = d; if (P.view === 'bulan' || (P.view === 'hari' && window.MD && MD.aktif())) render(); } }))
       .then(isi('getDivide', [pin], function (d) { if (!P.dv) { P.dv = d; P.dvUpdate = new Date().toTimeString().slice(0, 8); if (P.view === 'divide') render(); } }))
       .then(isi('getMemberStats', [pin], function (d) { if (!P.mb) { P.mb = d; if (P.view === 'member') render(); } }));
   }, 1500);

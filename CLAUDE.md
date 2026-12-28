@@ -19,7 +19,8 @@ Aplikasi kasir dan admin buat Kora, kopi gerobakan di Banjarbaru. Pemiliknya Fua
 | `cek-closing.js`, `event-admin.js`, `peluang-admin.js` | Dipakai bareng Finance dan Master |
 | `ceklis.js` | Checklist kerja crew, dipakai POS, Finance, dan Master |
 | `link-admin.js` | Kunjungan link tree di Master |
-| `maket.js`, `three/` | Maket 3D di Master, tab Hari ini. `three/` itu Three.js 0.185.1, jangan diedit |
+| `maket.js`, `three/` | Maket 3D di Master, tata letaknya ngikut foto lokasi. Bisa diputer dan di-zoom di layar lebar doang. `three/` itu Three.js 0.185.1, jangan diedit |
+| `desktop.js`, `desktop.css` | Tampilan Master Kora di Mac/PC (lebar 960px ke atas). Datanya numpang fungsi di `pantau.html`, jadi ngubah versi HP bisa ngaruh ke sini |
 | `halus.js` | Bikin layar Master, Finance, dan POS mulus. Layar digambar di kertas dulu, cuma yang beda yang diganti |
 | `story/` | Video yang diposting otomatis ke story IG tiap jam 16.00 WITA. Jangan dihapus atau diganti nama |
 | `peluang-baru.json` | Peluang event dari pencarian mingguan |
@@ -61,5 +62,6 @@ Kode server dan semua tes ada di repo privat `korabdjby-dev/kora-server`.
 - Jalan: semua halaman di atas, server Versi 27.
 - Baru dipasang 28/12: checklist kerja crew. Foto dari kamera HP kasir belum dites.
 - Baru dipasang 28/12: Finance jadi kartu yang bisa dipencet + angka gap stok, Divide per hari, animasi di Finance dan POS. Belum dites di HP kasir. Plastik 1, Plastik 2, dan sedotan sengaja nggak tampil di Sisa stok.
+- Baru dipasang 28/12: Master Kora versi Mac/PC (maket 3D sepenuh layar, bisa diputer, ada orang nongkrong sejumlah trx dan cup). Tata letak maket di HP ikut baru. Belum dites di Safari, Windows, dan HP asli.
 - Belum dites: cetak struk ke printer asli.
 - Ditunda: game poin member dan mahjong, masih contoh.
