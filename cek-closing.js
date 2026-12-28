@@ -12,7 +12,11 @@ var CK = (function () {
   function baris(d) {
     var out = [], c = d.cek;
     (d.trxList || []).forEach(function (t) {
-      if (!t.batal) return;
+      if (!t.batal) {
+        if (c.aneh && c.aneh[t.id]) out.push({ k: 'aneh-' + t.id, jenis: 'aneh', judul: 'Nggak cocok #' + t.no + ', ' + (t.cust || '-'), kanan: rp(t.total),
+          isi: c.aneh[t.id] + ' · ' + (Object.keys(t.items || {}).map(function (m) { return t.items[m] + '× ' + m; }).join(', ') || 'reward aja') + ' · ' + (t.pay === 'QR' ? 'QRIS' : 'cash') });
+        return;
+      }
       var a = c.batal[t.id];
       out.push({ k: 'batal-' + t.id, jenis: 'batal', judul: 'Batal #' + t.no + ', ' + (t.cust || '-'), kanan: rp(t.total),
         isi: Object.keys(t.items || {}).map(function (m) { return t.items[m] + '× ' + m; }).join(', ') + ' · ' + (t.pay === 'QR' ? 'QRIS' : 'cash') + (a && a.jam ? ' · dibatalin jam ' + a.jam : ''),
