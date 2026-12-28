@@ -9,6 +9,13 @@ html.mac .panggung{--t:100%;position:absolute;inset:0;height:100%;margin:0;borde
 html.mac .maket{position:absolute;inset:0}
 html.mac .maket .lb b{font-family:var(--huruf);font-weight:600;font-size:14px;max-width:220px;padding:6px 13px}
 html.mac:not([data-layar=hari]) .maket .lb{display:none}
+html.mac .maket,html.mac .maket canvas,html.mac .maket .lb{touch-action:none}html.mac .maket canvas{cursor:grab}html.mac .maket canvas.tarik{cursor:grabbing!important}
+html.mac .maket .lb.luar{visibility:hidden}html.mac .maket .lb b{transition:background .2s,scale .2s}html.mac .maket .lb:is(.sorot,:hover) b{background:var(--krem);color:#1d1410;scale:1.06}
+html.mac .maket :is(.kembali,.petunjuk){display:block;position:absolute;z-index:1;left:calc((100% - var(--pn) - 44px)/2);bottom:20px;transform:translateX(-50%);padding:9px 16px;border:0;border-radius:99px;font:600 13px var(--huruf);white-space:nowrap;background:rgba(40,0,0,.72);color:var(--krem);animation:masuk .3s ease backwards}
+html.mac .maket :is(.kembali,.petunjuk)[hidden]{display:none}html.mac .maket .petunjuk{pointer-events:none}html.mac .maket .kembali{cursor:pointer}html.mac .maket .kembali:hover{background:#1d1410}
+html.mac:has(.strip) .maket :is(.kembali,.petunjuk){bottom:178px}html.mac:not(:has(.pn)) .maket :is(.kembali,.petunjuk){left:50%}html.mac[data-layar=masuk] .maket :is(.kembali,.petunjuk){display:none}
+html.mac.dekat .maket .kembali{bottom:20px!important}
+html.mac :is(.judul,.strip){transition:opacity .3s,visibility .3s}html.mac.dekat :is(.judul,.strip){opacity:0;visibility:hidden}
 
 /* atas: logo, tab, tombol */
 html.mac .atas{position:absolute;z-index:4;left:28px;right:20px;top:18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;pointer-events:none;color:var(--krem)}
@@ -47,7 +54,7 @@ html.mac .ptg input{border:0;background:none;color:var(--krem);color-scheme:dark
 /* grafik sebulan di bawah maket */
 html.mac .strip{position:absolute;z-index:2;left:28px;right:calc(var(--pn) + 52px);bottom:18px;color:var(--krem)}
 html.mac .app:not(:has(.pn)) .strip{right:28px}
-@media (max-width:1139px){html.mac .app:has(.pn) .strip{display:none}}
+@media (max-width:1139px){html.mac .app:has(.pn) .strip{display:none}html.mac:has(.pn) .maket :is(.kembali,.petunjuk){bottom:20px}}
 html.mac .strip .lb-u{font-size:14px}
 html.mac .strip .gf{padding:8px 0 0}html.mac .strip .gf-i{height:88px}html.mac .strip .gg{display:none}
 html.mac .strip .gf-b i,html.mac .strip .gf-b button:hover i{background:var(--krem)}html.mac .strip .gf-b .redup i{background:rgba(251,244,230,.4)}html.mac .strip .gf-b .redup:hover i{background:rgba(251,244,230,.75)}

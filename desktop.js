@@ -14,7 +14,7 @@ var MD = (function () {
     if (!P.pin) return [40, 0, 40, 0, 13.4, 16.8];
     var k = tutup ? 24 : lebarPanel() + 44;
     // Hari ini: maketnya di samping angka omzet, di atas grafik. Kalau jendelanya sempit grafiknya disembunyiin (desktop.css) dan maketnya turun ke bawah angka
-    if (P.view === 'hari' && !tutup) return innerWidth < 1140 ? [215, k, 20, 20, 12.6, 15.2] : [110, k, 178, 230, 12.6, 15.2];
+    if (P.view === 'hari' && !tutup) return innerWidth < 1140 ? [215, k, 20, 20, 12.6, 15.2] : [110, k, 178, 275, 12.6, 15.2];
     return P.view === 'hari' ? [84, k, 178, 24, 12.6, 16.6] : [tutup ? 84 : 250, k, 24, 24, 12.6, 16.6];
   }
   function atas(jam) {
@@ -152,6 +152,8 @@ var MD = (function () {
     if (e.key === 'Enter' && f.id === 'pinp') return pinPemilik();
     if (e.key === 'Escape' && laci && !document.querySelector('.pl-b')) return laci.click();
     if (!P.pin || laci || document.querySelector('.pl-b') || /^(INPUT|TEXTAREA|SELECT)$/.test(f.nodeName)) return;
+    if (e.shiftKey && /^Arrow/.test(e.key)) { e.preventDefault(); MK.puter(e.key === 'ArrowLeft' ? -.35 : e.key === 'ArrowRight' ? .35 : 0, e.key === 'ArrowUp' ? .15 : e.key === 'ArrowDown' ? -.15 : 0); return; }
+    if (e.key === '+' || e.key === '=') return MK.zoom(1.3); if (e.key === '-') return MK.zoom(1 / 1.3); if (e.key === '0') return MK.pulang();
     if (e.key === 'ArrowLeft') geser(-1); else if (e.key === 'ArrowRight') geser(1);
     else if (URUT[e.key - 1]) { tipHilang(); if (P.view !== URUT[e.key - 1]) ganti(URUT[e.key - 1]); }
   });
@@ -174,7 +176,7 @@ var MD = (function () {
   window.addEventListener('resize', function () { if (aktif() && window.P) { document.documentElement.style.setProperty('--pn', lebarPanel() + 'px'); MK.bidik(pinggir(), true); } });
   function aktif() { return lebar.matches; }
   function dandan() {
-    document.documentElement.classList.toggle('mac', aktif()); if (!aktif()) MK.bidik([0, 0, 0, 0, 11.6, 14.9], true);
+    document.documentElement.classList.toggle('mac', aktif()); MK.bisaDiputer(aktif()); if (!aktif()) MK.bidik([0, 0, 0, 0, 11.6, 14.9], true);
     var v = document.querySelector('meta[name=viewport]'); if (v) v.content = aktif() ? 'width=device-width, initial-scale=1' : HP;
   }
   lebar.addEventListener('change', function () { dandan(); tipHilang(); MK.lirik(0); if (typeof render !== 'function') return; document.getElementById('app').textContent = ''; P._layar = null; P._anim = ''; P._hr = ''; render(); });
