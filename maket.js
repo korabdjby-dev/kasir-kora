@@ -30,6 +30,18 @@ var MK = (function () {
   // Toko dianggap buka begitu ada transaksi pertama. Jam 16-20 belum ada transaksi = crew lagi siap-siap.
   function keadaan(d, ini, jam) { if (!ini || d.trx || d.batal) return 'buka'; return jam >= 16 && jam < 20 ? 'siap' : 'tutup'; }
 
+  // Kira-kira siapa yang lagi nongkrong: satu transaksi = satu meja, orangnya sejumlah cup (1 sampai 4).
+  // Hari ini: transaksi 90 menit terakhir. Yang pesanannya belum diambil masih ngantre, kecuali udah 15 menit lebih. Hari lama: sekitar sepertiga transaksinya, kayak suasana jam ramai.
+  function nongkrong(d, ini, menit) {
+    var l = (d.terakhir || []).filter(function (t) {
+      if (t.batal) return false; if (!ini) return true;
+      var j = String(t.jam || '').split(':'), u = ((menit - (+j[0] * 60 + +j[1])) % 1440 + 1440) % 1440; if (!(u >= 0)) return false; if (u > 720) u = 0;
+      return u <= 90 && (t.diambil || u > 15);
+    });
+    if (!ini) l = l.slice(0, Math.ceil((d.trx || 0) * .35));
+    return l.map(function (t) { return { no: String(t.no), orang: Math.max(1, Math.min(4, Object.keys(t.items || {}).reduce(function (n, k) { return n + Number(t.items[k] || 0); }, 0))) }; });
+  }
+
   // ---------- bikin bentuk ----------
   var bahan = {};
   function mat(c, o) { var k = c + JSON.stringify(o || {}); return bahan[k] || (bahan[k] = new T.MeshLambertMaterial(Object.assign({ color: c }, o))); }
@@ -62,7 +74,7 @@ var MK = (function () {
         .forEach(function (p, i) { var d = taruh(new T.IcosahedronGeometry(p[3], 1), mat(DAUN[i % 3], { flatShading: true }), p[0], p[1], p[2], g); d.rotation.set(i, i * 2, 0); });
     }), x, 0, z, x * 2); g.scale.setScalar(s); g.userData.main = true; daun.push(g);
   }
-  var ROTAN = 0x4b3c38, cetakan = null;
+  var ROTAN = 0x4b3c38, cetakan = null, daftarMeja = [];
   function bikinCetakan() {
     var kaki = function (g, w, h, t, c) { [-w, w].forEach(function (a) { [-w, w].forEach(function (b) { kotak(t, h, t, c, a, h / 2, b, g); }); }); };
     cetakan = {
@@ -79,9 +91,46 @@ var MK = (function () {
   }
   function set(x, z, jenis, putaran, dua) {   // satu meja plus kursinya. Pas tutup kursinya dibalik ke atas meja, kursi bakso masuk ke kolong
     var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = putaran || 0; g.userData.main = true; scene.add(g); cetak(cetakan.meja, 0, 0, 0, 0, g);
-    var pasang = function (k, a, b, r) { var o = cetak(cetakan[k], a, 0, b, r, g); o.userData = { x: a, z: b, kolong: k === 'bakso' }; kursi.push(o); };
+    var m = { g: g, kursi: [], no: '', orang: [] }; daftarMeja.push(m);
+    var pasang = function (k, a, b, r) { var o = cetak(cetakan[k], a, 0, b, r, g); o.userData = { x: a, z: b, kolong: k === 'bakso' }; kursi.push(o); m.kursi.push([a, b, r]); };
     pasang(jenis, -.74, .02, Math.PI / 2); pasang(jenis, .74, -.02, -Math.PI / 2);
-    if (jenis === 'sender') { pasang('bakso', .04, .62, 0); if (dua) pasang('bakso', -.04, -.6, 0); }
+    if (jenis === 'sender') { pasang('bakso', .04, .62, Math.PI); if (dua) pasang('bakso', -.04, -.6, 0); }
+  }
+  // ---------- yang nongkrong ----------
+  var BAJU = [0x2f5d73, 0xe0b04a, 0x7a9a4b, 0x8c5a7a, 0xd06a3c, 0xeee6d8, 0x33302f, 0x5f7f9c, 0xb8453f, 0xa9b7a0], KEPALA = [HITAM, 0x3b261b, HITAM, 0xd9c4b0, 0x2a1c14, 0x7d8fa3, HITAM, 0xc98a93, 0x4a2f20, HITAM], cetakOrang = [], cetakTangan = [], URUTAN = [9, 2, 14, 5, 18, 11, 0, 20, 7, 16, 4, 12, 1, 19, 8, 21, 6, 13, 3, 17, 10, 15];
+  function bikinCetakanOrang() {
+    BAJU.forEach(function (baju, i) {
+      var celana = i % 3 ? 0x2b3440 : 0x5b5148, kulit = i % 4 === 1 ? 0xb57b52 : 0xc98d62, hijab = i % 2 && KEPALA[i] !== HITAM;
+      cetakOrang.push(satukan(function (g) {
+        [-.09, .09].forEach(function (x) { kotak(.14, .13, .4, celana, x, .47, .17, g); kotak(.12, .42, .12, celana, x, .23, .34, g); kotak(.13, .07, .2, 0xeae5dc, x, .035, .38, g); });
+        tabung(.15, .21, .52, baju, 0, .7, 0, g, 10); kotak(.075, .075, .32, baju, -.19, .76, .14, g).rotation.x = .45;
+        taruh(new T.SphereGeometry(.19, 12, 9), mat(kulit), 0, 1.12, hijab ? .075 : .02, g);
+        if (hijab) { taruh(new T.SphereGeometry(.215, 12, 9), mat(KEPALA[i]), 0, 1.14, -.035, g); tabung(.15, .24, .24, KEPALA[i], 0, .93, -.01, g, 10); }
+        else taruh(new T.SphereGeometry(.205, 12, 8, 0, 6.3, 0, 1.5), mat(KEPALA[i]), 0, 1.14, 0, g);
+      }));
+      cetakTangan.push(satukan(function (g) { kotak(.075, .075, .32, baju, 0, 0, .15, g); tabung(.062, .048, .17, [0x8a4b24, 0x7a9a4b, 0xc98d8f, 0x5a2f18][i % 4], 0, .06, .34, g, 8); tabung(.066, .066, .02, KREM, 0, .155, .34, g, 8); }));
+    });
+  }
+  function dudukin(l) {   // meja yang udah keisi nggak pindah-pindah, transaksi baru ngambil meja kosong berikutnya
+    var ada = {}; l.forEach(function (x) { ada[x.no] = x; });
+    daftarMeja.forEach(function (m) { if (m.no && !ada[m.no]) { m.no = ''; m.orang.forEach(function (o) { o.userData.ada = false; }); } else if (m.no) delete ada[m.no]; });
+    l.slice().reverse().forEach(function (x) {
+      if (!ada[x.no]) return; var i = URUTAN.find(function (n) { return !daftarMeja[n].no && daftarMeja[n].kursi.length >= Math.min(x.orang, 3); }); if (i === undefined) i = URUTAN.find(function (n) { return !daftarMeja[n].no; }); if (i === undefined) return;
+      var m = daftarMeja[i], benih = Number(x.no) || i; m.no = x.no; m.orang.forEach(function (o) { m.g.remove(o); }); m.orang = [];
+      m.kursi.slice(0, x.orang).forEach(function (k, n) {
+        var c = (benih * 3 + n * 7) % BAJU.length, o = cetak(cetakOrang[c], k[0], 0, k[1], k[2], m.g), t = cetak(cetakTangan[c], .19, .84, .04, 0, o);
+        o.userData = { main: true, ada: true, arah: k[2], fase: benih * 1.7 + n * 2.3, tunda: n * .15 + (i % 7) * .08, tangan: t }; o.scale.setScalar(.001); m.orang.push(o);
+      });
+    });
+  }
+  function hidupinOrang(t, dt) {
+    daftarMeja.forEach(function (m) { for (var i = m.orang.length; i--;) {
+      var o = m.orang[i], u = o.userData, f = t + u.fase; if (u.tunda > 0 && !diam) { u.tunda -= dt; o.visible = false; continue; }
+      var v = kejar(o.scale.x, u.ada ? 1 : 0, dt, 6); if (!u.ada && v < .03) { m.g.remove(o); m.orang.splice(i, 1); continue; }
+      o.visible = true; o.scale.setScalar(Math.max(.001, v)); o.rotation.y = u.arah + Math.sin(f * .7) * .16 + Math.sin(f * .23) * .12;
+      var tawa = Math.max(0, Math.sin(f * .41) - .82) * 5, minum = Math.max(0, Math.min(1, (Math.sin(f * .55) - .55) * 5));   // sesekali ketawa, sesekali minum
+      o.position.y = Math.abs(Math.sin(t * 9)) * .035 * tawa; u.tangan.rotation.x = .3 - minum * 1.15; u.tangan.rotation.y = -minum * .55;
+    } });
   }
   function tulisPlang() {
     var c = plang.kanvas, g = c.getContext('2d'); g.fillStyle = '#fbf4e6'; g.fillRect(0, 0, 256, 112); g.strokeStyle = '#1d1410'; g.lineWidth = 8; g.strokeRect(6, 6, 244, 100);
@@ -132,7 +181,7 @@ var MK = (function () {
     langit = scene.children[0]; var m = new T.DirectionalLight(0xffe2b8, 2.4); m.position.set(4, 11, 7); m.castShadow = true; m.shadow.mapSize.set(1536, 1536);
     Object.assign(m.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, far: 32 }); m.shadow.normalBias = .04; scene.add(m);
     // Tata letaknya ngikut foto lokasi: jalan raya di belakang, trotoar pohon, tembok pendek, terus aspal parkiran museum
-    bikinCetakan(); kotak(16.8, .5, 11.4, 0x6e0404, 0, -.52, 0); kotak(16.4, .3, 11, 0x77716c, 0, -.15, 0);
+    bikinCetakan(); bikinCetakanOrang(); kotak(16.8, .5, 11.4, 0x6e0404, 0, -.52, 0); kotak(16.4, .3, 11, 0x77716c, 0, -.15, 0);
     cetak(satukan(function (g) {
       kotak(16.4, .02, 2, 0x5b5856, 0, .01, -4.1, g);                                    // jalan raya
       for (var i = -7; i <= 6; i++) kotak(.55, .012, .06, KREM, .5 + i * 1.1, .026, -4.15, g);
@@ -331,6 +380,7 @@ var MK = (function () {
     var fk = ((t + 4.6) % 9) / 4.8; mobil.visible = fk < 1; if (fk < 1) { mobil.position.x = 7.1 - fk * 14.2; mobil.rotation.y = Math.PI; mobil.scale.setScalar(Math.min(1, Math.sin(fk * Math.PI) * 6)); }
     var fp = ((t + 6) % 19) / 17; pejalan.visible = fp < 1; if (fp < 1) { pejalan.position.set(7.8 - fp * 15.6, Math.abs(Math.sin(t * 7)) * .07, 5.2); pejalan.rotation.y = -1.57; pejalan.scale.setScalar(.92 * Math.min(1, Math.sin(fp * Math.PI) * 6)); }
     antre.forEach(function (o, i) { var tuju = o.userData.ada ? 1 : 0, v = o.scale.x + (tuju - o.scale.x) * (diam ? 1 : Math.min(1, dt * 5)); o.scale.setScalar(Math.max(.001, v)); o.visible = v > .02; o.position.y = Math.abs(Math.sin(t * 2.4 + i * 1.3)) * .06; o.rotation.y = 3.1 + Math.sin(t * .8 + i * 2) * .5; });
+    hidupinOrang(t, dt);
     if (cair.visible) { cair.rotation.z = Math.sin(t * 1.8) * .018; cair.rotation.x = Math.cos(t * 1.5) * .018; }
     if (denyut > 0) { denyut = Math.max(0, denyut - dt / 1.6); gerobak.scale.setScalar(1 + Math.sin(denyut * Math.PI * 5) * .045 * denyut); var q = 1 - denyut;
       koin.forEach(function (k, i) { k.visible = denyut > 0; k.position.set((i - 2.5) * .5 * q, 3.9 + Math.sin(q * Math.PI) * (1.1 + (i % 3) * .25), .4); k.rotation.set(t * 9 + i, 0, t * 5); }); }
@@ -362,6 +412,7 @@ var MK = (function () {
     if (k !== 'buka') r.omzet = k === 'siap' ? 'Lagi siap-siap' : 'Tutup · buka sekitar 17.30';
     OBJEK.forEach(function (o) { var l = label[o[0]]; l.hidden = k !== 'buka' && o[0] !== 'omzet'; l.firstChild.textContent = r[o[0]]; l.setAttribute('aria-label', o[1] + ': ' + r[o[0]] + '. Buka rincian'); });
     if (status !== 'siap') return;
+    var jam = new Date(); dudukin(k === 'buka' ? nongkrong(data, hariIni, jam.getHours() * 60 + jam.getMinutes()) : []);
     isiTuju = r.isi; antre.forEach(function (o, i) { o.userData.ada = k === 'buka' && i < data.menunggu; }); if (ganti || !plang.siap) { plang.siap = true; tulisPlang(); }
     var pt = JSON.stringify(r.top) + !!(document.fonts && document.fonts.status === 'loaded'); if (pt !== papanLama) { papanLama = pt; tulisPapan(r.top); } if (trxLama !== null && data.trx > trxLama && !diam) denyut = 1; trxLama = data.trx; kotor = true;
   }
@@ -403,8 +454,9 @@ var MK = (function () {
     bisaDiputer: function (y) { main = y; if (!y) { putar = putarT = lirik = lirikTuju = geserX = geserY = 0; miring = miringT = MIRING; zoom = zoomT = 1; lontar = [0, 0]; jari = {}; nJari = 0; disorot = null; if (kanvas) kanvas.style.cursor = ''; if (status === 'siap') bingkaiKamera(); } tandain(); },
     puter: function (dx, dy) { if (main) puter(dx, dy); }, zoom: function (f) { if (main && status === 'siap') { var k = tempatMaket(); zoomKe(zoomT * f, k.x, k.y); } }, pulang: pulang,
     posisi: function () { return { putar: putar, miring: miring, zoom: zoom }; },
-    lupa: function () { data = null; trxLama = null; }, gantiHari: function () { trxLama = null; },
-    gagal: function () { return status === 'gagal'; }, status: function () { return status; }, ringkas: ringkas, keadaan: keadaan
+    lupa: function () { data = null; trxLama = null; }, gantiHari: function () { trxLama = null; if (status === 'siap') dudukin([]); },
+    gagal: function () { return status === 'gagal'; }, status: function () { return status; }, ringkas: ringkas, keadaan: keadaan, nongkrong: nongkrong,
+    duduk: function () { return daftarMeja.reduce(function (n, m) { return n + (m.no ? m.orang.length : 0); }, 0); }, beban: function () { return R ? R.info.render.calls : 0; }
   };
 })();
 if (typeof module !== 'undefined') module.exports = MK;
