@@ -20,7 +20,7 @@ Aplikasi kasir dan admin buat Kora, kopi gerobakan di Banjarbaru. Pemiliknya Fua
 | `ceklis.js` | Checklist kerja crew, dipakai POS, Finance, dan Master |
 | `link-admin.js` | Kunjungan link tree di Master |
 | `maket.js`, `three/` | Maket 3D di Master, tab Hari ini. `three/` itu Three.js 0.185.1, jangan diedit |
-| `halus.js` | Bikin layar Master mulus. Layar digambar di kertas dulu, cuma yang beda yang diganti |
+| `halus.js` | Bikin layar Master, Finance, dan POS mulus. Layar digambar di kertas dulu, cuma yang beda yang diganti |
 | `peluang-baru.json` | Peluang event dari pencarian mingguan |
 | `sw.js` | Cache biar halaman kebuka waktu offline |
 
@@ -55,9 +55,10 @@ Kode server dan semua tes ada di repo privat `korabdjby-dev/kora-server`.
 - Lupa naikin `?v=` waktu ngubah file `.js` yang dipakai bareng.
 - Nimpa file pakai salinan lama. Ambil versi terbaru dulu.
 
-## Status per 28/12/2026
+## Status per 29/12/2026
 
 - Jalan: semua halaman di atas, server Versi 27.
 - Baru dipasang 28/12: checklist kerja crew. Foto dari kamera HP kasir belum dites.
+- Baru dipasang 29/12: Finance jadi kartu yang bisa dipencet + angka gap stok, Divide per hari, animasi di Finance dan POS. Belum dites di HP kasir. Plastik 1, Plastik 2, dan sedotan sengaja nggak tampil di Sisa stok.
 - Belum dites: cetak struk ke printer asli.
 - Ditunda: game poin member dan mahjong, masih contoh.
