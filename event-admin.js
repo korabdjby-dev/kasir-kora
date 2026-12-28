@@ -143,11 +143,12 @@ var EV = (function () {
   // Laci digambar sekali di luar #app, jadi isian nggak ilang waktu halaman di belakangnya dimuat ulang
   function gambar() {
     var el = document.getElementById('ev-laci'); if (!el) { el = document.createElement('div'); el.id = 'ev-laci'; document.body.appendChild(el); }
-    var x = S.laci; if (!x) { el.innerHTML = ''; return; }
+    var x = S.laci; var isi = function (h) { if (window.HL) HL.isi(el, h); else el.innerHTML = h; };
+    if (!x) { isi(''); return; }
     var k = x.o && '\'' + x.o.kode + '\'';
-    el.innerHTML = '<div class="ev-alas" onclick="if(event.target===this)EV.tutup()"><div class="ev-laci" role="dialog" aria-modal="true" aria-label="' + x.judul + '" tabindex="-1"><div class="row"><h2>' + x.judul + '</h2><button class="ev-x" aria-label="Tutup" onclick="EV.tutup()">×</button></div>' + x.html +
+    isi('<div class="ev-alas" onclick="if(event.target===this)EV.tutup()"><div class="ev-laci" role="dialog" aria-modal="true" aria-label="' + x.judul + '" tabindex="-1"><div class="row"><h2>' + x.judul + '</h2><button class="ev-x" aria-label="Tutup" onclick="EV.tutup()">×</button></div>' + x.html +
       '<div class="ev-e" id="ev-err" role="alert"></div><button class="ev-b" id="ev-ok" onclick="EV.simpan()">' + x.ok + '</button>' +
-      (x.jenis === 'ubah' ? '<div class="ev-t" style="margin:0"><button class="ev-b t" onclick="EV.buka(\'batal\',' + k + ')">Batalin pesanan</button>' + (x.o.dp ? '<button class="ev-b t" onclick="EV.buka(\'mundur\',' + k + ')">' + (x.o.lunas ? 'Salah catat pelunasan' : 'Salah ACC') + '</button>' : '') + '</div>' : '') + '</div></div>';
+      (x.jenis === 'ubah' ? '<div class="ev-t" style="margin:0"><button class="ev-b t" onclick="EV.buka(\'batal\',' + k + ')">Batalin pesanan</button>' + (x.o.dp ? '<button class="ev-b t" onclick="EV.buka(\'mundur\',' + k + ')">' + (x.o.lunas ? 'Salah catat pelunasan' : 'Salah ACC') + '</button>' : '') + '</div>' : '') + '</div></div>');
   }
   function tutup() { if (S.sibuk) return; S.laci = null; gambar(); C.render(); }
   function simpan() {

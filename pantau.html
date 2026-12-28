@@ -12,6 +12,7 @@
 <link rel="manifest" href="pantau.webmanifest">
 <link rel="icon" href="icon-pantau-192.png">
 <link rel="apple-touch-icon" href="icon-pantau-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
@@ -62,7 +63,8 @@
   .chart div.empty{background:#f1e5d0}
   .anim .chart div{transform-origin:bottom;animation:tumbuh .7s cubic-bezier(.2,.8,.2,1) both}
   @keyframes tumbuh{from{transform:scaleY(0)}}
-  .anim .card{animation:naik .4s ease both}
+  .anim .wrap > .card{animation:naik .42s cubic-bezier(.22,.8,.24,1) backwards}
+  .anim .wrap > .card:nth-child(2){animation-delay:.04s}.anim .wrap > .card:nth-child(3){animation-delay:.08s}.anim .wrap > .card:nth-child(n+4){animation-delay:.12s}
   @keyframes naik{from{opacity:0;transform:translateY(12px)}}
   .anim .bar i{animation:isi 1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes isi{from{width:0}}
@@ -95,16 +97,48 @@
   .laci .err{text-align:left}
 
   /* maket 3D di tab Hari ini */
-  .panggung{background:#ab0808;height:min(90vw,440px);min-height:300px;margin-top:-1px;border-radius:0 0 24px 24px;overflow:hidden}
-  .maket{position:relative;width:100%;height:100%;user-select:none;-webkit-user-select:none}
-  .maket canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .4s}
+  .panggung{background:#ab0808;--t:max(300px,min(90vw,440px));height:var(--t);margin-top:-1px;border-radius:0 0 24px 24px;overflow:hidden}
+  .maket{position:relative;width:100%;height:var(--t);user-select:none;-webkit-user-select:none}
+  .maket canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;opacity:0;transition:opacity .4s}
   .maket.siap canvas{opacity:1}
   .maket .lb{position:absolute;left:0;top:0;border:0;background:none;padding:9px 4px;min-height:44px;visibility:hidden;cursor:pointer}
-  .maket.siap .lb{visibility:visible}
+  .maket .lb[hidden]{display:none}
+  .maket:not([data-toko=buka]) .lb b{max-width:none}
+  .maket.siap.isi .lb{visibility:visible}
+  .maket.siap.isi .lb b{animation:muncul .45s cubic-bezier(.2,1.3,.4,1) backwards}
+  .maket .lb:nth-child(3) b{animation-delay:.06s!important}.maket .lb:nth-child(4) b{animation-delay:.12s!important}.maket .lb:nth-child(5) b{animation-delay:.18s!important}.maket .lb:nth-child(6) b{animation-delay:.24s!important}
+  @keyframes muncul{from{opacity:0;transform:scale(.6)}}
   .maket .lb b{display:block;background:#1d1410;color:#fbf4e6;border-radius:99px;padding:5px 11px;font-size:13px;line-height:1.25;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.28)}
   .maket .lb:focus-visible,.gantirupa:focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
   .gantirupa{background:none;border:0;color:#ab0808;font-size:14px;font-weight:700;min-height:44px;width:100%}
   .laci .card{margin:0}
+
+  /* gerakan halus, pasangannya halus.js */
+  .app{animation:masuk .35s ease backwards}
+  @keyframes masuk{from{opacity:0}}
+  .top{overflow:hidden}
+  html.kunci,html.kunci body{overflow:hidden}
+  button,.tag,.item{touch-action:manipulation}
+  button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,border-color .22s,opacity .22s;cursor:pointer}
+  button:active:not(:disabled){transform:scale(.965);transition-duration:.06s}
+  .maket .lb{transition:none}.maket .lb:active:not(:disabled) b{scale:.92}.maket .lb b{transition:scale .18s}
+  .item:active{transform:none!important;background:#fbf4e6}
+  .tabs{position:relative}.tabs button{position:relative;z-index:1}.tabs button.on{background:none}
+  .geser{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:9px;background:#fbf4e6}
+  .geser.siap{transition:transform .34s cubic-bezier(.22,.8,.24,1),width .34s cubic-bezier(.22,.8,.24,1)}
+  .bar i{transition:width .6s cubic-bezier(.22,.8,.24,1)}.chart div{transition:height .5s cubic-bezier(.22,.8,.24,1)}
+  .alas,.ev-alas{animation:latar .28s ease backwards;overscroll-behavior:contain}
+  .laci,.ev-laci{animation:laci .38s cubic-bezier(.22,.9,.26,1) backwards;will-change:transform;overscroll-behavior:contain;position:relative}
+  @keyframes latar{from{background-color:rgba(29,20,16,0)}}
+  @keyframes laci{from{transform:translateY(100%)}}
+  .laci::before,.ev-laci::before{content:'';flex:none;align-self:center;width:38px;height:5px;border-radius:9px;background:#d9c8ab;margin:-8px 0 -4px}
+  .laci:focus,.ev-laci:focus{outline:0}
+  .pl-b{animation:masuk .24s ease backwards}
+  .pergi{pointer-events:none}
+  .sk{display:flex;flex-direction:column;gap:12px}
+  .sk i{display:block;height:14px;border-radius:7px;margin:9px 0;background:linear-gradient(90deg,#f1e5d0 25%,#fbf4e6 50%,#f1e5d0 75%) 0 0/300% 100%;animation:kilap 1.3s linear infinite}
+  .sk i:first-child{width:38%}.sk i:last-child{width:72%}
+  @keyframes kilap{from{background-position:100% 0}to{background-position:-50% 0}}
 
   .axis{display:flex;justify-content:space-between;font-size:10px;color:#8a7864;margin-top:4px}
 </style>
@@ -112,10 +146,11 @@
 <body>
 <div class="app" id="app"></div>
 <script src="cek-closing.js?v=3"></script>
-<script src="event-admin.js?v=1"></script>
-<script src="peluang-admin.js?v=3"></script>
+<script src="event-admin.js?v=2"></script>
+<script src="peluang-admin.js?v=4"></script>
 <script src="link-admin.js?v=1"></script>
-<script src="maket.js?v=1"></script>
+<script src="maket.js?v=2"></script>
+<script src="halus.js?v=1"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -134,8 +169,9 @@ function call(fn, args) {
     .then(function (res) { if (!res.ok) throw new Error(res.error || 'Gagal'); return res.data; });
 }
 
-function render() {
-  var a = document.getElementById('app');
+var KERTAS = document.createElement('div');   // layar digambar di sini dulu, terus dicocokin sama halaman lewat HL
+function gambar() {
+  var a = KERTAS;
   if (!P.pin) {
     a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><div class="small">Master Kora</div></div>' +
       '<div class="login"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" onclick="masuk()">Masuk</button>' +
@@ -155,16 +191,14 @@ function render() {
     '<div class="big">' + rp(d ? d.omzet : 0) + '</div>' +
     '<div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(d ? d.cash : 0) + '</b></div>' +
     '<div class="pill"><span class="small">QRIS</span><b>' + rp(d ? d.qr : 0) + '</b></div></div></div>';
+  if (maket) top += '<div class="panggung" id="panggung" data-tetap></div>';
   if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
 
-  var html = top + (maket ? '<div class="panggung" id="panggung"></div>' : '') + '<div class="wrap">' + CK.htmlMaster() + kartuAngka(d);
+  var html = top + '<div class="wrap">' + CK.htmlMaster() + kartuAngka(d);
   if (!maket) html += kartuShift(d) + kartuMenu(d) + kartuTrx(d.terakhir, 'Transaksi terakhir');
   if (!MK.gagal()) html += '<button class="gantirupa" onclick="gantiRupa()">' + (maket ? 'Lihat versi daftar' : 'Lihat maket 3D') + '</button>';
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
-  var gulir = document.querySelector('.laci'); gulir = gulir ? gulir.scrollTop : 0;
   a.innerHTML = html + (maket && P.objek ? laciMaket(d) : '');
-  if (maket) MK.tempel(document.getElementById('panggung'), d, { pilih: bukaObjek, gagal: function () { P.objek = null; if (P.view === 'hari') render(); } });
-  var l = document.querySelector('.laci'); if (l) l.scrollTop = gulir;
 }
 
 // ===== Isi tab Hari ini, dipakai versi daftar dan maket 3D =====
@@ -211,7 +245,7 @@ function kartuTrx(list, jud) {
   return html + '</div>';
 }
 function pakaiMaket() { try { return localStorage.getItem('kp_rupa') !== 'daftar' && !MK.gagal(); } catch (e) { return !MK.gagal(); } }
-function gantiRupa() { var ke = pakaiMaket() ? 'daftar' : 'maket'; try { localStorage.setItem('kp_rupa', ke); } catch (e) {} P.objek = null; render(); window.scrollTo(0, 0); }
+function gantiRupa() { P._anim = ''; var ke = pakaiMaket() ? 'daftar' : 'maket'; try { localStorage.setItem('kp_rupa', ke); } catch (e) {} P.objek = null; render(); window.scrollTo(0, 0); }
 function bukaObjek(k) { P.objek = k; render(); var t = document.querySelector('.laci .x'); if (t) t.focus({ preventScroll: true }); }
 function tutupObjek() { P.objek = null; render(); }
 function laciMaket(d) {
@@ -228,7 +262,7 @@ function laciMaket(d) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && P.objek) tutupObjek(); });
 
 function tabs() {
-  return '<div class="tabs"><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
+  return '<div class="tabs"><i class="geser" data-tetap></i><button class="' + (P.view === 'hari' ? 'on' : '') + '" onclick="ganti(\'hari\')">Hari ini</button>' +
     '<button class="' + (P.view === 'bulan' ? 'on' : '') + '" onclick="ganti(\'bulan\')">Bulanan</button>' +
     '<button class="' + (P.view === 'divide' ? 'on' : '') + '" onclick="ganti(\'divide\')">Divide</button>' +
     '<button class="' + (P.view === 'member' ? 'on' : '') + '" onclick="ganti(\'member\')">Member</button>' +
@@ -551,7 +585,7 @@ function masuk() {
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { CK.lupa(); MK.lupa(); P.objek = null; A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = null; render(); }
+function keluar() { CK.lupa(); MK.lupa(); P.objek = null; A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = P.bln = P.dv = P.mb = null; P._siap = false; P.view = 'hari'; render(); }
 function gantiTgl(v) { if (!v) return; MK.gantiHari(); P.objek = null; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -601,7 +635,7 @@ function muat(cekLogin) {
   call('getLive', [P.pin, tgl]).then(function (d) {
     if (cekLogin) localStorage.setItem('kp_pin', P.pin);
     if (tgl !== P.tgl) return;
-    P.data = d; P.online = true; if (!CK.mengetik()) render(); CK.muat();
+    P.data = d; P.online = true; if (!CK.mengetik()) render(); CK.muat(); siapin();
   }).catch(function (e) {
     if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
     P.online = false; render();
@@ -615,27 +649,34 @@ EV.pasang(EVC);
 CK.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari') render(); } });
 P.tgl = today();
 P.ym = bulanIni();
+var URUT = ['hari', 'bulan', 'divide', 'member', 'atur', 'event'];
+function render() {
+  gambar();
+  var a = document.getElementById('app'), v = !P.pin ? 'masuk' : P.view + (P.view === 'member' && LT.buka ? '-link' : ''), dulu = P._layar, pindah = null;
+  if (dulu && dulu !== v) { var ke = URUT.indexOf(v.split('-')[0]), dr = URUT.indexOf(dulu.split('-')[0]); pindah = ke < dr || (ke === dr && /-link$/.test(dulu)) ? -1 : 1; }
+  P._layar = v;
+  HL.app(a, KERTAS, pindah); KERTAS.textContent = '';
+  var g = document.getElementById('panggung');
+  if (g) MK.tempel(g, P.data, { hariIni: P.tgl === today(), pilih: bukaObjek, gagal: function () { P.objek = null; if (P.view === 'hari') render(); } });
+  var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: LT.buka ? null : P.mb }[P.view];
+  if (!P.pin || !data) { P._anim = ''; return; }
+  if (P._anim === v) return;
+  P._anim = v; clearTimeout(P._ta); a.classList.remove('anim');
+  if (pindah) return;   // pindah tab udah punya gerakannya sendiri
+  a.offsetWidth; a.classList.add('anim'); P._ta = setTimeout(function () { a.classList.remove('anim'); }, 1200);
+}
+// Data tab lain diambil duluan sekali, biar pindah tab langsung keisi
+function siapin() {
+  if (P._siap || !P.pin || !P.data) return; P._siap = true;
+  var pin = P.pin, ym = P.ym, isi = function (fn, args, taruh) { return function () { if (P.pin !== pin) return; return call(fn, args).then(function (d) { if (P.pin === pin) taruh(d); }).catch(function () {}); }; };
+  setTimeout(function () {
+    Promise.resolve().then(isi('getBulanan', [pin, ym], function (d) { if (!P.bln && P.ym === ym) { P.bln = d; if (P.view === 'bulan') render(); } }))
+      .then(isi('getDivide', [pin], function (d) { if (!P.dv) { P.dv = d; P.dvUpdate = new Date().toTimeString().slice(0, 8); if (P.view === 'divide') render(); } }))
+      .then(isi('getMemberStats', [pin], function (d) { if (!P.mb) { P.mb = d; if (P.view === 'member') render(); } }));
+  }, 1500);
+}
 render();
 muat();
-var _renderAsli = render;
-render = function () {
-  _renderAsli();
-  var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: LT.buka ? null : P.mb }[P.view];
-  if (!P.pin || !data || P._anim === P.view) return;
-  P._anim = P.view;
-  var a = document.getElementById('app');
-  a.classList.add('anim'); setTimeout(function () { a.classList.remove('anim'); }, 1500);
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  [].forEach.call(a.querySelectorAll('.big'), function (el) {
-    var node = el.firstChild; if (!node || node.nodeType !== 3) return;
-    var txt = node.nodeValue, m = txt.match(/[\d.]+/); if (!m) return;
-    var to = Number(m[0].replace(/\./g, '')); if (!to) return;
-    var t0 = null;
-    function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - p, 3);
-      node.nodeValue = txt.replace(m[0], Math.round(to * e).toLocaleString('id-ID')); if (p < 1) requestAnimationFrame(step); }
-    requestAnimationFrame(step);
-  });
-};
 setInterval(function () { if (P.view === 'atur') return; if (P.view === 'event' && Date.now() - (P._le || 0) < 60000) return; P._le = Date.now(); if (P.view === 'bulan' && P.bln && Date.now() - (P._lb || 0) < 60000) return; P._lb = Date.now(); muat(); }, REFRESH);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && P.view !== 'atur') muat(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
