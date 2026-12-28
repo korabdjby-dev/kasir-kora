@@ -54,7 +54,7 @@ Kode server dan semua tes ada di repo privat `korabdjby-dev/kora-server`.
 
 ## Status per 28/12/2026
 
-- Jalan: semua halaman di atas, server Versi 25.
+- Jalan: semua halaman di atas, server Versi 26.
 - Disiapin, belum dipasang: checklist kerja crew.
 - Belum dites: cetak struk ke printer asli.
 - Ditunda: game poin member dan mahjong, masih contoh.
