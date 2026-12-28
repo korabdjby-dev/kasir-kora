@@ -1,5 +1,5 @@
 {
- "dicek": "2026-12-24",
+ "dicek": "2026-12-28",
  "baru": [
   {
    "kode": "TFKRM",
@@ -19,16 +19,24 @@
    "acara": "Arutmin Borneo Run",
    "jenis": "PROPOSAL",
    "tgl": "2027-01-24",
-   "kapan": "Minggu, 24 Januari 2027, mulai 05.20 WITA",
+   "kapan": "Minggu, 24 Januari 2027, 04.00-11.00 WITA",
    "pic": "Panitia Arutmin Borneo Run",
    "kontak": "IG @arutminborneorun, web arutminborneorun.com",
    "catatan": "Lomba lari 5K, 10K, dan half marathon, target 6.500 peserta. Info stan belum ada.",
    "sumber": "https://www.instagram.com/arutminborneorun/",
-   "tempat": "Banjarbaru (titik start belum diumumkan)",
+   "tempat": "Halaman Kantor Setda Provinsi Kalsel, Banjarbaru",
    "poster": "poster/RTMNB.jpg"
   }
  ],
- "ubah": [],
+ "ubah": [
+  {
+   "kode": "RTMNB",
+   "dari": "Minggu, 24 Januari 2027, mulai 05.20 WITA",
+   "kapan": "Minggu, 24 Januari 2027, 04.00-11.00 WITA",
+   "tgl": "2027-01-24",
+   "tempat": "Halaman Kantor Setda Provinsi Kalsel, Banjarbaru"
+  }
+ ],
  "info": {
   "BBBBB": {
    "acara": "Pembukaan Gedung Induk Museum Lambung Mangkurat",
