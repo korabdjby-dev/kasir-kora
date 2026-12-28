@@ -1,0 +1,187 @@
+/* Master Kora di layar lebar. Semua aturan di bawah html.mac, dipasang desktop.js mulai lebar 960px. Versi HP nggak kena. */
+html.mac{--latar:#f5f2ee;--sisi:#ebe6df;--tinta:#1d1410;--redup:#6e6259;--garis:#e8e1d8;--merah:#ab0808;--huruf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}
+html.mac,html.mac.kunci{overflow:hidden scroll}html.mac.kunci body{overflow:visible}
+html.mac body{background:var(--latar);color:var(--tinta);font-family:var(--huruf);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html.mac .app{max-width:none;min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr)}
+html.mac .app>.alas{grid-column:1/-1}
+html.mac button:focus-visible,html.mac input:focus-visible,html.mac select:focus-visible,html.mac textarea:focus-visible,html.mac a:focus-visible,html.mac summary:focus-visible{outline:3px solid rgba(171,8,8,.38);outline-offset:2px}
+
+/* sisi kiri */
+html.mac .sisi{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--sisi);border-right:1px solid #ddd5ca;padding:22px 12px 14px;display:flex;flex-direction:column}
+html.mac .merek{display:flex;gap:11px;align-items:center;padding:0 8px 12px}
+html.mac .merek img{width:40px;height:40px;border-radius:10px;box-shadow:0 1px 3px rgba(29,20,16,.28)}
+html.mac .merek b{display:block;font-size:15px;letter-spacing:-.01em}
+html.mac .merek span{font-size:12px;color:var(--redup)}
+html.mac .gr{font-size:11.5px;font-weight:600;color:var(--redup);padding:15px 10px 5px}
+html.mac .nv{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tinta);font-size:14px;text-align:left}
+html.mac .nv span{flex:1}
+html.mac .nv svg{width:19px;height:19px;flex:none;color:var(--merah)}
+html.mac .nv:hover{background:rgba(29,20,16,.05)}
+html.mac .nv.on{background:var(--merah);color:#fff;font-weight:600}
+html.mac .nv.on svg{color:#fff}
+html.mac .nv em{font-style:normal;font-size:12px;font-weight:600;background:var(--merah);color:#fff;border-radius:99px;min-width:20px;padding:1px 6px;text-align:center}
+html.mac .nv.on em{background:#fff;color:var(--merah)}
+html.mac .bawah{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:6px}
+html.mac .bawah .nv{color:var(--redup)}
+html.mac .psg{border:1px solid #d3c9bc;border-radius:9px;background:#fff;color:var(--tinta);min-height:36px;font-size:13.5px;font-weight:600}
+html.mac .psg-k{margin:0;padding:0 10px;font-size:12.5px;color:var(--redup)}
+
+/* kepala halaman */
+html.mac .isi-mac{min-width:0;padding:0 32px 48px;overflow-x:clip}
+html.mac .isi-mac>*{max-width:1320px;margin-left:auto;margin-right:auto}
+html.mac .kpl{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0 14px}
+html.mac .kpl::before{content:'';position:absolute;z-index:-1;inset:0 -50vw;background:rgba(245,242,238,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.mac .kpl h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.022em}
+html.mac .kpl p{margin:3px 0 0;color:var(--redup);display:flex;align-items:center;gap:10px}
+html.mac .alat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+html.mac .jam{font-size:12.5px;color:var(--redup);white-space:nowrap;font-variant-numeric:tabular-nums}
+html.mac .live{background:#2e9e4f}html.mac .live.off{background:#d99a00}
+html.mac .buka{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:#dcefd9;color:#14602a}
+html.mac .buka.siap{background:#ffe7b3;color:#6b4500}html.mac .buka.tutup{background:#e6dfd6;color:#5c5048}
+html.mac .ptg{display:flex;align-items:center;background:#fff;border:1px solid var(--garis);border-radius:10px;height:36px;overflow:hidden}
+html.mac .ptg button{width:34px;height:100%;border:0;background:none;color:var(--tinta);font-size:19px;line-height:1}
+html.mac .ptg button:hover:not(:disabled){background:#f3eee7}html.mac .ptg button:disabled{color:#c9beb1;cursor:default}
+html.mac .ptg input{border:0;background:none;color:var(--tinta);font:600 13.5px var(--huruf);height:100%;padding:0 2px}
+html.mac .kc,html.mac .alat .btn,html.mac .alat .ev-b{height:36px;min-height:36px;padding:0 14px;border-radius:10px;font-size:13.5px;font-weight:600;border:1px solid var(--garis);background:#fff;color:var(--tinta);width:auto}
+html.mac .alat .btn,html.mac .alat .ev-b{background:var(--merah);border-color:var(--merah);color:#fff}
+
+/* kartu dan kisi */
+html.mac .wrap{padding:10px 0 0;gap:18px;margin-top:0}
+html.mac .kisi{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start}
+html.mac .k5{grid-column:span 5}html.mac .k6{grid-column:span 6}html.mac .k7{grid-column:span 7}html.mac .k12{grid-column:1/-1}
+html.mac .tumpuk{display:flex;flex-direction:column;gap:18px}
+html.mac .card{border:0;border-radius:18px;padding:20px 22px;box-shadow:0 0 0 1px rgba(29,20,16,.05),0 1px 2px rgba(29,20,16,.04)}
+html.mac .h{font-size:15px;font-weight:600;color:var(--tinta);text-transform:none;letter-spacing:-.01em;margin-bottom:12px}
+html.mac .muted{color:var(--redup);font-size:13px}
+html.mac .kaki{margin:4px 0 0;color:var(--redup);font-size:13px;max-width:70ch}
+html.mac .kosong{color:var(--redup);padding:14px 0}
+html.mac .lb-u{font-size:13.5px;font-weight:600;color:var(--redup)}
+html.mac .big{font-family:var(--huruf);font-weight:700;letter-spacing:-.035em;color:var(--tinta);margin-top:4px;font-size:52px;line-height:1.08}
+html.mac .kt{font-size:13.5px;color:var(--redup);margin-top:6px}
+html.mac .up{font-size:13.5px;color:#14702e;font-weight:600}html.mac .down{font-size:13.5px;font-weight:600}
+html.mac .utama{align-self:stretch;display:flex;flex-direction:column}
+html.mac .utama .belah{margin-top:auto}html.mac .utama .kt{margin-bottom:22px}
+html.mac .belah{display:flex;gap:2px;height:10px;margin-top:20px;transform:translateY(-2px)}
+html.mac .belah i{border-radius:3px;min-width:0;transition:width .6s cubic-bezier(.22,.8,.24,1)}
+html.mac .belah i:first-child{border-radius:99px 3px 3px 99px}html.mac .belah i:last-child{border-radius:3px 99px 99px 3px}
+html.mac .belah-k{display:flex;gap:28px;margin-top:10px;font-size:13.5px;color:var(--redup)}
+html.mac .belah-k div{display:flex;align-items:center;gap:7px}
+html.mac .belah-k i{width:9px;height:9px;border-radius:3px}
+html.mac .belah-k b{color:var(--tinta);font-weight:600}
+html.mac .tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-self:stretch}
+html.mac .ubin{position:relative;display:flex;flex-direction:column;min-height:196px;padding:20px}
+html.mac .ubin .nl{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+html.mac .ubin .kt{margin-top:auto;padding-top:14px}
+html.mac .cincin{position:absolute;right:16px;top:42px;width:60px;height:60px}
+html.mac .cincin circle{fill:none;stroke:#f1e3df;stroke-width:7}
+html.mac .cincin .k{stroke:var(--merah);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dasharray .7s cubic-bezier(.22,.8,.24,1)}
+html.mac .cincin text{font:600 14px var(--huruf);text-anchor:middle;fill:var(--tinta)}
+html.mac .info{border-radius:12px}
+html.mac .awas{display:flex;justify-content:space-between;width:100%;border:0;padding:13px 18px;color:#4d3200;font-size:14px;text-align:left}
+html.mac .awas span{font-weight:600;text-decoration:underline}
+
+/* maket */
+html.mac .mkt{align-self:stretch;min-height:440px}
+html.mac .panggung{--t:100%;height:100%;min-height:440px;border-radius:18px;margin:0;position:relative}
+html.mac .maket{position:absolute;inset:0}
+html.mac .maket .lb b{font-family:var(--huruf);font-weight:600;max-width:190px}
+html.mac .isi-menu{align-self:stretch;display:flex}html.mac .isi-menu .card{flex:1;min-width:0}
+html.mac .gantirupa{width:auto;align-self:center;font-size:13.5px;font-weight:600;color:var(--redup)}
+
+/* daftar batang */
+html.mac .mn{display:flex;flex-direction:column;gap:3px}
+html.mac .mn>div{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr) 44px;align-items:center;gap:14px;min-height:33px}
+html.mac .mn.bl>div{grid-template-columns:120px minmax(0,1fr) 110px;min-height:38px}
+html.mac .mn b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+html.mac .bar{margin:0;height:8px;background:#f4ece8}
+html.mac .k12 .mn{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
+
+/* grafik harian */
+html.mac .gf{padding:14px 0 0 58px}
+html.mac .gf-i{position:relative;height:200px}
+html.mac .gg{position:absolute;left:0;right:0;border-top:1px solid #efe9e1}
+html.mac .gg span{position:absolute;right:100%;top:-9px;margin-right:12px;white-space:nowrap;font-size:12px;color:var(--redup);font-variant-numeric:tabular-nums}
+html.mac .gf-b{position:absolute;inset:0;display:flex}
+html.mac .gf-b button{flex:1;min-width:0;height:100%;border:0;padding:0;background:none;display:flex;align-items:flex-end;justify-content:center;border-radius:6px}
+html.mac .gf-b button:active{transform:none}
+html.mac .gf-b button:hover:not(:disabled){background:rgba(29,20,16,.05)}
+html.mac .gf-b i{display:block;width:62%;max-width:24px;background:var(--merah);border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.22,.8,.24,1),background-color .2s}
+html.mac .gf-b .redup i{background:#dcb5ae}html.mac .gf-b .redup:hover i{background:#c57f76}
+html.mac .rt{position:absolute;left:0;right:0;z-index:1;pointer-events:none;height:0;border-top:1.5px dashed #6e6259}
+html.mac .rt span{position:absolute;right:0;bottom:4px;font-size:12px;font-weight:600;background:#fff;border-radius:5px;padding:1px 6px;color:#5c5048}
+html.mac .gf-x{display:flex;margin-top:7px;font-size:12px;color:var(--redup);font-variant-numeric:tabular-nums}
+html.mac .gf-x span{flex:1;text-align:center}html.mac .gf-x .on{color:var(--tinta);font-weight:700}
+html.mac .gf-t{height:235px;display:grid;place-items:center;color:var(--redup)}
+html.mac .anim .gf-b i{transform-origin:bottom;animation:tumbuh .7s cubic-bezier(.2,.8,.2,1) both}
+.tip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;background:#1d1410;color:#fbf4e6;border-radius:10px;padding:8px 12px;font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;opacity:0;transition:opacity .14s;white-space:nowrap;text-align:center}
+.tip b{display:block;font-size:15px}.tip.ada{opacity:1}
+html:not(.mac) .tip{display:none}
+
+/* tabel */
+html.mac .tb{font-size:13.5px}
+html.mac .tb th,html.mac .gulir .tb th{font-size:12.5px;font-weight:600;color:var(--redup);padding:6px 10px;border-bottom:1px solid var(--garis)}
+html.mac .tb td,html.mac .gulir .tb td{padding:11px 10px;font-size:13.5px;border-bottom:1px solid #f1ebe3}
+html.mac .tb th:first-child,html.mac .tb td:first-child{padding-left:0}html.mac .tb th:last-child,html.mac .tb td:last-child{padding-right:0}
+html.mac .tb tbody tr:last-child td{border-bottom:0}
+html.mac .tb tfoot td{border-top:1px solid var(--tinta)}
+html.mac .gulir .tb tbody tr:hover td{background:#faf6f1}html.mac .gulir .tb tbody tr.on td{background:#fff0cd}
+html.mac .gulir .tb th:first-child,html.mac .gulir .tb td:first-child{padding-left:10px}html.mac .gulir .tb th:last-child,html.mac .gulir .tb td:last-child{padding-right:10px}
+html.mac .trx th,html.mac .trx td{text-align:left;white-space:normal;vertical-align:top}
+html.mac .trx td:first-child,html.mac .trx td:nth-child(2){font-weight:400;color:var(--redup)}
+html.mac .trx th:nth-child(6),html.mac .trx td:nth-child(6){text-align:right;white-space:nowrap}
+html.mac .trx th:last-child,html.mac .trx td:last-child{text-align:right}
+html.mac .trx b{font-weight:600}html.mac .trx .btl td{color:#8a7e74}html.mac .trx .btl b{font-weight:400;text-decoration:line-through}
+html.mac .tag{font-weight:600;font-size:12px;background:#f1ebe3;color:#5c5048}html.mac .tag.w{background:#ffe7b3;color:#6b4500}html.mac .tag.x{color:#6f6f6f}
+html.mac .line{padding:10px 0;font-size:14px;border-color:#f1ebe3}html.mac .line>.tag{align-self:center;padding:5px 11px!important;min-height:0!important}
+
+/* pita angka, Divide, Member, Link tree */
+html.mac .pita{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+html.mac .pita .big{font-size:42px}html.mac .pita .big span{letter-spacing:-.01em;color:var(--redup);font-weight:600}
+html.mac .split{margin:0;gap:36px}
+html.mac .pill{background:none;border-radius:0;padding:0;flex:none}
+html.mac .pill .small{font-size:13.5px;font-weight:600;color:var(--redup);opacity:1}html.mac .pill b{font-size:22px;letter-spacing:-.02em;font-weight:700}
+html.mac .hr{margin:0;padding:3px;gap:6px}
+html.mac .hr button{background:#fff;color:var(--tinta);min-width:50px;min-height:58px;border-radius:12px;box-shadow:0 0 0 1px rgba(29,20,16,.06);flex:1 0 46px}
+html.mac .hr button b{font-weight:600}
+html.mac .hr button:hover{background:#faf6f1}html.mac .hr button.on{background:var(--merah);color:#fff}
+html.mac .hr button.kurang i{background:var(--merah)}html.mac .hr button.minus i{background:#d99a00}html.mac .hr button.on i{background:transparent}html.mac .hr button.on.kurang i,html.mac .hr button.on.minus i{background:#fff}
+html.mac .bagi{height:18px;border-radius:6px;background:none}html.mac .bagi i{border-radius:4px}
+html.mac .pos{padding:10px 0;font-size:14px;border-color:#f1ebe3}html.mac .pos b{font-size:16px;font-weight:600}html.mac .pos small{font-size:12.5px;color:var(--redup)}
+html.mac .grid{gap:12px}html.mac .k{background:#f8f4ef;padding:14px 10px}html.mac .k b{letter-spacing:-.02em}html.mac .k span{font-size:12.5px;color:var(--redup)}
+html.mac .chart{height:170px;gap:4px}html.mac .chart div{border-radius:4px 4px 0 0;max-width:24px;margin:0 auto}html.mac .axis{font-size:12px;color:var(--redup)}
+html.mac .sub.ruas{background:#e9e2d9;border-radius:10px;padding:3px;gap:2px}
+html.mac .sub.ruas button{flex:none;border:0;background:none;padding:0 14px;height:30px;border-radius:8px;font-size:13px;font-weight:600}
+html.mac .sub.ruas button.on{background:#fff;color:var(--tinta);box-shadow:0 1px 2px rgba(29,20,16,.16)}
+
+/* menu, barang, event */
+html.mac .item{padding:11px 10px;margin:0 -10px;width:calc(100% + 20px);font-size:14px;border-color:#f1ebe3}
+html.mac .item:hover{background:#faf6f1}html.mac .item b{font-weight:600}
+html.mac .ringkas .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 48px}
+html.mac .ringkas .ev-l.g{border-top:0;margin-top:0;padding-top:4px;font-weight:400}
+html.mac .ringkas .ev-l span:last-child{font-weight:600}
+html.mac .kartu-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;align-items:start}
+html.mac .ev-f button{min-height:36px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:600;border:1px solid var(--garis)}
+html.mac .ev-t .ev-b{min-height:40px;padding:0 14px;font-size:14px;font-weight:600;display:grid;place-items:center}
+html.mac .card.login{max-width:380px;gap:14px}
+
+/* popup di tengah */
+html.mac .alas,html.mac .ev-alas{align-items:center;padding:24px;background:rgba(29,20,16,.38)}
+html.mac .laci,html.mac .ev-laci{max-width:540px;max-height:calc(100vh - 48px);border-radius:20px;padding:24px;box-shadow:0 24px 70px rgba(29,20,16,.35);animation-name:naik;animation-duration:.26s}
+html.mac .laci::before,html.mac .ev-laci::before{display:none}
+html.mac .laci input,html.mac .laci select,html.mac .ev-laci label input,html.mac .ev-laci select,html.mac .ev-laci textarea{font-size:15px;padding:10px 12px;border-radius:10px;border-width:1px}
+html.mac .btn{font-size:14.5px;font-weight:600;padding:12px 16px;border-radius:12px}
+
+/* masuk */
+html.mac .gerbang{grid-column:1/-1;min-height:100vh;display:grid;place-items:center;padding:24px}
+html.mac .kotak{width:300px;display:flex;flex-direction:column;align-items:center;text-align:center}
+html.mac .kotak img{width:92px;height:92px;border-radius:22px;box-shadow:0 6px 20px rgba(29,20,16,.25)}
+html.mac .kotak h1{margin:20px 0 0;font-size:26px;letter-spacing:-.022em}html.mac .kotak p{margin:4px 0 22px;color:var(--redup)}
+html.mac .kotak input{width:100%;height:46px;border:1px solid #d9d0c4;border-radius:12px;background:#fff;text-align:center;font:600 18px var(--huruf);letter-spacing:.3em;color:var(--tinta)}html.mac .kotak input::placeholder{letter-spacing:0;font-weight:400;color:#7d7168}
+html.mac .kotak .btn{width:100%;margin-top:10px}html.mac .kotak .err{min-height:20px;margin-top:12px}
+
+@media (max-width:1240px){
+  html.mac .app{grid-template-columns:204px minmax(0,1fr)}html.mac .isi-mac{padding:0 22px 40px}
+  html.mac .utama,html.mac .tiga{grid-column:1/-1}html.mac .ubin{min-height:150px}
+  html.mac .k7:not(.mkt){grid-column:1/-1}html.mac .closing{grid-column:1/-1}
+}
+@media (max-width:1120px){html.mac .k6{grid-column:1/-1}}
