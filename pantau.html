@@ -97,9 +97,11 @@
   /* maket 3D di tab Hari ini */
   .panggung{background:#ab0808;height:min(90vw,440px);min-height:300px;margin-top:-1px;border-radius:0 0 24px 24px;overflow:hidden}
   .maket{position:relative;width:100%;height:100%;user-select:none;-webkit-user-select:none}
-  .maket canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .4s}
+  .maket canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;opacity:0;transition:opacity .4s}
   .maket.siap canvas{opacity:1}
   .maket .lb{position:absolute;left:0;top:0;border:0;background:none;padding:9px 4px;min-height:44px;visibility:hidden;cursor:pointer}
+  .maket .lb[hidden]{display:none}
+  .maket:not([data-toko=buka]) .lb b{max-width:none}
   .maket.siap .lb{visibility:visible}
   .maket .lb b{display:block;background:#1d1410;color:#fbf4e6;border-radius:99px;padding:5px 11px;font-size:13px;line-height:1.25;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.28)}
   .maket .lb:focus-visible,.gantirupa:focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
@@ -115,7 +117,7 @@
 <script src="event-admin.js?v=1"></script>
 <script src="peluang-admin.js?v=3"></script>
 <script src="link-admin.js?v=1"></script>
-<script src="maket.js?v=1"></script>
+<script src="maket.js?v=2"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -163,7 +165,7 @@ function render() {
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
   var gulir = document.querySelector('.laci'); gulir = gulir ? gulir.scrollTop : 0;
   a.innerHTML = html + (maket && P.objek ? laciMaket(d) : '');
-  if (maket) MK.tempel(document.getElementById('panggung'), d, { pilih: bukaObjek, gagal: function () { P.objek = null; if (P.view === 'hari') render(); } });
+  if (maket) MK.tempel(document.getElementById('panggung'), d, { hariIni: P.tgl === today(), pilih: bukaObjek, gagal: function () { P.objek = null; if (P.view === 'hari') render(); } });
   var l = document.querySelector('.laci'); if (l) l.scrollTop = gulir;
 }
 
