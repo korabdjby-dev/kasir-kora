@@ -146,6 +146,7 @@
 <body>
 <div class="app" id="app"></div>
 <script src="cek-closing.js?v=3"></script>
+<script src="ceklis.js?v=1"></script>
 <script src="event-admin.js?v=2"></script>
 <script src="peluang-admin.js?v=4"></script>
 <script src="link-admin.js?v=1"></script>
@@ -194,7 +195,7 @@ function gambar() {
   if (maket) top += '<div class="panggung" id="panggung" data-tetap></div>';
   if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
 
-  var html = top + '<div class="wrap">' + CK.htmlMaster() + kartuAngka(d);
+  var html = top + '<div class="wrap">' + CK.htmlMaster() + CL.htmlMaster() + kartuAngka(d);
   if (!maket) html += kartuShift(d) + kartuMenu(d) + kartuTrx(d.terakhir, 'Transaksi terakhir');
   if (!MK.gagal()) html += '<button class="gantirupa" onclick="gantiRupa()">' + (maket ? 'Lihat versi daftar' : 'Lihat maket 3D') + '</button>';
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
@@ -585,7 +586,7 @@ function masuk() {
   if (!v) return;
   P.pin = v; P.err = ''; P.data = null; render(); muat(true);
 }
-function keluar() { CK.lupa(); MK.lupa(); P.objek = null; A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = P.bln = P.dv = P.mb = null; P._siap = false; P.view = 'hari'; render(); }
+function keluar() { CK.lupa(); CL.lupa(); MK.lupa(); P.objek = null; A.pin = ''; A.d = null; EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.data = P.bln = P.dv = P.mb = null; P._siap = false; P.view = 'hari'; render(); }
 function gantiTgl(v) { if (!v) return; MK.gantiHari(); P.objek = null; P.tgl = v; P.ikutHariIni = (v === today()); P.data = null; render(); muat(); }
 
 function muat(cekLogin) {
@@ -631,11 +632,11 @@ function muat(cekLogin) {
   }
   if (P.ikutHariIni && P.tgl !== today()) { P.tgl = today(); P.data = null; }   // otomatis ganti hari
   var tgl = P.tgl;
-  if (P.online && P.data) CK.muat();
+  if (P.online && P.data) { CK.muat(); CL.muatMaster(); }
   call('getLive', [P.pin, tgl]).then(function (d) {
     if (cekLogin) localStorage.setItem('kp_pin', P.pin);
     if (tgl !== P.tgl) return;
-    P.data = d; P.online = true; if (!CK.mengetik()) render(); CK.muat(); siapin();
+    P.data = d; P.online = true; if (!CK.mengetik()) render(); CK.muat(); CL.muatMaster(); siapin();
   }).catch(function (e) {
     if (/PIN/i.test(e.message)) { localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); return; }
     P.online = false; render();
@@ -647,6 +648,7 @@ PL.pasang(EVC = { call: call, pin: function () { return P.pin; }, mode: 'master'
   onPin: function () { EV.lupa(); PL.lupa(); localStorage.removeItem('kp_pin'); P.pin = ''; P.err = 'PIN salah'; render(); } });
 EV.pasang(EVC);
 CK.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari') render(); } });
+CL.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari' && !CK.mengetik()) render(); } });
 P.tgl = today();
 P.ym = bulanIni();
 var URUT = ['hari', 'bulan', 'divide', 'member', 'atur', 'event'];

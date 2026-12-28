@@ -96,6 +96,7 @@
 <body>
 <div class="app" id="app"></div>
 <div class="toast hide" id="toast"></div>
+<script src="ceklis.js?v=1"></script>
 
 <script>
 var S = {
@@ -161,9 +162,15 @@ function render() {
   var a = document.getElementById('app');
   if (!S.setup) { a.innerHTML = loginView(); return; }
   if (!S.shift) { a.innerHTML = shiftView(); return; }
+  if (S.screen === 'ceklis' && window.CL) { a.innerHTML = ceklisView(); return; }
   if (!S.shift.stokIn) { a.innerHTML = stokView('IN'); return; }
   a.innerHTML = ({ order: orderView, bayar: bayarView, sukses: suksesView, rekap: rekapView, antrian: antrianView,
     stokout: function () { return stokView('OUT'); }, stoktambah: tambahView })[S.screen]();
+}
+// Checklist kerja (ceklis.js). Kalau filenya gagal dimuat, kasir tetap jalan tanpa checklist
+function ceklisView() {
+  return header('CHECKLIST', null, 'order') + '<div class="body">' + CL.kartuPos('b') + CL.kartuPos('t') + '</div>' +
+    '<div style="padding:12px 18px 18px"><button class="btn" onclick="go(\'order\')">' + (S.shift.stokIn ? 'Balik ke kasir' : 'Lanjut isi stok IN') + '</button></div>';
 }
 function header(title, sub, back) {
   var st = stats(), sync = S.queue.length ? (S.queue.length + ' belum terkirim') : 'tersimpan';
@@ -218,7 +225,7 @@ function shiftView() {
 function orderView() {
   var list = S.setup.menu.filter(function (m) { return m.kategori === S.tab; });
   var c = cartInfo(), no = nextNo();
-  return header() + '<div class="body"><div class="tabs">' +
+  return header() + '<div class="body">' + (window.CL ? CL.ingat() : '') + '<div class="tabs">' +
     '<button class="pill' + (S.tab === 'coffee' ? ' on' : '') + '" onclick="setTab(\'coffee\')">Coffee</button>' +
     '<button class="pill' + (S.tab === 'non' ? ' on' : '') + '" onclick="setTab(\'non\')">Non coffee</button>' +
     '<button class="pill" style="margin-left:auto" onclick="go(\'antrian\')">Antrian' + (nunggu().length ? ' (' + nunggu().length + ')' : '') + '</button>' +
@@ -357,6 +364,7 @@ function rekapView() {
     (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + st.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
     '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div>' + printerCard() + '</div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
+    (window.CL ? '<button class="btn ghost" onclick="go(\'ceklis\')">Checklist kerja</button>' : '') +
     '<button class="btn" style="background:#fff;color:#ab0808;border:1.5px solid #ab0808" onclick="S.tambah={};go(\'stoktambah\')">+ Tambah stok (bahan habis / restock)</button>' +
     '<button class="btn" onclick="go(\'stokout\')"' + (S.queue.length || batalNunggu() ? ' disabled' : '') + '>Tutup shift</button>' +
     '<div class="small" style="color:#5c4b44;text-align:center;opacity:1">' + (S.queue.length || batalNunggu() ? 'Tunggu semua transaksi terkirim dulu' : 'Stok OUT + expense crew + rekap penjualan, sekali kirim') + '</div>' +
@@ -492,11 +500,11 @@ function titik(v) { var d = String(v == null ? '' : v).replace(/\D/g, '').replac
 function stokView(jenis) {
   var items = S.setup.stokItems || [];
   return header('STOK ' + jenis, jenis === 'IN' ? 'Wajib diisi sebelum buka kasir' : 'Wajib diisi sebelum tutup shift', jenis === 'OUT' ? 'rekap' : null) +
-    '<div class="body"><div class="card"><span class="small" style="color:#5c4b44;opacity:1">Timbang semua bahan. Isi angkanya (gram/pcs), yang kosong tulis 0.</span></div>' +
+    '<div class="body">' + (jenis === 'IN' && window.CL ? CL.ingat() : '') + '<div class="card"><span class="small" style="color:#5c4b44;opacity:1">Timbang semua bahan. Isi angkanya (gram/pcs), yang kosong tulis 0.</span></div>' +
     '<div class="two">' + items.map(function (it, i) {
       return '<div class="card" style="padding:10px"><label class="lbl" for="stk' + i + '">' + esc(it) + '</label>' +
         '<input class="inp" style="min-height:46px;font-size:16px" id="stk' + i + '" inputmode="decimal" value="' + esc(S.stok[it] == null ? '' : S.stok[it]) + '" oninput="S.stok[\'' + esc(it) + '\']=this.value"></div>';
-    }).join('') + '</div>' + (jenis === 'OUT' ? mejaCard() + buktiCard() + jatahCard() + expenseCard() : '') + '</div>' +
+    }).join('') + '</div>' + (jenis === 'OUT' ? (window.CL ? CL.kartuPos('t') : '') + mejaCard() + buktiCard() + jatahCard() + expenseCard() : '') + '</div>' +
     '<div style="padding:12px 18px 18px"><button class="btn" onclick="kirimStok(\'' + jenis + '\')">' +
     (jenis === 'IN' ? 'Simpan stok IN &amp; buka kasir' : 'Simpan stok OUT &amp; tutup shift') + '</button></div>';
 }
@@ -546,16 +554,18 @@ function kirimStok(jenis) {
     if (stats().qr > 0 && !(S.shift.bukti > 0)) return toast('Upload foto bukti QRIS dulu');
     var jatah = jatahList();
     if (!jatah) return toast('Jatah minum: isi nama crew yang ngambil minuman');
+    if (window.CL && (S.busy || !CL.tanyaTutup())) return;
   }
   if (S.busy) return; S.busy = true; toast('Mengirim stok ' + jenis + '...');
   call('simpanStok', [S.pin, S.shift, jenis, nilai], function () {
     S.busy = false; S.stok = {};
-    if (jenis === 'IN') { S.shift.stokIn = true; save(); go('order'); toast('Stok IN tersimpan. Kasir siap.'); return; }
+    if (jenis === 'IN') { S.shift.stokIn = true; if (window.CL) CL.catat('b7', 'OKE'); save(); go('order'); toast('Stok IN tersimpan. Kasir siap.'); return; }
     S.shift.stokOut = true; save();
     call('simpanExpense', [S.pin, S.shift, exp], function () {
     call('simpanJatah', [S.pin, S.shift, jatah], function () {
     call('kirimRekap', [S.pin, S.shift], function () {
       toast('Stok OUT & rekap terkirim. Shift ditutup.');
+      if (window.CL) { CL.catat('t1', 'OKE'); CL.catat('t5', 'OKE'); }
       S.shift = null; S.trx = []; S.exp = {}; S.jatah = null; save(); S.screen = 'order'; render();
     }, function (e) { toast('Stok OUT & expense masuk, tapi rekap gagal: ' + (e.message || '') + '. Coba lagi.'); });
     }, function (e) { toast('Stok OUT & expense masuk, tapi jatah minum gagal: ' + (e.message || '') + '. Coba lagi.'); });
@@ -836,6 +846,10 @@ function pilihPrinter() {
 }
 siapLogo();
 
+if (window.CL) {
+  CL.pasang({ call: call, pin: function () { return S.pin; }, shift: function () { return S.shift; }, simpan: save, render: render, toast: toast, kecilkan: kecilkan, tanya: function (t) { return confirm(t); } });
+  setInterval(CL.kirim, 15000); setTimeout(CL.kirim, 3000);
+}
 render();
 setTimeout(kirimAmbil, 3000);
 </script>
