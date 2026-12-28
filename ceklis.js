@@ -111,6 +111,12 @@ var CL = (function () {
     E.call('cekCeklis', [E.pin(), { tanggal: o.tanggal, rayon: o.rayon, shift: o.shift }, m]).then(function (l) { G.sibuk = false; if (id === G.id) { G.list = l; G.kurang = {}; } E.render(); })
       .catch(function (e) { G.sibuk = false; G.err = 'Belum kesimpen: ' + (e.message || 'cek sinyal'); E.render(); });
   }
+  function ringkasan() {
+    if (tgl() < MULAI) return null;
+    var l = G.list || [], ada = 0;
+    l.forEach(function (o) { ada += DAFTAR.filter(function (x) { return o.item[x.k]; }).length; });
+    return { siap: !!G.list, gagal: !!G.err, isi: ada, semua: l.length * DAFTAR.length, dicek: l.length > 0 && l.every(function (o) { return o.cek; }) };
+  }
   function htmlFinance() {
     if (tgl() < MULAI) return '';
     var h = '<div class="card"><div class="h">Checklist crew</div>' + (G.err ? '<div class="err" role="alert" style="text-align:left">' + esc(G.err) + '</div>' : '');
@@ -161,7 +167,7 @@ var CL = (function () {
   return {
     pasang: function (e) { E = e; }, kirim: kirim, catat: catat, centang: centang, pilihFoto: pilihFoto, kartuPos: kartuPos, ingat: ingat, tanyaTutup: tanyaTutup,
     sibuk: function () { return !!naik; }, beres: function (b) { return !kurangnya(isi(), b).length; },
-    mulai: mulai, tandai: tandai, tulis: tulis, simpanCek: simpanCek, lihat: lihat, htmlFinance: htmlFinance,
+    mulai: mulai, tandai: tandai, tulis: tulis, simpanCek: simpanCek, lihat: lihat, htmlFinance: htmlFinance, ringkasan: ringkasan,
     muatMaster: muatMaster, buka: buka, htmlMaster: htmlMaster, lupa: function () { G.list = null; G.kurang = {}; G.foto = {}; G.waktu = 0; G.buka = ''; G.id++; }
   };
 })();

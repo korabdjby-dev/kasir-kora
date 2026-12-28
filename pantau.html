@@ -96,6 +96,31 @@
   .oke{background:#dcefd9;border-radius:12px;padding:10px 12px;font-size:14px}
   .laci .err{text-align:left}
 
+  /* Divide per hari */
+  .hr{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 2px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .hr::-webkit-scrollbar{display:none}
+  .hr button{flex:none;scroll-snap-align:center;min-width:54px;min-height:56px;border:0;border-radius:14px;background:rgba(0,0,0,.22);color:#fbf4e6;font-size:12px;font-weight:600;padding:6px}
+  .hr button b{display:block;font-size:19px;line-height:1.15}
+  .hr button.on{background:#fbf4e6;color:#ab0808}
+  .hr button i{display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0;background:transparent}
+  .hr button.minus i{background:#ffd23f}.hr button.kurang i{background:#fbf4e6}.hr button.on.kurang i{background:#ab0808}.hr button.on.minus i{background:#d99a00}
+  .bagi{display:flex;height:26px;border-radius:9px;overflow:hidden;background:#f1e5d0;gap:2px}
+  .bagi i{display:block;height:100%;min-width:0;transition:width .55s cubic-bezier(.22,.8,.24,1)}
+  .pos{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f3ead9;font-size:15px}
+  .pos:last-child{border-bottom:0}
+  .pos i{flex:none;width:12px;height:12px;border-radius:4px}
+  .pos span{flex:1;min-width:0}.pos small{display:block;font-size:12px;color:#8a7864}
+  .pos b{font-size:18px;white-space:nowrap}
+  .gulir{overflow-x:auto;margin:0 -14px;padding:0 14px}
+  .tb{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+  .tb th{font-size:12px;color:#8a7864;text-align:right;padding:6px 8px;white-space:nowrap;border-bottom:1.5px solid #eadcc4}
+  .tb td{text-align:right;padding:10px 8px;white-space:nowrap;border-bottom:1px solid #f3ead9}
+  .tb th:first-child,.tb td:first-child{text-align:left;font-weight:700;position:sticky;left:0;padding-left:2px;background:#fff}
+  .tb tr.on td{background:#fff0cd}.tb tbody tr{cursor:pointer}.tb.diam tbody tr{cursor:default}
+  .tb tfoot td{font-weight:700;border-top:1.5px solid #1d1410;border-bottom:0}
+  .tb .neg{color:#ab0808}
+  .gulir .tb{font-size:12px}.gulir .tb th{font-size:11px}.gulir .tb th,.gulir .tb td{padding-left:3px;padding-right:3px}
+
   /* maket 3D di tab Hari ini */
   .panggung{background:#ab0808;--t:max(300px,min(90vw,440px));height:var(--t);margin-top:-1px;border-radius:0 0 24px 24px;overflow:hidden}
   .maket{position:relative;width:100%;height:var(--t);user-select:none;-webkit-user-select:none}
@@ -145,13 +170,13 @@
 </head>
 <body>
 <div class="app" id="app"></div>
-<script src="cek-closing.js?v=3"></script>
-<script src="ceklis.js?v=1"></script>
+<script src="cek-closing.js?v=4"></script>
+<script src="ceklis.js?v=2"></script>
 <script src="event-admin.js?v=2"></script>
 <script src="peluang-admin.js?v=4"></script>
 <script src="link-admin.js?v=1"></script>
 <script src="maket.js?v=2"></script>
-<script src="halus.js?v=1"></script>
+<script src="halus.js?v=2"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 var REFRESH = 15000;
@@ -280,34 +305,62 @@ function bulanIni() { return today().slice(0, 7); }
 function gantiBln(v) { if (!v) return; P.ym = v; P.ikutBulanIni = (v === bulanIni()); P.bln = null; render(); muat(); }
 
 function rpNum(s) { return Number(String(s || '').replace(/[^\d-]/g, '')) || 0; }
+// Pembagian satu hari, semua angkanya dari sheet DIVIDE: empat pos pertama udah dihitung per tanggal di sheet,
+// sisanya dibagi ke pos yang jatahnya persen (Bonus Head, Tabungan, Jatah). Hari yang sisanya minus: tiga pos itu Rp0.
+function bagiHari(d, r) {
+  var pos = d.pos.filter(function (p) { return !/^TOTAL/i.test(p.pos); }), sisa = rpNum(r[8]), out = [];
+  pos.slice(0, 4).forEach(function (p, i) { out.push({ pos: p.pos, rp: rpNum(r[4 + i]), ket: /%/.test(p.jatah) ? p.jatah + ' dari omzet' : 'jatah ' + p.jatah + ' sebulan' }); });
+  var bagi = Math.max(0, sisa), lewat = 0, ekor = pos.slice(4);
+  ekor.forEach(function (p, i) {
+    var n = i === ekor.length - 1 ? bagi - lewat : Math.round(bagi * (parseFloat(String(p.jatah).replace(',', '.')) || 0) / 100);
+    lewat += n; out.push({ pos: p.pos, rp: n, ket: p.jatah + ' dari sisa' });
+  });
+  return { setoran: rpNum(r[3]), sisa: sisa, pos: out };
+}
+var WARNA = ['#ab0808', '#1d1410', '#d99a00', '#7a5c3e', '#e07a5f', '#1a7f37', '#3a5a9b'];
+function pilihHari(t) { P.dvTgl = t; render(); geserHari(true); }
+function geserHari(halus) {   // hari yang dipilih selalu kelihatan di deretan tanggal
+  var w = document.querySelector('.hr'), b = w && w.querySelector('.on'); if (!b) return;
+  w.scrollTo({ left: b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: halus && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'auto' });
+}
+function judulPos(s) { return esc(String(s).charAt(0) + String(s).slice(1).toLowerCase()); }
 function renderDivide(a) {
-  var d = P.dv;
-  var tot = d ? d.pos.filter(function (p) { return /^TOTAL/i.test(p.pos); })[0] : null;
+  var d = P.dv, h = d ? d.harian : [], r = h.filter(function (x) { return x[0] === P.dvTgl; })[0];
+  // Awalnya buka hari terakhir yang setorannya udah masuk
+  if (!r) for (var i = h.length - 1; i >= 0 && !r; i--) if (rpNum(h[i][3])) r = h[i];
+  r = r || h[h.length - 1];
   var top = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small"><span class="live' + (P.online ? '' : ' off') + '"></span>' +
-    (d ? 'Update ' + esc(P.dvUpdate) : 'Memuat…') + '</div></div></div>' + tabs() +
-    '<div class="small" style="margin-top:12px">Divide · ' + esc(d ? d.catatan : '') + '</div>' +
-    '<div class="big">' + esc(tot ? tot.sisa : 'Rp0') + '</div><div class="small">sisa saldo semua pos</div>' +
-    '<div class="split"><div class="pill"><span class="small">Total masuk</span><b>' + esc(tot ? tot.masuk : '-') + '</b></div>' +
-    '<div class="pill"><span class="small">Total keluar</span><b>' + esc(tot ? tot.keluar : '-') + '</b></div></div></div>';
-  if (!d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
-  var html = top + '<div class="wrap"><div class="card"><div class="h">Saldo per pos</div>';
-  d.pos.forEach(function (p) {
-    if (/^TOTAL/i.test(p.pos)) return;
-    var masuk = rpNum(p.masuk) + rpNum(p.saldoAwal), sisa = rpNum(p.sisa), pct = masuk ? Math.max(0, Math.min(100, Math.round(sisa / masuk * 100))) : 0;
-    html += '<div style="margin-bottom:12px"><div class="row"><b>' + esc(p.pos) + '</b><b>' + esc(p.sisa) + '</b></div>' +
-      '<div class="row muted"><span>jatah ' + esc(p.jatah) + ' · masuk ' + esc(p.masuk) + '</span><span>keluar ' + esc(p.keluar) + '</span></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
-  });
-  html += '</div>';
-  var H = d.header || [], lab = function (i, f) { return String(H[i] || '').trim() || f; };
-  html += '<div class="card"><div class="h">Setoran per tanggal</div>';
-  d.harian.slice().reverse().forEach(function (r) {
-    var cek = String(r[9] || ''), warna = /KURANG/i.test(cek) ? 'background:#ffd9d9' : (/SEPI/i.test(cek) ? 'background:#ffe7b3' : '');
-    html += '<div class="line"><div><b>' + esc(r[0]) + '</b> <span class="tag" style="' + warna + '">' + esc(cek || '-') + '</span>' +
-      '<div class="muted">' + lab(1, 'Cash') + ' ' + esc(r[1]) + ' · ' + lab(2, 'QRIS') + ' ' + esc(r[2]) + '</div></div>' +
-      '<div style="text-align:right"><b>' + esc(r[3]) + '</b><div class="muted">' + lab(8, 'sisa') + ' ' + esc(r[8]) + '</div></div></div>';
-  });
-  html += '</div><div class="muted" style="text-align:center">Data dari sheet DIVIDE di MANAGEMENT KORA. Setoran diinput admin lewat Kora Finance.<br><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
+    (d ? 'Update ' + esc(P.dvUpdate) : 'Memuat…') + '</div></div></div>' + tabs();
+  if (!d) { a.innerHTML = top + '</div><div class="wrap"><div class="muted" style="text-align:center">Memuat data…</div></div>'; return; }
+  if (!r) { a.innerHTML = top + '</div><div class="wrap"><div class="card">Belum ada setoran bulan ini.</div></div>'; return; }
+  var tanda = function (x) { return /KURANG/i.test(x[9]) ? 'kurang' : rpNum(x[8]) < 0 ? 'minus' : ''; };
+  top += '<div class="small" style="margin-top:12px">Dana masuk ' + esc(r[0]) + '</div><div class="big">' + rp(rpNum(r[3])) + '</div>' +
+    '<div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(rpNum(r[1])) + '</b></div><div class="pill"><span class="small">QRIS</span><b>' + rp(rpNum(r[2])) + '</b></div></div>' +
+    '<div class="hr">' + h.map(function (x) { var p = String(x[0]).split(' '), t = (p[1] || '').split('/')[0];
+      return '<button data-v="' + esc(x[0]) + '" class="tg ' + tanda(x) + (x === r ? ' on' : '') + '" aria-pressed="' + (x === r) + '" onclick="pilihHari(\'' + esc(x[0]) + '\')">' + esc(p[0]) + '<b>' + Number(t) + '</b><i></i></button>'; }).join('') + '</div></div>';
+
+  // 1. Pembagian hari itu
+  var b = bagiHari(d, r), jml = b.pos.reduce(function (n, p) { return n + p.rp; }, 0) || 1;
+  var html = top + '<div class="wrap"><div class="card" data-v="bagi"><div class="h">Bagi ke mana aja</div><div class="bagi" aria-hidden="true">' +
+    b.pos.map(function (p, i) { return '<i data-v="' + i + '" style="background:' + WARNA[i % 7] + ';width:' + (p.rp / jml * 100) + '%"></i>'; }).join('') + '</div><div style="margin-top:6px">' +
+    b.pos.map(function (p, i) { return '<div class="pos" data-v="' + i + '"><i style="background:' + WARNA[i % 7] + '"></i><span>' + judulPos(p.pos) + '<small>' + esc(p.ket) + '</small></span><b class="hit">' + rp(p.rp) + '</b></div>'; }).join('') + '</div>' +
+    (b.sisa < 0 ? '<div class="info" style="margin-top:8px">Dana masuk hari ini kurang <b>' + rp(-b.sisa) + '</b> buat nutup empat pos pertama. Nutupnya dari sisa hari lain.</div>' : '') +
+    (/KURANG/i.test(r[9]) ? '<div class="info" style="margin-top:8px">Setorannya lebih kecil dari omzet closing. Cek ke admin sebelum dibagi.</div>' : '') + '</div>';
+
+  // 2. Sebulan per pos
+  var tot = d.pos.filter(function (p) { return /^TOTAL/i.test(p.pos); })[0], baris = d.pos.filter(function (p) { return p !== tot; });
+  var pos4 = function (p) { return '<td>' + rpk(rpNum(p.masuk) + rpNum(p.saldoAwal)) + '</td><td>' + (rpNum(p.keluar) ? rpk(rpNum(p.keluar)) : '–') + '</td><td><b>' + (rpNum(p.sisa) < 0 ? '-' + rpk(-rpNum(p.sisa)) : rpk(rpNum(p.sisa))) + '</b></td>'; };
+  var minus = h.reduce(function (n, x) { return n + Math.min(0, rpNum(x[8])); }, 0);
+  html += '<div class="card" data-v="sebulan"><div class="h">Sebulan ini per pos</div><table class="tb diam"><thead><tr><th>Pos</th><th>Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody>' +
+    baris.map(function (p) { return '<tr><td>' + judulPos(p.pos) + '</td>' + pos4(p) + '</tr>'; }).join('') + '</tbody>' + (tot ? '<tfoot><tr><td>Total</td>' + pos4(tot) + '</tr></tfoot>' : '') + '</table>' +
+    (minus < 0 ? '<div class="muted" style="margin-top:8px">Udah dipotong ' + rp(-minus) + ' buat nutup hari yang kurang, jadi bonus, tabungan, dan jatah di sini lebih kecil dari jumlah hariannya.</div>' : '') + '</div>';
+
+  // 3. Sebulan per tanggal
+  var kolom = [3, 4, 5, 6, 7, 8], K = d.header || [], jmlKol = function (k) { return h.reduce(function (n, x) { return n + rpNum(x[k]); }, 0); }, sel = function (n) { return '<td' + (n < 0 ? ' class="neg"' : '') + '>' + (n < 0 ? '-' + rpk(-n) : n ? rpk(n) : '–') + '</td>'; };
+  html += '<div class="card" data-v="tanggal"><div class="h">Sebulan ini per tanggal</div><div class="gulir"><table class="tb"><thead><tr><th>Tgl</th>' + kolom.map(function (k) { return '<th>' + judulPos(K[k] || '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    h.slice().reverse().map(function (x) { return '<tr data-v="' + esc(x[0]) + '"' + (x === r ? ' class="on"' : '') + ' onclick="pilihHari(\'' + esc(x[0]) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td>' + esc(String(x[0]).split('/')[0]) + '</td>' + kolom.map(function (k) { return sel(rpNum(x[k])); }).join('') + '</tr>'; }).join('') +
+    '</tbody><tfoot><tr><td>Total</td>' + kolom.map(function (k) { return sel(jmlKol(k)); }).join('') + '</tr></tfoot></table></div><div class="muted" style="margin-top:8px">Pencet tanggalnya buat lihat pembagian hari itu.</div></div>';
+  html += '<div class="muted" style="text-align:center">Data dari sheet DIVIDE di MANAGEMENT KORA. Setoran diinput admin lewat Kora Finance.<br><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
   a.innerHTML = html;
 }
 
@@ -649,6 +702,7 @@ PL.pasang(EVC = { call: call, pin: function () { return P.pin; }, mode: 'master'
 EV.pasang(EVC);
 CK.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari') render(); } });
 CL.pasang({ call: call, pin: function () { return P.pin; }, render: function () { if (P.view === 'hari' && !CK.mengetik()) render(); } });
+HL.atur({ angka: '.big,.pill b,.k b,.hit' });
 P.tgl = today();
 P.ym = bulanIni();
 var URUT = ['hari', 'bulan', 'divide', 'member', 'atur', 'event'];
@@ -658,6 +712,8 @@ function render() {
   if (dulu && dulu !== v) { var ke = URUT.indexOf(v.split('-')[0]), dr = URUT.indexOf(dulu.split('-')[0]); pindah = ke < dr || (ke === dr && /-link$/.test(dulu)) ? -1 : 1; }
   P._layar = v;
   HL.app(a, KERTAS, pindah); KERTAS.textContent = '';
+  if (P.view === 'divide' && P.dv && P._hr !== dulu + v) geserHari();
+  P._hr = v === 'divide' && !P.dv ? '' : v + v;
   var g = document.getElementById('panggung');
   if (g) MK.tempel(g, P.data, { hariIni: P.tgl === today(), pilih: bukaObjek, gagal: function () { P.objek = null; if (P.view === 'hari') render(); } });
   var data = { hari: P.data, bulan: P.bln, divide: P.dv, member: LT.buka ? null : P.mb }[P.view];

@@ -95,7 +95,15 @@ var CK = (function () {
     Object.keys(x.form || {}).forEach(function (k) { fm[k] = x.form[k]; }); alasan = x.alasan || '';
   }
   function cari(i) { return baris(D)[i]; }
-  function pilih(i, s) { var b = cari(i); if (!b) return; cek[b.k] = { s: s, cat: (cek[b.k] || {}).cat || '' }; simpanDraf(); E.render(); }
+  var luas = {};   // baris yang udah Oke dilipat, dipencet buat dibuka lagi
+  function buka(i) { var b = cari(i); if (b) { luas[b.k] = 1; E.render(); } }
+  function ringkasan() {
+    if (!aktif(D, tgl)) return null;
+    var bs = baris(D);
+    return { n: bs.length, sisa: bs.filter(function (b) { return !cek[b.k]; }).length, tanya: bs.filter(function (b) { return (cek[b.k] || {}).s === 'tanya'; }).length,
+      balik: D.cek.naik.filter(function (o) { return o.status === 'BALIK'; }).length, belumTutup: belumTutup(D) };
+  }
+  function pilih(i, s) { var b = cari(i); if (!b) return; delete luas[b.k]; cek[b.k] = { s: s, cat: (cek[b.k] || {}).cat || '' }; simpanDraf(); E.render(); }
   function jawab(i, v) { var b = cari(i); if (b && cek[b.k]) { cek[b.k].cat = v; simpanDraf(); } }
   function lihat(i) {
     var id = cari(i).foto; foto[id] = 0; E.render();
@@ -112,7 +120,11 @@ var CK = (function () {
     bs.forEach(function (b, i) {
       var c = cek[b.k] || {}, oke = b.jenis === 'exp' ? 'ACC' : 'Oke', f = b.foto && foto[b.foto];
       var tb = function (s, l, w) { return '<button class="btn2" aria-pressed="' + (c.s === s) + '" style="flex:1;min-height:44px;' + (c.s === s ? w : 'color:#1d1410;border-color:#cdbb9f') + '" onclick="CK.pilih(' + i + ',\'' + s + '\')">' + l + '</button>'; };
-      h += '<div style="padding:12px 0;border-bottom:1px solid #f3ead9"><div class="row" style="align-items:flex-start"><b>' + esc(b.judul) + '</b><b style="white-space:nowrap">' + esc(b.kanan) + '</b></div>' +
+      if (c.s === 'oke' && !luas[b.k]) {
+        h += '<button class="ckok" data-v="' + esc(b.k) + '" aria-label="Buka lagi: ' + esc(b.judul) + '" onclick="CK.buka(' + i + ')"><span>✓ ' + esc(b.judul) + '</span><b>' + esc(b.kanan) + '</b></button>';
+        return;
+      }
+      h += '<div data-v="' + esc(b.k) + '" style="padding:12px 0;border-bottom:1px solid #f3ead9"><div class="row" style="align-items:flex-start"><b>' + esc(b.judul) + '</b><b style="white-space:nowrap">' + esc(b.kanan) + '</b></div>' +
         (b.isi ? '<div class="muted">' + esc(b.isi) + '</div>' : '') + (b.alasan ? '<div style="font-size:13px">Alasan crew: <b>' + esc(b.alasan) + '</b></div>' : '') +
         (b.tanpaNota ? '<span class="tag cek">Tanpa nota</span>' : '') +
         (b.foto ? (f ? '<img class="foto" alt="Foto nota" src="data:' + esc(f.mime) + ';base64,' + f.b64 + '">' : '<button class="btn2" style="margin-top:6px;min-height:44px" onclick="CK.lihat(' + i + ')">' + (foto[b.foto] === 0 ? 'Memuat…' : 'Lihat nota') + '</button>') : '') +
@@ -179,7 +191,7 @@ var CK = (function () {
     return h + '</div>';
   }
   return {
-    pasang: function (e) { E = e; }, mulai: mulai, pilih: pilih, jawab: jawab, lihat: lihat, htmlCek: htmlCek, htmlAlasan: htmlAlasan, ketTombol: ketTombol, segar: segar,
+    pasang: function (e) { E = e; }, mulai: mulai, buka: buka, ringkasan: ringkasan, pilih: pilih, jawab: jawab, lihat: lihat, htmlCek: htmlCek, htmlAlasan: htmlAlasan, ketTombol: ketTombol, segar: segar,
     alasan: function (v) { alasan = v; segar(); }, aktif: function () { return aktif(D, tgl); }, kurang: function () { return aktif(D, tgl) ? kurang(D, E.form(), cek, alasan) : ''; },
     kiriman: function () { return kiriman(D, cek, alasan); }, beres: function () { try { localStorage.removeItem(kunci()); } catch (e) {} },
     muat: muat, kirim: kirim, htmlMaster: htmlMaster, pesan: function (v) { M.pesan = v; }, balik: function (k) { M.balik = k; M.pesan = ''; M.err = ''; E.render(); }, mengetik: function () { return !!M.balik; },
