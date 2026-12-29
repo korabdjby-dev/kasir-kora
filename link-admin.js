@@ -1,7 +1,7 @@
 // Master Kora > Member > Link tree. Datanya dari getLinkTree (LinkTree.gs). Pakai P, call, tabs, esc, render dari pantau.html.
 var LT = (function () {
   var ALAMAT = 'https://korabdjby-dev.github.io/kasir-kora/link.html';
-  var TOMBOL = { MENU: 'See the menu', POIN: 'Check your points', LOKASI: 'Find us', EVENT: 'Event & wedding', WA: 'Book us (WhatsApp)', IG: 'Follow us (Instagram)' };
+  var TOMBOL = { MENU: 'See the menu', ANTER: 'Get it delivered', POIN: 'Check your points', LOKASI: 'Find us', EVENT: 'Event & wedding', WA: 'Book us (WhatsApp)', IG: 'Follow us (Instagram)' };
   var ASAL = { IG: 'Instagram', TIKTOK: 'TikTok', QR: 'Scan QR', WA: 'WhatsApp', FB: 'Facebook', LAIN: 'Lainnya / nggak ketahuan' };
   var SEBAR = [['Bio Instagram', ''], ['Bio TikTok', '?s=tt'], ['QR', '?s=qr'], ['WhatsApp', '?s=wa'], ['Facebook', '?s=fb']];
   var s = { buka: false, hari: 7, d: {}, jam: {}, err: '' };

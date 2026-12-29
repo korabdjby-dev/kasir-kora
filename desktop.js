@@ -90,7 +90,7 @@ var MD = (function () {
       shift: function () { return kartuShift(d) + kartuAngka(d); }, closing: function () { return ck + cl || '<div class="muted">Belum ada closing atau checklist.</div>'; } };
     var ruas = '<div class="ruas" role="group" aria-label="Isi panel">' + [['menu', 'Menu'], ['trx', 'Transaksi'], ['shift', 'Shift'], ['closing', 'Closing']].map(function (x) {
       return '<button class="' + (panel === x[0] ? 'on' : '') + '" aria-pressed="' + (panel === x[0]) + '" onclick="MD.panel(\'' + x[0] + '\')">' + x[1] + (x[0] === 'closing' && acc ? '<em aria-label="' + acc + ' nunggu ACC">' + acc + '</em>' : '') + '</button>'; }).join('') + '</div>';
-    a.innerHTML = badan(d.update, kepala, ruas + isi[panel](), 'hari-' + panel, ekor);
+    a.innerHTML = badan(d.update, kepala, AN.html() + ruas + isi[panel](), 'hari-' + panel, ekor);
   }
 
   function layarBulan(a) {

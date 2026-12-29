@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora delivery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ab0808">
+<meta name="description" content="Pesan Kora dianter ke tempat kamu di Banjarbaru. Pilih menu, isi alamat, kirim lewat WhatsApp.">
+<meta property="og:title" content="Kora to your door">
+<meta property="og:description" content="Pilih menu, isi alamat, kita anter.">
+<meta property="og:image" content="https://korabdjby-dev.github.io/kasir-kora/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:only light;--merah:#ab0808;--tua:#7d0505;--krem:#fbf4e6;--tinta:#1a0506;--kuning:#ffd23f;--judul:'Londrina Solid',Impact,sans-serif}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--merah);color:var(--krem);font:400 17px/1.4 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+  main{max-width:560px;margin:0 auto;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  h1,h2,h3,p,fieldset{margin:0}
+  button,input,textarea{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .logo{height:32px;display:block}
+  header{position:relative;overflow:hidden;padding:calc(22px + env(safe-area-inset-top)) 22px 26px}
+  h1{font:900 clamp(56px,18vw,92px)/.88 var(--judul);margin:22px 0 14px;text-wrap:balance}
+  header p{max-width:25em}
+  .promo{display:inline-block;margin-top:16px;padding:9px 14px 10px;background:var(--kuning);color:var(--tinta);font-weight:600;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
+  .syarat{margin-top:12px}
+  /* pas Rain Club nyala: hujan turun di belakang judul */
+  .hujan header{background:#520101}
+  .tetes{position:absolute;inset:0;pointer-events:none}
+  .tetes i{position:absolute;top:-70px;width:3px;height:46px;background:var(--krem);opacity:.28;rotate:12deg;animation:tetes 1s linear infinite}
+  @keyframes tetes{to{transform:translateY(560px)}}
+  header>:not(.tetes){position:relative}
+  h2{font:900 38px/1 var(--judul);padding:26px 22px 14px}
+  .pilih{list-style:none;margin:0;padding:0}
+  .pilih li{display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center;padding:12px 18px;background:var(--krem);color:var(--merah)}
+  .pilih li:nth-child(even){background:var(--tua);color:var(--krem)}
+  .pilih img,.pilih .polos{display:block;width:58px;height:auto;aspect-ratio:.72;object-fit:contain}
+  .pilih h3{font:900 26px/1.02 var(--judul)}
+  .stp{display:grid;grid-template-columns:46px 40px 46px;align-items:center;text-align:center;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+  .stp button{height:46px;border:0;background:var(--merah);color:var(--krem);font:900 32px/1 var(--judul);cursor:pointer;touch-action:manipulation;clip-path:polygon(0 4%,100% 0,97% 100%,3% 96%)}
+  li:nth-child(even) .stp button{background:var(--krem);color:var(--merah)}
+  .stp button:active{background:var(--kuning)!important;color:var(--merah)!important}
+  .stp button[disabled]{opacity:.3;cursor:default}
+  .lompat{animation:lompat .42s ease-out}
+  @keyframes lompat{30%{transform:translateY(-12px) rotate(6deg)}70%{transform:scale(1.06,.94)}}
+  .isian{display:grid;gap:16px;padding:0 22px 28px}
+  .isian label.t,legend{display:block;font-weight:600;padding:0}
+  .isian label.t input,textarea{display:block;width:100%;min-height:52px;margin-top:6px;padding:13px 14px;border:0;border-radius:0;background:var(--krem);color:var(--tinta);font-weight:400;-webkit-appearance:none;appearance:none;resize:vertical}
+  fieldset{border:0;padding:0}
+  .jrk{display:grid;gap:8px;margin-top:8px}
+  .jrk label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;background:var(--tua);cursor:pointer}
+  .jrk label:has(:checked){background:var(--kuning);color:var(--tinta)}
+  .jrk label:has(:focus-visible){outline:4px solid var(--kuning);outline-offset:2px}
+  .jrk input{position:absolute;opacity:0}
+  .jrk b{font:900 24px/1 var(--judul)}
+  .jrk span{text-align:right;line-height:1.2}
+  .lok{width:100%;min-height:52px;margin-top:10px;border:3px solid var(--krem);background:none;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .lok:active{background:var(--krem);color:var(--merah)}
+  #lokKet{margin-top:8px}
+  .hasil{padding:26px 22px 28px;background:var(--krem);color:var(--tinta)}
+  .hasil h2{padding:0 0 12px;color:var(--merah)}
+  .brs{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}
+  .brs span:last-child{white-space:nowrap}
+  .ptg{color:var(--merah);font-weight:700}
+  .tot{align-items:baseline;margin-top:8px;padding-top:12px;border-top:3px solid var(--merah);color:var(--merah);font:900 25px/1 var(--judul)}
+  .tot span:last-child{font-size:42px}
+  .psn{margin:14px 0;padding:12px 14px;background:var(--kuning);font-weight:600}
+  .tutup{padding:0 22px 30px;display:grid;gap:12px}
+  .tutup a,.tutup button{display:block;width:100%;padding:17px 18px 18px;border:0;background:var(--krem);color:var(--merah);font:900 28px/1 var(--judul);text-align:left;text-decoration:none;cursor:pointer;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
+  .tutup a:active,.tutup button:active{background:var(--kuning)}
+  .bar{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#520101}
+  .bar>div{display:flex;align-items:center;gap:14px;max-width:524px;margin:0 auto}
+  .bar p{flex:none;line-height:1.15;font-variant-numeric:tabular-nums}
+  .bar p b{display:block;font:900 27px/1 var(--judul);color:var(--kuning)}
+  .bar a{flex:1;padding:16px 12px 17px;background:var(--kuning);color:var(--merah);font:900 25px/1 var(--judul);text-align:center;text-decoration:none;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%);touch-action:manipulation}
+  .bar a:active{background:var(--krem)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :focus-visible{outline:4px solid var(--kuning);outline-offset:2px}
+  .pilih li:nth-child(odd) :focus-visible,.bar a:focus-visible{outline-color:var(--tinta);outline-offset:-5px}
+  @media (max-width:374px){.pilih li{grid-template-columns:46px 1fr auto;gap:10px;padding:12px}.pilih img,.pilih .polos{width:46px}.pilih h3{font-size:23px}.bar a{font-size:21px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.tetes i{top:auto;bottom:calc(var(--y)*1%)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="tetes" id="tetes" aria-hidden="true" hidden></div>
+    <svg class="logo" viewBox="60 60 1360 780" role="img" aria-label="Kora"><path fill="currentColor" fill-rule="evenodd" d="M1295 66L1199 76L1032 758L1149 760L1167 669L1282 659L1292 767L1413 778L1311 73ZM826 73L742 102L739 809L848 771L854 549L881 557L913 766L1007 760L999 518L921 517L983 458L991 121ZM70 100L71 799L181 807L210 538L234 546L242 815L398 829L382 506L282 482L393 132L273 127L175 429L180 115ZM542 118L439 176L439 762L575 828L686 717L705 167ZM883 151L849 162L851 472L912 427L896 153ZM1237 186L1199 574L1256 564L1270 190ZM558 209L557 710L585 737L580 229Z"/></svg>
+    <h1 id="jdl">Kora to your door</h1>
+    <p id="ket">Bentar, lagi ngecek kita buka atau nggak.</p>
+    <p class="promo" id="promo" hidden></p>
+    <p class="syarat" id="syarat" hidden></p>
+  </header>
+  <div class="tutup" id="tutup" hidden>
+    <button id="ulang" hidden>Coba lagi</button>
+    <a href="menu.html">See the menu</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Museum+Lambung+Mangkurat+Banjarbaru">Find us</a>
+  </div>
+  <div id="form" hidden>
+    <section id="menu" aria-label="Pilih menu"></section>
+    <section id="kirim" aria-labelledby="jk">
+      <h2 id="jk">Where to?</h2>
+      <div class="isian">
+        <label class="t">Nama<input type="text" id="nama" maxlength="40" autocomplete="name"></label>
+        <label class="t">Alamat lengkap dan patokan<textarea id="alamat" rows="3" maxlength="250" autocomplete="street-address" placeholder="Jalan, nomor, warna pagar"></textarea></label>
+        <fieldset><legend>Jarak dari Kora (halaman Museum Lambung Mangkurat)</legend>
+          <div class="jrk" id="jrk"></div>
+          <button type="button" class="lok" id="lok">Cek jarak pakai lokasi HP</button>
+          <p id="lokKet" aria-live="polite">Nggak yakin? Pilih yang paling dekat, nanti kita cek lagi di WhatsApp.</p>
+        </fieldset>
+        <label class="t">Catatan (boleh kosong)<input type="text" id="cat" maxlength="120" autocomplete="off"></label>
+      </div>
+    </section>
+    <section class="hasil" id="hasil" aria-labelledby="jh" hidden>
+      <h2 id="jh">Your order</h2>
+      <div id="rinci"></div>
+      <p class="psn" id="psn" hidden></p>
+      <p>Bayar QRIS atau transfer dulu lewat WhatsApp, baru kita bikin. Esnya dipisah biar nggak encer di jalan.</p>
+    </section>
+  </div>
+  <p class="sr" id="baca" aria-live="polite"></p>
+</main>
+<div class="bar" id="bar" hidden><div><p id="bt" hidden></p><a id="aksi" href="#menu">Pick yours</a></div></div>
+<script>
+{
+// ===== YANG BOLEH DIGANTI-GANTI =====
+let NOWA = '6285828786836';   // nomor yang nerima order
+let MIN_CUP = 2;
+// Ongkir per jarak, dibayar penuh pembeli dan buat crew yang nganter. Bukan omzet kopi.
+let ONGKIR = [
+  { km: 2, harga: 5000 },
+  { km: 5, harga: 10000 },
+  { km: 8, harga: 15000 }
+];
+// Promo Rain Club: tiap beli sekian cup menu seharga minHarga ke atas, gratis 1 cup menu tertentu. Berlaku kelipatan.
+let PROMO = { beli: 2, minHarga: 15000, gratis: 'SWEET KORA' };
+let JUDUL = 'Kora to your door', JUDUL_HUJAN = "It's raining. Still iced.";
+let PROMO_HUJAN = 'Rain Club is on. Buy 2, get a Sweet Kora.';
+let KORA = [-3.442317, 114.838146], BELOK = 1.3;   // titik museum; jarak lurus x 1,3 kira-kira jarak jalan
+let LEWAT = ['MINERAL'];                           // menu yang nggak ditawarin buat anter
+// ====================================
+// Menu, harga, dan buka/tutup dari server (getAnter), ngikut KORA SETTING dan saklar di Master Kora. Di sini cuma foto.
+let API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+let FOTO = ['BUTTERSCOTCH', 'STRAWBERRY LUSH', 'SWEET KORA', 'SPECIAL MATCHA', 'AREN LATTE', 'CHOCO RUSH', 'CAFE LATTE', 'KORACINO', 'SORE', 'MONT BLANC', 'AMERICANO', 'OREO LATTE', 'BLACK PEACH', 'BERRY MATCHA', 'PISTACHIO'];
+let NAMA = { BUTTERSCOTCH: 'Butterscotch Sea Salt' };
+let $ = i => document.getElementById(i), rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+let esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let D = null, MENU = [], isi = {}, titik = null;
+let baca = (tempat, k) => { try { return JSON.parse(tempat().getItem(k)); } catch (e) { return null; } };
+let simpan = (tempat, k, v) => { try { tempat().setItem(k, JSON.stringify(v)); } catch (e) {} };
+let sesi = () => sessionStorage, tetap = () => localStorage;
+isi = baca(sesi, 'order') || {};
+// Nama dan alamat diinget di HP pembeli sendiri, biar order berikutnya tinggal pilih menu
+{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('alamat').value = o.alamat || ''; }
+
+function hitung() {
+  let item = MENU.filter(m => isi[m.k] > 0).map(m => ({ ...m, q: isi[m.k] }));
+  let cup = item.reduce((a, m) => a + m.q, 0), sub = item.reduce((a, m) => a + m.q * m.h, 0);
+  let r = document.querySelector('#jrk :checked'), j = r ? ONGKIR[r.value] : null;
+  let promo = D && D.hujan && MENU.find(m => m.k === PROMO.gratis), kena = item.reduce((a, m) => a + (m.h >= PROMO.minHarga ? m.q : 0), 0);
+  let bonus = promo ? Math.floor(kena / PROMO.beli) : 0, ongkir = j ? j.harga : 0;
+  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !$('alamat').value.trim() ? 'alamat' : !j ? 'jrk' : '';
+  return { item, cup, sub, j, promo, kena, bonus, ongkir, total: sub + ongkir, kurang };
+}
+let nmJarak = i => i ? ONGKIR[i - 1].km + '–' + ONGKIR[i].km + ' km' : 'Sampai ' + ONGKIR[0].km + ' km';
+function pesan(r) {
+  let c = $('cat').value.trim();
+  return 'Halo Kora, saya mau order anter.\n\n' + r.item.map(m => m.q + ' ' + m.n + ': ' + rp(m.q * m.h)).join('\n') +
+    (r.bonus ? '\n' + r.bonus + ' ' + r.promo.n + ': gratis, Rain Club' : '') + '\nOngkir (' + nmJarak(ONGKIR.indexOf(r.j)).toLowerCase() + '): ' + rp(r.ongkir) + '\nTotal: ' + rp(r.total) +
+    '\n\nNama: ' + $('nama').value.trim() + '\nAlamat: ' + $('alamat').value.trim() + (titik ? '\nLokasi: https://maps.google.com/?q=' + titik.join(',') : '') + (c ? '\nCatatan: ' + c : '');
+}
+let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span><span>' + b + '</span></div>', jamBaca;
+function tampil() {
+  let r = hitung(), buka = !!(D && D.buka), hujan = buka && D.hujan;
+  document.body.classList.toggle('hujan', hujan); $('tetes').hidden = !hujan;
+  $('form').hidden = $('bar').hidden = !buka; $('tutup').hidden = buka || !D; $('ulang').hidden = !(D && D.gagal);
+  if (!D) return;
+  $('jdl').textContent = hujan ? JUDUL_HUJAN : buka || D.gagal ? JUDUL : "We're closed for now";
+  $('ket').textContent = D.gagal ? 'Belum bisa ngecek kita buka atau nggak. Cek sinyal, terus coba lagi.' : buka ? 'Pilih menu, isi alamat, kita anter. Minimal ' + MIN_CUP + ' cup, order terakhir jam ' + D.jam[1] + '.00 WITA.' :
+    'Order anter biasanya jam ' + D.jam[0] + '.00 sampai ' + D.jam[1] + '.00 WITA. Sambil nunggu, lihat menunya dulu.';
+  $('promo').hidden = !hujan || !MENU.some(m => m.k === PROMO.gratis); $('promo').textContent = PROMO_HUJAN; $('syarat').hidden = $('promo').hidden;
+  if (!buka) return;
+  MENU.forEach(m => { let li = document.querySelector('li[data-k="' + CSS.escape(m.k) + '"]'); li.querySelector('output').textContent = isi[m.k] || 0; li.querySelector('[data-d="-1"]').disabled = !isi[m.k]; });
+  ONGKIR.forEach((o, i) => { $('ong' + i).textContent = rp(o.harga); });
+  $('hasil').hidden = !r.cup;
+  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : 'pilih jarak dulu') + brs('Total ' + (r.cup + r.bonus) + ' cup', rp(r.total), 'tot');
+  let p = r.cup < MIN_CUP ? 'Minimal ' + MIN_CUP + ' cup. Tambah ' + (MIN_CUP - r.cup) + ' lagi ya.' : !r.promo ? '' : 'Tambah ' + (PROMO.beli - r.kena % PROMO.beli) + ' cup ' + (r.kena ? 'lagi ' : '') + 'menu ' + rp(PROMO.minHarga) + ' ke atas, gratis ' + (r.bonus + 1) + ' ' + r.promo.n + '.';
+  $('psn').textContent = p; $('psn').hidden = !p;
+  $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + (r.cup + r.bonus) + ' cup';
+  let a = $('aksi');
+  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', alamat: 'Isi alamat', jrk: 'Pilih jarak', '': 'Kirim ke WhatsApp' }[r.kurang];
+  a.href = r.kurang ? '#' + (r.kurang === 'menu' ? 'menu' : 'kirim') : 'https://wa.me/' + NOWA + '?text=' + encodeURIComponent(pesan(r));
+  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.total) + '. ' + p : ''; }, 700);
+}
+function gambarMenu() {
+  let kop = MENU.filter(m => !m.non), non = MENU.filter(m => m.non), gb = m => m.f ? '<img src="menu/' + m.f + '.webp" width="346" height="480" alt="" loading="lazy">' : '<span class="polos"></span>';
+  let rak = (j, l) => l.length ? '<h2>' + j + '</h2><ul class="pilih">' + l.map(m => { let n = esc(m.n); return '<li data-k="' + esc(m.k) + '">' + gb(m) + '<div><h3>' + n + '</h3>' + rp(m.h) + '</div><div class="stp"><button data-d="-1" aria-label="Kurangi ' + n + '">−</button><output>0</output><button data-d="1" aria-label="Tambah ' + n + '">+</button></div></li>'; }).join('') + '</ul>' : '';
+  $('menu').innerHTML = rak('Coffee', kop) + rak('Non coffee', non);
+}
+$('syarat').textContent = 'Tiap ' + PROMO.beli + ' cup menu ' + rp(PROMO.minHarga) + ' ke atas gratis 1, berlaku kelipatan. Khusus order anter, nggak bisa digabung tukar poin.';
+$('jrk').innerHTML = ONGKIR.map((o, i) => '<label><b>' + nmJarak(i) + '</b><input type="radio" name="jarak" value="' + i + '"><span id="ong' + i + '"></span></label>').join('');
+$('tetes').innerHTML = Array.from({ length: 26 }, (_, i) => '<i style="--y:' + (i * 37 % 100) + ';left:' + (i * 61 % 104) + '%;animation-delay:-' + (i * 29 % 100) / 100 + 's;animation-duration:' + (.8 + i % 5 * .12) + 's"></i>').join('');
+$('menu').addEventListener('click', e => {
+  let b = e.target.closest('button'); if (!b) return;
+  let li = b.closest('li'), k = li.dataset.k; isi[k] = Math.max(0, Math.min(50, (isi[k] || 0) + Number(b.dataset.d)));
+  simpan(sesi, 'order', isi); tampil();
+  let g = li.firstElementChild; g.classList.remove('lompat'); void g.offsetWidth; if (b.dataset.d > 0) g.classList.add('lompat');
+});
+$('kirim').addEventListener('input', () => { simpan(tetap, 'orderAlamat', { nama: $('nama').value, alamat: $('alamat').value }); tampil(); });
+// Tombol bawah: kalau ada yang kurang, langsung ke kolomnya
+$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k || k === 'menu') return; e.preventDefault(); let t = k === 'jrk' ? $('jrk') : $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
+$('lok').addEventListener('click', () => {
+  let gagal = () => { $('lokKet').textContent = 'Lokasinya nggak kebaca. Pilih jaraknya manual aja ya.'; };
+  if (!navigator.geolocation) return gagal();
+  $('lokKet').textContent = 'Lagi ngecek…';
+  navigator.geolocation.getCurrentPosition(p => {
+    let R = Math.PI / 180, a = p.coords.latitude, b = p.coords.longitude, s = Math.sin((a - KORA[0]) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(KORA[0] * R) * Math.sin((b - KORA[1]) * R / 2) ** 2;
+    let km = 12742 * Math.asin(Math.sqrt(s)) * BELOK, i = ONGKIR.findIndex(o => km <= o.km), teks = km.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+    titik = [a.toFixed(6), b.toFixed(6)];
+    document.querySelectorAll('#jrk input').forEach((x, n) => { x.checked = n === i; });
+    $('lokKet').textContent = i < 0 ? 'Sekitar ' + teks + ' km. Maaf, kita baru bisa anter sampai ' + ONGKIR[ONGKIR.length - 1].km + ' km.' : 'Sekitar ' + teks + ' km. Titik lokasinya ikut kekirim di WhatsApp.';
+    tampil();
+  }, gagal, { timeout: 10000, maximumAge: 60000 });
+});
+let sibuk = false;
+function cek() {
+  if (sibuk) return; sibuk = true;
+  fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'getAnter', args: [] }) }).then(r => r.json()).then(r => {
+    if (!r.ok || !Array.isArray(r.data.menu)) throw 0;
+    let u = k => { let i = FOTO.indexOf(k); return i < 0 ? 99 : i; };
+    let baru = r.data.menu.filter(m => m.harga > 0 && !LEWAT.includes(m.nama)).map(m => ({ k: m.nama, h: m.harga, non: m.kategori === 'non', n: NAMA[m.nama] || m.nama.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()), f: FOTO.includes(m.nama) ? m.nama.toLowerCase().replace(/ /g, '-') : '' })).sort((a, b) => u(a.k) - u(b.k));
+    let beda = JSON.stringify(baru) !== JSON.stringify(MENU); D = r.data; MENU = baru; if (beda) gambarMenu();
+  }).catch(() => { if (!D || D.gagal) D = { gagal: true }; }).then(() => { sibuk = false; tampil(); });
+}
+$('ulang').addEventListener('click', () => { D = null; $('ket').textContent = 'Lagi ngecek…'; tampil(); cek(); });
+cek();
+setInterval(() => { if (!document.hidden) cek(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cek(); });
+}
+</script>
+</body>
+</html>
