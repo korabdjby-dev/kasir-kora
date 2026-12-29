@@ -38,6 +38,9 @@
   .it{margin-top:8px;border-top:1.5px dashed #e3d4ba;padding-top:6px}
   .it div{display:flex;gap:10px;font-size:18px;font-weight:700;padding:3px 0}
   .it span{min-width:30px;color:#ab0808}
+  .c.kirim{background:#ffd23f}.c.kirim .it{border-top-color:#1d1410}.c.kirim .jm{color:#1d1410}
+  .kr{background:#ab0808;color:#fbf4e6;margin:-12px -14px 10px;padding:9px 14px;border-radius:0 14px 0 0;font-size:16px;font-weight:800}
+  .es{margin-top:8px;background:#fff;border-radius:10px;padding:9px 11px;font-size:16px;font-weight:800}
   .kosong{text-align:center;padding:80px 20px;opacity:.7;font-size:18px}
   .login{max-width:360px;margin:40px auto;padding:0 18px;display:flex;flex-direction:column;gap:12px}
   .login input{font-size:22px;letter-spacing:6px;text-align:center;padding:14px;border-radius:12px;border:0}
@@ -131,9 +134,10 @@ function render() {
     var mnt = Math.max(0, Math.floor((now - o.t) / 60000));
     var cls = (mnt >= 10 ? ' telat' : mnt >= 5 ? ' lama' : '') + (B.baru[o.id] && !B.shown[o.id] ? ' baru' : (B.baru[o.id] ? ' baru2' : '')) + (o.keluar ? ' keluar' : '') + (!B.shown[o.id] && !o.keluar ? ' masuk' : '');
     B.shown[o.id] = 1;
+    var kirim = String(o.id).indexOf('ANTER-') === 0;   // delivery dari order.html
     var it = Object.keys(o.items).map(function (k) { return '<div><span>' + esc(o.items[k]) + '×</span>' + esc(k) + '</div>'; }).join('');
-    return '<div class="c' + cls + '"><div class="hd"><div><div class="no">#' + esc(o.no) + '</div><div class="nm">' + esc(o.cust || '-') + '</div></div>' +
-      '<div class="jm"><b>' + (mnt ? mnt + ' mnt' : 'baru') + '</b>' + esc(o.jam) + '</div></div><div class="it">' + it + '</div></div>';
+    return '<div class="c' + cls + (kirim ? ' kirim' : '') + '">' + (kirim ? '<div class="kr">DELIVERY</div>' : '') + '<div class="hd"><div><div class="no">#' + esc(o.no) + '</div><div class="nm">' + esc(kirim ? String(o.cust).replace(' (DELIVERY)', '') : o.cust || '-') + '</div></div>' +
+      '<div class="jm"><b>' + (mnt ? mnt + ' mnt' : 'baru') + '</b>' + esc(o.jam) + '</div></div><div class="it">' + it + '</div>' + (kirim ? '<div class="es">Es pisah di plastik, jangan di cup</div>' : '') + '</div>';
   }).join('');
   a.innerHTML = '<div class="top"><img class="logo" src="logo.png" alt="KORA"><span class="t">BAR</span><div class="r">' +
     '<span class="dot' + (B.online ? '' : ' off') + '"></span>' + (B.online ? esc(B.update) : 'sinyal putus') +

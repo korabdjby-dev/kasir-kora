@@ -131,8 +131,8 @@ function call(fn, args, ok, fail) {
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function menuBy(nama) { return S.setup.menu.filter(function (m) { return m.nama === nama; })[0]; }
 function liveTrx() { return S.trx.filter(function (t) { return !t.batal; }); }
-function stats() {
-  var list = liveTrx(), cup = 0, cash = 0, qr = 0, per = {};
+function stats(pilih) {
+  var list = pilih || liveTrx(), cup = 0, cash = 0, qr = 0, per = {};
   list.forEach(function (t) {
     cup += t.totalCup; if (t.payment === 'QR') qr += t.total; else cash += t.total;
     Object.keys(t.items).forEach(function (k) { per[k] = (per[k] || 0) + t.items[k]; });
@@ -243,7 +243,7 @@ function orderView() {
     '<button class="pill' + (S.tab === 'coffee' ? ' on' : '') + '" onclick="setTab(\'coffee\')">Coffee</button>' +
     '<button class="pill' + (S.tab === 'non' ? ' on' : '') + '" onclick="setTab(\'non\')">Non coffee</button>' +
     '<button class="pill" style="margin-left:auto" onclick="bukaAntrian(false)">Antrian' + (nunggu().length + orderAnter() ? ' (' + (nunggu().length + orderAnter()) + ')' : '') + '</button>' +
-    '<button class="pill" onclick="go(\'rekap\')">Rekap</button></div>' +
+    '<button class="pill" onclick="S.delivery=false;go(\'rekap\')">Rekap</button></div>' +
     '<div class="grid">' + list.map(function (m, i) {
       var q = S.cart[m.nama] || 0;
       return '<div style="position:relative"><button class="item' + (q ? ' sel' : '') + '" style="width:100%" onclick="add(\'' + esc(m.nama) + '\',this)">' +
@@ -359,25 +359,22 @@ function suksesView() {
     '<button class="btn" onclick="go(\'order\')">Order berikutnya</button></div>';
 }
 function rekapView() {
-  var st = stats(), pct = Math.min(100, Math.round(st.cpt / S.setup.targetCupPerTrx * 100));
-  var laku = Object.keys(st.per).sort(function (a, b) { return st.per[b] - st.per[a]; }).slice(0, 3);
-  var daftar = S.trx.slice().reverse().slice(0, 30).map(function (t) {
+  var st = stats(), kirim = !!window.AP && !!S.delivery, jalur = function (t) { return !window.AP || !!t.anter === kirim; }, live = liveTrx(), sini = stats(live.filter(jalur));
+  var laku = Object.keys(sini.per).sort(function (a, b) { return sini.per[b] - sini.per[a]; }).slice(0, 3);
+  var daftar = S.trx.filter(jalur).reverse().slice(0, 30).map(function (t) {
     return '<div class="trx' + (t.batal ? ' batal' : '') + '"><span>#' + t.no + ' · ' + esc(t.cust || '-') + ' · ' + t.totalCup + ' cup · ' + (t.payment === 'QR' ? 'QR' : 'Cash') + '</span><span style="white-space:nowrap">' + rp(t.total) +
       (t.batal ? '' : ' <button class="link" onclick="cetakStruk(\'' + t.id + '\')">Struk</button> <button class="link" onclick="tanyaBatal(\'' + t.id + '\')">' + (S.bt === t.id ? 'Nggak jadi' : 'Batal') + '</button>') + '</span></div>' +
       (t.batal && t.alasan ? '<div class="small" style="color:#5c4b44;opacity:1">Batal: ' + esc(t.alasan) + (t.batalKirim ? ' (nunggu terkirim)' : '') + '</div>' : '') + (S.bt === t.id && !t.batal ? alasanCard(t) : '');
   }).join('') || '<div class="small" style="color:#5c4b44">Belum ada transaksi</div>';
-  var kirim = S.trx.filter(function (t) { return t.anter && !t.batal; }), uangKirim = kirim.reduce(function (a, t) { return a + t.total; }, 0);
+  var luar = live.filter(function (t) { return t.anter; }), koma = function (n) { return String(n).replace('.', ','); };
+  var baris = function (a, b) { return '<div class="row" style="font-size:14px;color:#5c4b44"><span>' + a + '</span><span>' + b + '</span></div>'; };
   return header('REKAP SHIFT', S.shift.rayon + ' · ' + S.shift.tanggal + ' · ' + S.shift.nama, 'order') + '<div class="body">' +
-    '<div class="two"><div class="card"><span class="lbl">Cup terjual</span><span class="big">' + st.cup + '</span>' +
-    '<span class="' + (st.cup >= S.shift.target ? 'ok' : 'warn') + '">Target ' + S.shift.target + (st.cup >= S.shift.target ? ' · tembus' : ' · kurang ' + (S.shift.target - st.cup)) + '</span></div>' +
-    '<div class="card"><span class="lbl">Transaksi</span><span class="big">' + st.n + '</span></div></div>' +
-    '<div class="card"><div class="row"><b style="font-size:13px">Cup per transaksi</b><span class="big" style="font-size:22px;color:#ab0808">' + st.cpt.toFixed(2).replace('.', ',') + '</span></div>' +
-    '<div class="meter"><i style="width:' + pct + '%"></i></div><span class="small" style="color:#5c4b44;opacity:1">Target ' + String(S.setup.targetCupPerTrx).replace('.', ',') + '</span></div>' +
-    '<div class="card"><div class="row"><b style="font-size:13px">Omzet</b><b style="font-size:20px">' + rp(st.cash + st.qr) + '</b></div>' +
-    '<div class="row" style="font-size:13px;color:#5c4b44"><span>Cash</span><span>' + rp(st.cash) + '</span></div>' +
-    '<div class="row" style="font-size:13px;color:#5c4b44"><span>QRIS</span><span>' + rp(st.qr) + '</span></div>' +
-    (kirim.length ? '<div class="row" style="font-size:13px;color:#5c4b44;border-top:1px solid #eadfcf;padding-top:8px"><span>Dine in / take away</span><span>' + rp(st.cash + st.qr - uangKirim) + '</span></div><div class="row" style="font-size:13px;color:#5c4b44"><span>Delivery, ' + kirim.length + ' order</span><span>' + rp(uangKirim) + '</span></div>' : '') + '</div>' +
-    (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + st.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
+    '<div class="card"><span class="lbl">Total shift</span><span class="big">' + rp(st.cash + st.qr) + '</span>' + baris('Cash', rp(st.cash)) + baris('QRIS', rp(st.qr)) +
+    baris('Cup', st.cup + ' dari target ' + S.shift.target) + baris('Cup per transaksi', koma(st.cpt.toFixed(2)) + ' dari target ' + koma(S.setup.targetCupPerTrx)) + '</div>' +
+    tabJalur(live.length - luar.length, luar.length) +
+    (window.AP ? '<div class="card"><span class="lbl">Omzet ' + (kirim ? 'delivery' : 'dine in / take away') + '</span><span class="big">' + rp(sini.cash + sini.qr) + '</span>' + baris('Transaksi', sini.n) + baris('Cup terjual', sini.cup) +
+      (kirim ? baris('Ongkir buat crew', rp(luar.reduce(function (a, t) { return a + t.anter.ongkir; }, 0))) : '') + '</div>' : '') +
+    (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + sini.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
     '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div>' + printerCard() + '</div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
     (window.CL ? '<button class="btn ghost" onclick="go(\'ceklis\')">Checklist kerja</button>' : '') +
@@ -391,18 +388,22 @@ function orderAnter() { return window.AP ? AP.n() : 0; }
 function nunggu() { return S.trx.filter(function (t) { return !t.batal && !t.diambil; }); }
 function menit(iso) { var m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'baru aja' : m + ' mnt'; }
 // Antrian dipisah dua: yang di tempat, sama delivery dari order.html
+function tabJalur(sini, luar) {
+  if (!window.AP) return '';
+  var tab = function (d, nama, n) { return '<button class="pill' + (!!S.delivery === d ? ' on' : '') + '" style="flex:1;padding:4px 10px" aria-pressed="' + (!!S.delivery === d) + '" onclick="S.delivery=' + d + ';render()">' + nama + (n ? ' (' + n + ')' : '') + '</button>'; };
+  return '<div class="tabs">' + tab(false, 'Dine in / take away', sini) + tab(true, 'Delivery', luar) + '</div>';
+}
 function bukaAntrian(d) { S.delivery = !!d; go('antrian'); }
 function antrianView() {
   var kirim = !!window.AP && !!S.delivery, jalur = function (t) { return !window.AP || !!t.anter === kirim; };
   var semua = nunggu(), wait = semua.filter(jalur), luar = semua.filter(function (t) { return t.anter; }).length;
   var done = S.trx.filter(function (t) { return !t.batal && t.diambil && jalur(t); }).slice(-10).reverse();
-  var tab = function (d, nama, n) { return '<button class="pill' + (kirim === d ? ' on' : '') + '" style="flex:1;padding:4px 10px" aria-pressed="' + (kirim === d) + '" onclick="bukaAntrian(' + d + ')">' + nama + (n ? ' (' + n + ')' : '') + '</button>'; };
   return header('ANTRIAN', semua.length + orderAnter() + ' nunggu', 'order') + '<div class="body">' +
-    (window.AP ? '<div class="tabs">' + tab(false, 'Dine in / take away', semua.length - luar) + tab(true, 'Delivery', luar + orderAnter()) + '</div>' : '') +
+    tabJalur(semua.length - luar, luar + orderAnter()) +
     (kirim ? AP.kartu() : '') + (wait.length ? wait.map(function (t) {
       return '<div class="card"><div class="row"><span class="big" style="font-size:22px">#' + t.no + ' · ' + esc(t.cust || '-') + '</span>' +
         '<span class="warn">' + menit(t.waktu) + '</span></div>' +
-        '<div style="font-size:14px">' + esc((t.lines || []).join(' · ')) + '</div>' + (window.AP ? AP.tujuan(t) : '') +
+        '<div style="font-size:14px">' + esc((t.lines || []).join(' · ')) + '</div>' + (t.anter ? '<div class="warn">Es pisah di plastik, jangan di cup</div>' : '') + (window.AP ? AP.tujuan(t) : '') +
         '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">' + (t.anter ? 'Berangkat nganter' : 'Sudah diambil') + '</button></div>';
     }).join('') : kirim && orderAnter() ? '' : '<div class="card"><span class="lbl">' + (kirim ? 'Nggak ada delivery yang nunggu' : 'Nggak ada orderan yang nunggu') + '</span></div>') +
     (done.length ? '<div class="card"><b style="font-size:13px">' + (kirim ? 'Sudah berangkat' : 'Sudah diambil') + '</b>' + done.map(function (t) {
