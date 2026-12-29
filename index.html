@@ -481,8 +481,8 @@ function jatahList() {
 function buktiCard() {
   var qr = stats().qr; if (!qr) return '';
   var n = S.shift.bukti || 0, luar = S.trx.filter(function (t) { return t.anter && !t.batal; }), jml = function (l, f) { return l.reduce(function (a, t) { return a + f(t); }, 0); };
-  // Yang lunas otomatis uangnya di Midtrans, bukan di QRIS gerobak
-  var online = jml(luar.filter(function (t) { return t.anter.lunas; }), function (t) { return t.total; }), ongkir = jml(luar.filter(function (t) { return !t.anter.lunas; }), function (t) { return t.anter.ongkir; });
+  // Yang QRIS-nya dari Midtrans, uangnya di Midtrans, bukan di QRIS gerobak
+  var online = jml(luar.filter(function (t) { return t.anter.midtrans; }), function (t) { return t.total; }), ongkir = jml(luar.filter(function (t) { return !t.anter.midtrans; }), function (t) { return t.anter.ongkir; });
   if (qr === online && !ongkir) return '';
   return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b>' + (ongkir ? ', di rekening tambah ongkir delivery ' + rp(ongkir) + ' jadi <b>' + rp(qr - online + ongkir) + '</b>' : '') + (online ? '. Delivery ' + rp(online) + ' masuk Midtrans, jadi di QRIS gerobak harusnya <b>' + rp(qr - online + ongkir) + '</b>' : '') + '</span>' +
     '<label class="btn" style="min-height:48px;display:flex;align-items:center;justify-content:center;background:' + (n ? '#fff;color:#ab0808;border:1.5px solid #ab0808' : '#ab0808') + '">' +
