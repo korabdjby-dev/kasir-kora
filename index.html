@@ -407,7 +407,7 @@ function antrianView() {
         '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">' + (t.anter ? 'Berangkat nganter' : 'Sudah diambil') + '</button></div>';
     }).join('') : kirim && orderAnter() ? '' : '<div class="card"><span class="lbl">' + (kirim ? 'Nggak ada delivery yang nunggu' : 'Nggak ada orderan yang nunggu') + '</span></div>') +
     (done.length ? '<div class="card"><b style="font-size:13px">' + (kirim ? 'Sudah berangkat' : 'Sudah diambil') + '</b>' + done.map(function (t) {
-      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + '</span>' + (kirim && AP.cara(t) || '<span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span>') + '</div>';
+      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + (kirim ? '<br><span class="small" style="color:#5c4b44;opacity:1">' + AP.tahap(t) + '</span>' : '') + '</span>' + (kirim && AP.cara(t) || '<span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span>') + '</div>';
     }).join('') + '</div>' : '') + '</div>';
 }
 function expenseCard() {

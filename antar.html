@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kora Delivery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ab0808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kora Delivery">
+<link rel="manifest" href="antar.webmanifest">
+<link rel="icon" href="icon-antar-192.png">
+<link rel="apple-touch-icon" href="icon-antar-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:#fbf4e6;color:#1d1410;font:400 16px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+  [hidden]{display:none!important}
+  .top{position:sticky;top:0;z-index:2;background:#ab0808;color:#fbf4e6;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:12px}
+  .top img{height:26px}.top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top button{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+  main{max-width:520px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:12px}
+  h2{font:400 17px/1.2 'Bowlby One',sans-serif;margin:10px 0 0;color:#ab0808}
+  .gps{padding:11px 14px;border-radius:12px;font-weight:600;font-size:14px;background:#e4f1e5;color:#14602b}.gps.x{background:#ffd23f;color:#1d1410}
+  .gps button{min-height:44px;margin-top:4px;padding:0;border:0;background:none;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+  .k{display:grid;gap:10px;background:#fff;border-radius:16px;padding:15px 16px 16px}
+  .k.kini{box-shadow:0 0 0 3px #ab0808}
+  .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .nm{font:400 22px/1.15 'Bowlby One',sans-serif;overflow-wrap:anywhere}.jr{flex:none;font-weight:700;font-size:14px;color:#6b5a4a}
+  .al{overflow-wrap:anywhere}.kc{font-size:14px;color:#5c4b44}
+  .tg{font-weight:800;font-size:18px;color:#ab0808}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .b{display:grid;place-items:center;width:100%;min-height:52px;padding:8px 10px;border:2px solid #ab0808;border-radius:12px;background:#fff;color:#ab0808;font-weight:800;text-align:center;text-decoration:none;position:relative}
+  .b.u{background:#ab0808;color:#fff;font-size:17px}.b:disabled{opacity:.45}.b.on{background:#ab0808;color:#fff}
+  .b i{position:absolute;top:-8px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#ffd23f;color:#1d1410;font:800 14px/24px Inter,sans-serif}
+  .tagih{font:400 40px/1 'Bowlby One',sans-serif;color:#ab0808;text-align:center;padding:6px 0 2px}
+  .qr{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:10px}
+  .poto{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+  .link{min-height:44px;border:0;background:none;color:#5c4b44;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+  .ksg{padding:44px 10px;text-align:center;color:#5c4b44}
+  .login{padding-top:44px}.login label{display:grid;gap:6px;font-weight:700}.login input{min-height:54px;padding:12px 14px;border:2px solid #e3d4ba;border-radius:12px;background:#fff;font-weight:400}
+  .err{color:#ab0808;font-weight:700;min-height:1.4em;margin:0}
+  dialog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#fbf4e6;color:inherit}dialog[open]{display:flex;flex-direction:column}
+  #isi{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:16px}
+  #isi p{margin:0;align-self:flex-start;max-width:82%;padding:9px 13px;border-radius:14px;background:#fff;overflow-wrap:anywhere}#isi p.aku{align-self:flex-end;background:#ab0808;color:#fff}
+  .cpt{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}.cpt button{flex:none;min-height:44px;padding:0 14px;border:2px solid #e3d4ba;border-radius:22px;background:#fff;font-weight:600;font-size:14px}
+  #tulis{display:flex;gap:8px;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}#tulis input{flex:1;min-height:50px;padding:10px 14px;border:2px solid #e3d4ba;border-radius:12px;background:#fff}#tulis button{width:88px}
+  #toast{position:fixed;z-index:9;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:88%;padding:12px 18px;border-radius:12px;background:#1d1410;color:#fbf4e6;font-weight:600}
+  :focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-label="Chat"><div class="top"><button type="button" id="tutup">Tutup</button><b id="dNama"></b><a id="dWa" target="_blank" rel="noopener" style="color:inherit;font-size:14px;padding:12px 0">WhatsApp</a></div><div id="isi" role="log"></div><div class="cpt" id="cpt"></div><form id="tulis"><input id="teks" maxlength="200" autocomplete="off" placeholder="Tulis pesan" aria-label="Tulis pesan"><button class="b u">Kirim</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="kamera" accept="image/*" capture="environment" hidden>
+<script>
+// Kora Delivery: dipakai yang nganter di HP-nya sendiri. Servernya Anter.gs (getAntaran, antarJalan, chatKurir, buktiAntar).
+{
+let API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
+let $ = i => document.getElementById(i), rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID'), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let ambil = (k, d) => { try { let v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+let pin = ambil('kd_pin', ''), nama = ambil('kd_nama', ''), D = null, err = '', putus = false, sibuk = false, kerja = '', bayar = {}, baca = ambil('kd_baca', {}), foto = ambil('kd_foto', []), kenal = null, chatKode = '', fotoKode = '';
+let panggil = (fn, args) => fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(r => { if (!r.ok) throw Object.assign(new Error(r.error), { server: true }); return r.data; });
+let ket = e => e.server ? e.message : 'Sinyal putus, coba lagi ya', tt, toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 2800); };
+let punyaku = () => D ? D.list.filter(o => o.kurir === nama && (o.status === 'DIANTER' || o.status === 'NYAMPE')) : [], jalan = () => punyaku().some(o => o.status === 'DIANTER');
+let cari = k => D && D.list.find(o => o.kode === k), dariP = o => o.chat.filter(x => x.d === 'P').length;
+
+// ===== Lokasi: cuma nyala selama ada yang lagi dianter =====
+let gps = { id: null, pos: null, t: 0, st: '' }, wl = null;
+function aturGps() {
+  if (jalan()) {
+    if (gps.id == null && navigator.geolocation) gps.id = navigator.geolocation.watchPosition(p => { let baru = gps.st !== 'ok'; gps.pos = [+p.coords.latitude.toFixed(5), +p.coords.longitude.toFixed(5)]; gps.t = Date.now(); gps.st = 'ok'; if (baru) { gambar(); muat(); } },
+      e => { gps.st = e.code === 1 ? 'tolak' : 'cari'; if (e.code === 1) { navigator.geolocation.clearWatch(gps.id); gps.id = null; } gambar(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    try { if (!wl && navigator.wakeLock && !document.hidden) { wl = 1; navigator.wakeLock.request('screen').then(w => { wl = w; w.addEventListener('release', () => { wl = null; }); }).catch(() => { wl = null; }); } } catch (e) {}
+  } else {
+    if (gps.id != null) navigator.geolocation.clearWatch(gps.id); gps = { id: null, pos: null, t: 0, st: '' };
+    if (wl && wl.release) wl.release();
+  }
+}
+let ac; function bunyi() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); [0, .2].forEach(d => { let o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.3, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d + .17); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .19); }); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function muat() {
+  if (!pin || !nama || sibuk) return Promise.resolve(); sibuk = true;
+  return panggil('getAntaran', [pin, nama, gps.pos && Date.now() - gps.t < 60000 ? gps.pos : null]).then(d => {
+    putus = false; D = d; let kini = {}, bunyiin = ''; d.list.forEach(o => { kini[o.kode] = dariP(o); if (!kenal) return; if (kenal[o.kode] == null) bunyiin = 'Delivery baru buat ' + o.nama; else if (kini[o.kode] > kenal[o.kode] && (o.kurir === nama || !o.kurir)) bunyiin = 'Chat baru dari ' + o.nama; });
+    if (bunyiin) { bunyi(); toast(bunyiin); } kenal = kini;
+  }).catch(e => { if (/PIN/.test(e.message)) { pin = ''; simpan('kd_pin', ''); D = null; err = 'PIN salah'; } else putus = true; }).then(() => { sibuk = false; aturGps(); gambar(); gambarChat(); kirimFoto(); });
+}
+let jam; function putaran() { clearTimeout(jam); jam = setTimeout(() => { (document.hidden ? Promise.resolve() : muat()).then(putaran); }, jalan() ? 8000 : 12000); }
+function aksi(kode, a, cara) {
+  if (kerja) return; kerja = kode; gambar();
+  panggil('antarJalan', [pin, kode, a, nama, cara]).then(d => { let o = cari(kode); if (o) { o.status = d.status; o.kurir = nama; if (d.status === 'SELESAI') { D.list = D.list.filter(x => x !== o); toast('Selesai. Makasih!'); } } }, e => toast(ket(e))).then(() => { kerja = ''; sibuk = false; aturGps(); gambar(); muat(); });
+}
+// ===== Foto bukti QRIS: disimpan di HP dulu, dikirim ulang sampai masuk =====
+let kirimJalan = false;
+function kirimFoto() {
+  if (kirimJalan || !foto.length || !pin) return; kirimJalan = true; let f = foto[0];
+  panggil('buktiAntar', [pin, f.kode, f.nama, f.b64, f.id]).then(() => true, e => { if (e.server) toast('Foto ditolak: ' + e.message); return e.server && !/PIN/.test(e.message); }).then(beres => { kirimJalan = false; if (beres) { foto = foto.filter(x => x !== f); simpan('kd_foto', foto); gambar(); kirimFoto(); } });
+}
+$('kamera').addEventListener('change', () => {
+  let f = $('kamera').files[0], k = fotoKode; $('kamera').value = ''; if (!f || !k) return;
+  let u = URL.createObjectURL(f), im = new Image(); im.onerror = () => toast('Fotonya nggak kebaca, coba lagi');
+  im.onload = () => { let s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    let url = c.toDataURL('image/jpeg', .7); foto.push({ kode: k, nama, id: k + Date.now(), b64: url.split(',')[1] }); if (!simpan('kd_foto', foto)) toast('Memori HP penuh, jangan tutup app sampai fotonya terkirim');
+    bayar[k] = { ...bayar[k], foto: url }; gambar(); kirimFoto(); };
+  im.src = u;
+});
+// ===== Layar =====
+let rute = o => 'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination=' + (/^-?[\d.]+,-?[\d.]+$/.test(o.titik) ? o.titik : encodeURIComponent(o.alamat + ', Banjarbaru'));
+function kartu(o) {
+  let kini = o.kurir === nama && o.status !== 'DIBIKIN', isi = Object.keys(o.items).map(k => o.items[k] + '× ' + k).concat(o.gratis ? [o.gratis + '× ' + o.menuGratis + ' (gratis)'] : []).join(', '), baru = dariP(o) - (baca[o.kode] || 0), b = bayar[o.kode] || {}, cara = b.cara || o.bayar, mati = kerja ? ' disabled' : '', t = (a, x, c = 'u') => '<button class="b ' + c + '" data-a="' + a + '" data-k="' + o.kode + '"' + mati + '>' + (kerja === o.kode && c === 'u' ? 'Bentar…' : x) + '</button>';
+  let h = '<article class="k' + (kini ? ' kini' : '') + '"><div class="r"><span class="nm">#' + esc(o.no) + ' ' + esc(o.nama) + '</span><span class="jr">' + (o.km != null ? String(o.km).replace('.', ',') + ' km' : 's.d. ' + esc(o.jauh) + ' km') + '</span></div>';
+  if (o.status === 'NYAMPE' && kini) {
+    if (!o.ditempat) return h + '<div class="tg">Udah lunas, tinggal dikasih</div>' + t('SELESAI', 'Udah dikasih') + '</article>';
+    return h + '<div class="tagih">' + rp(o.tagih) + '</div><div class="dua">' + ['CASH', 'QR'].map(c => '<button class="b' + (cara === c ? ' on' : '') + '" aria-pressed="' + (cara === c) + '" data-a="cara" data-c="' + c + '" data-k="' + o.kode + '">' + (c === 'QR' ? 'QRIS' : 'Cash') + '</button>').join('') + '</div>' +
+      (cara === 'QR' ? '<img class="qr" src="qris-kora.png" alt="QRIS Kora Coffee, Jl. Nangaka">' + (b.foto ? '<img class="poto" src="' + b.foto + '" alt="Foto bukti bayar">' : '') + '<button class="b" data-a="foto" data-k="' + o.kode + '">' + (b.foto ? 'Foto ulang' : 'Foto bukti bayarnya') + '</button>' : '') +
+      (cara === 'QR' && !b.foto ? '<button class="b u" disabled>Udah dibayar</button><div class="kc">Foto dulu layar "berhasil" di HP pembeli.</div>' : t('SELESAI', 'Udah dibayar ' + (cara === 'QR' ? 'QRIS' : 'cash'))) + tombolChat(o, baru) + '</article>';
+  }
+  h += '<div class="al">' + esc(o.alamat || (o.titik ? 'Titiknya ada di peta' : '')) + '</div><div class="kc">' + esc(isi) + '</div><div class="tg">' + (o.ditempat ? 'Tagih ' + rp(o.tagih) + ' ' + (o.bayar === 'QR' ? 'QRIS' : 'cash') : 'Udah lunas') + '</div>';
+  if (kini) h += '<div class="dua"><a class="b" target="_blank" rel="noopener" href="' + rute(o) + '">Buka rute</a>' + tombolChat(o, baru) + '</div>' + t('NYAMPE', 'Udah nyampe');
+  else if (o.status === 'DIBIKIN') h += t('JALAN', 'Berangkat');
+  else h += '<div class="kc">Dibawa ' + esc(o.kurir || 'crew lain') + '</div>' + (o.status === 'DIANTER' ? t('JALAN', 'Gue yang bawa', '') : '');
+  return h + '</article>';
+}
+let tombolChat = (o, n) => '<button class="b" data-a="chat" data-k="' + o.kode + '">Chat' + (n > 0 ? '<i>' + n + '</i>' : '') + '</button>', html = '';
+function gambar() {
+  let h;
+  if (!pin || !nama) h = '<div class="top"><img src="logo.png" alt="Kora"><b>Delivery</b></div><main><form class="login k" id="login"><label>Nama lu<input id="fNama" maxlength="30" autocomplete="off" value="' + esc(nama) + '"></label><label>PIN<input id="fPin" type="password" inputmode="numeric" autocomplete="off"></label><p class="err" role="alert">' + esc(err) + '</p><button class="b u">Masuk</button></form></main>';
+  else {
+    let a = punyaku(), s = D ? D.list.filter(o => o.status === 'DIBIKIN') : [], l = D ? D.list.filter(o => o.status !== 'DIBIKIN' && !a.includes(o)) : [], bag = (j, x) => x.length ? '<h2>' + j + '</h2>' + x.map(kartu).join('') : '';
+    h = '<div class="top"><img src="logo.png" alt="Kora"><b>' + esc(nama) + '</b><button data-a="keluar">Ganti</button></div><main>' + (putus ? '<div class="gps x">Sinyal putus, nyoba lagi sendiri.</div>' : '') +
+      (jalan() ? gps.st === 'ok' ? '<div class="gps">Pembeli lagi lihat lokasi lu. Biarin app ini kebuka, soalnya kalau ditutup atau pindah app, lokasinya berhenti.</div>' : gps.st === 'tolak' ? '<div class="gps x">Lokasi HP belum diizinin, jadi pembeli nggak bisa lihat lu di mana. Izinin di pengaturan browser.<br><button data-a="gps">Coba lagi</button></div>' : '<div class="gps x">Nyari lokasi HP…</div>' : '') +
+      bag('Lagi lu bawa', a) + bag('Siap dianter', s) + bag('Dibawa yang lain', l) + (!D ? '<div class="ksg">Memuat…</div>' : D.list.length ? '' : '<div class="ksg">Belum ada delivery. Biarin kebuka, nanti bunyi kalau ada yang masuk.</div>') +
+      (foto.length ? '<div class="kc">' + foto.length + ' foto bukti nunggu terkirim</div>' : '') + (D && D.selesai ? '<div class="k"><div class="r"><b>Selesai malam ini</b><span>' + D.selesai + ' antaran</span></div><div class="r"><span>Ongkir</span><b>' + rp(D.ongkir) + '</b></div></div>' : '') + '</main>';
+  }
+  if (h !== html) { html = h; $('app').innerHTML = h; }
+}
+$('app').addEventListener('submit', e => { e.preventDefault(); let n = $('fNama').value.replace(/[<>"&]/g, '').trim().toUpperCase(), p = $('fPin').value.trim(); if (!n || !p) { err = 'Isi nama sama PIN'; nama = n; return gambar(); } nama = n; pin = p; err = ''; D = kenal = null; simpan('kd_nama', nama); gambar(); muat().then(() => { if (pin) simpan('kd_pin', pin); }); });
+$('app').addEventListener('click', e => {
+  let b = e.target.closest('[data-a]'); if (!b) return; let a = b.dataset.a, k = b.dataset.k, o = cari(k);
+  if (a === 'keluar') { if (jalan() && !confirm('Masih ada yang lagi lu anter. Tetep ganti orang?')) return; pin = ''; simpan('kd_pin', ''); D = kenal = null; aturGps(); return gambar(); }
+  if (a === 'gps') { gps.st = ''; aturGps(); return gambar(); }
+  if (!o) return;
+  if (a === 'chat') return bukaChat(k); if (a === 'foto') { fotoKode = k; return $('kamera').click(); }
+  if (a === 'cara') { bayar[k] = { ...bayar[k], cara: b.dataset.c }; return gambar(); }
+  if (a === 'SELESAI') { let c = (bayar[k] || {}).cara || o.bayar; if (o.ditempat && !confirm(rp(o.tagih) + ' ' + (c === 'QR' ? 'QRIS' : 'cash') + ' dari ' + o.nama + ' udah lu terima?')) return; return aksi(k, a, c); }
+  aksi(k, a);
+});
+// ===== Chat =====
+let isiChat = '';
+function bukaChat(k) { let o = cari(k); chatKode = k; isiChat = ''; $('dNama').textContent = o.nama; $('dWa').href = 'https://wa.me/62' + o.hp.replace(/\D/g, '').replace(/^0/, ''); $('dlg').showModal(); gambarChat(); }
+function gambarChat() {
+  if (!$('dlg').open) return; let o = cari(chatKode); if (!o) return $('dlg').close();
+  if (baca[chatKode] !== dariP(o)) { baca[chatKode] = dariP(o); simpan('kd_baca', baca); gambar(); }
+  let h = o.chat.map(x => '<p class="' + (x.d === 'K' ? 'aku' : '') + '">' + esc(x.x) + '</p>').join('') || '<div class="ksg">Belum ada chat. Pembeli baca di halaman pesanannya.</div>'; if (h !== isiChat) { isiChat = h; $('isi').innerHTML = h; $('isi').scrollTop = 1e6; }
+}
+function kirimChat(x) { let k = chatKode, b = $('tulis').querySelector('button'); x = x.trim(); if (!x || b.disabled) return; b.disabled = true; panggil('chatKurir', [pin, k, x]).then(l => { $('teks').value = ''; let o = cari(k); if (o) o.chat = l; gambarChat(); }, e => toast(ket(e))).then(() => { b.disabled = false; }); }
+$('cpt').innerHTML = ['Gue udah di jalan ya', 'Bentar lagi nyampe', 'Gue udah di depan', 'Titiknya udah bener?'].map(x => '<button type="button">' + x.replace('Gue', 'Aku') + '</button>').join('');
+$('cpt').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') kirimChat(e.target.textContent); });
+$('tulis').addEventListener('submit', e => { e.preventDefault(); kirimChat($('teks').value); });
+$('tutup').addEventListener('click', () => $('dlg').close());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+document.addEventListener('click', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} });
+gambar(); muat(); putaran();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

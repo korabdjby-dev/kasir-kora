@@ -20,13 +20,24 @@ var AP = (function () {
     s.sibuk = true; var ry = S.shift.rayon;
     call('getPesanan', [S.pin, ry], function (d) {
       s.sibuk = false; if (!d || !Array.isArray(d.list)) return; if (!S.shift || S.shift.rayon !== ry) { s.list = []; return; }
-      var dulu = JSON.stringify([s.list, s.tunggu, s.belum]), baru = d.list.filter(function (o) { return !s.bunyi[o.kode] && !ada(o.kode); });
+      var dulu = JSON.stringify([s.list, s.tunggu, s.belum, s.antar]), baru = d.list.filter(function (o) { return !s.bunyi[o.kode] && !ada(o.kode); });
       s.list = d.list; baru.forEach(function (o) { s.bunyi[o.kode] = 1; });
+      ikut(d.antar || {});
       s.auto = !!d.otomatis; s.tunggu = Number(d.tunggu) || 0; s.belum = Array.isArray(d.belum) ? d.belum : [];
       if (s.auto) nunggu().filter(function (o) { return o.lunas; }).forEach(masuk);
       if (baru.length) { bunyi(); toast('Delivery baru dari ' + baru[0].nama + (s.auto ? ', udah lunas' : '')); }
-      if ((baru.length || dulu !== JSON.stringify([s.list, s.tunggu, s.belum])) && (S.screen === 'order' || S.screen === 'antrian')) render();
+      if ((baru.length || dulu !== JSON.stringify([s.list, s.tunggu, s.belum, s.antar])) && (S.screen === 'order' || S.screen === 'antrian')) render();
     }, function (e) { s.sibuk = false; if (/tidak dikenal/i.test(e.message || '')) s.mati = true; });   // server belum dipasang
+  }
+  // Dipencet dari Kora Delivery: tanda berangkat, nama, dan cara bayarnya disamain di sini
+  function ikut(antar) {
+    s.antar = antar; if (s.tuker) return; var ubah = false;
+    S.trx.forEach(function (t) {
+      var a = t.anter && !t.batal && antar[String(t.id).slice(6)]; if (!a || S.queue.some(function (q) { return q.id === t.id; })) return;
+      if (!t.diambil) { t.diambil = new Date().toISOString(); t.ambilOk = true; ubah = true; }
+      if (t.payment !== a.bayar || t.anter.s !== a.s || (a.kurir && t.anter.kurir !== a.kurir)) { t.payment = a.bayar; t.anter.s = a.s; if (a.kurir) t.anter.kurir = a.kurir; ubah = true; }
+    });
+    if (ubah) save();
   }
   function baris(o) { return Object.keys(o.items).map(function (k) { return o.items[k] + '× ' + k; }).concat(o.gratis ? [o.gratis + '× ' + o.menuGratis + ' (GRATIS)'] : []); }
   // Nama menu di server huruf besar semua, di sini ngikut tulisan KORA SETTING
@@ -81,6 +92,7 @@ var AP = (function () {
     lupa: function () { s.list = []; s.belum = []; s.tunggu = 0; },
     tunggu: function () { return aktif() ? s.tunggu : 0; },
     kurir: kurir, tuker: tuker,
+    tahap: function (t) { var a = t.anter || {}; return (a.s === 'SELESAI' ? 'Selesai' : a.s === 'NYAMPE' ? 'Udah nyampe' : 'Lagi di jalan') + (a.kurir ? ', ' + esc(a.kurir) : ''); },
     cara: function (t) { return t.anter && t.anter.ditempat ? '<button class="link" style="min-height:44px;font-size:13px" onclick="AP.tuker(\'' + esc(t.id) + '\')"' + (s.tuker ? ' disabled' : '') + '>' + (s.tuker === t.id ? 'Ganti…' : 'Bayar ' + cara(t.payment) + ', ganti?') + '</button>' : ''; },
     ganti: function () { var x = prompt('Siapa yang nganter delivery sekarang?', S.shift.kurir || kenal()[0] || ''); if (x == null) return; S.shift.kurir = kurir(x); save(); render(); },
     pilih: function () {

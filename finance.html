@@ -241,7 +241,7 @@ function gambar(a) {
     var f = F.foto[b.id];
     bq += '<div><div class="row"><span><b>Shift ' + esc(b.shift) + '</b> · ' + esc(b.nama) + ' · ' + esc(b.waktu) + '</span>' +
       (f ? '' : '<button class="btn2" style="min-height:44px" onclick="lihat(\'' + esc(b.id) + '\')">' + (F.foto[b.id] === 0 ? 'Memuat…' : 'Lihat') + '</button>') + '</div>' +
-      '<div class="muted">QRIS di kasir saat itu: ' + rp(b.qr) + '</div>' +
+      '<div class="muted">' + (String(b.nama).indexOf('DELIVERY') === 0 ? 'Harus masuk: ' : 'QRIS di kasir saat itu: ') + rp(b.qr) + '</div>' +
       (f ? '<img class="foto" src="data:' + f.mime + ';base64,' + f.b64 + '" alt="Bukti QRIS">' : '') + '</div>';
   });
   html += kartu('bukti', 'Bukti QRIS', '', d.bukti.length ? d.bukti.length + ' foto' : d.qr ? 'Belum ada' : 'Nggak ada QRIS', d.bukti.length ? 'ok' : d.qr ? 'x' : '', bq);
