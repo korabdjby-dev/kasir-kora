@@ -18,7 +18,7 @@ var CK = (function () {
         return;
       }
       var a = c.batal[t.id];
-      out.push({ k: 'batal-' + t.id, jenis: 'batal', judul: 'Batal #' + t.no + ', ' + (t.cust || '-'), kanan: rp(t.total),
+      out.push({ k: 'batal-' + t.id, jenis: 'batal', judul: (a && /^UDAH (BERANGKAT|DIBAYAR)/.test(a.alasan) ? 'Batal padahal udah ' + (/^UDAH D/.test(a.alasan) ? 'dibayar' : 'berangkat') + ' #' : 'Batal #') + t.no + ', ' + (t.cust || '-'), kanan: rp(t.total),
         isi: Object.keys(t.items || {}).map(function (m) { return t.items[m] + '× ' + m; }).join(', ') + ' · ' + (t.pay === 'QR' ? 'QRIS' : 'cash') + (a && a.jam ? ' · dibatalin jam ' + a.jam : ''),
         alasan: a && a.alasan ? a.alasan : 'nggak ditulis' });
     });

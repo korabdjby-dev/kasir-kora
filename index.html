@@ -397,7 +397,7 @@ function bukaAntrian(d) { S.delivery = !!d; go('antrian'); }
 function antrianView() {
   var kirim = !!window.AP && !!S.delivery, jalur = function (t) { return !window.AP || !!t.anter === kirim; };
   var semua = nunggu(), wait = semua.filter(jalur), luar = semua.filter(function (t) { return t.anter; }).length;
-  var done = S.trx.filter(function (t) { return !t.batal && t.diambil && jalur(t); }).slice(-10).reverse();
+  var done = S.trx.filter(function (t) { return !t.batal && t.diambil && jalur(t); }).filter(function (t, i, a) { return i >= a.length - 10 || (t.anter && t.anter.ditempat && t.anter.s !== 'SELESAI'); }).reverse();
   return header('ANTRIAN', semua.length + orderAnter() + ' nunggu', 'order') + '<div class="body">' +
     tabJalur(semua.length - luar, luar + orderAnter()) +
     (kirim ? AP.kartu() : '') + (wait.length ? wait.map(function (t) {
@@ -407,7 +407,7 @@ function antrianView() {
         '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">' + (t.anter ? 'Berangkat nganter' : 'Sudah diambil') + '</button></div>';
     }).join('') : kirim && orderAnter() ? '' : '<div class="card"><span class="lbl">' + (kirim ? 'Nggak ada delivery yang nunggu' : 'Nggak ada orderan yang nunggu') + '</span></div>') +
     (done.length ? '<div class="card"><b style="font-size:13px">' + (kirim ? 'Sudah berangkat' : 'Sudah diambil') + '</b>' + done.map(function (t) {
-      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + (kirim ? '<br><span class="small" style="color:#5c4b44;opacity:1">' + AP.tahap(t) + '</span>' : '') + '</span>' + (kirim && AP.cara(t) || '<span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span>') + '</div>';
+      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + (kirim ? '<br><span class="small" style="color:#5c4b44;opacity:1">' + AP.tahap(t) + '</span>' : '') + '</span>' + (kirim && AP.cara(t) && '<span style="display:grid;justify-items:end">' + AP.cara(t) + '</span>' || '<span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span>') + '</div>';
     }).join('') + '</div>' : '') + '</div>';
 }
 function expenseCard() {
@@ -574,6 +574,7 @@ function kirimStok(jenis) {
     if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
     if (S.queue.length || batalNunggu()) return toast('Tunggu semua transaksi terkirim dulu');
     if (orderAnter()) return toast('Masih ada delivery yang belum diterima. Terima atau tolak dulu');
+    if (window.AP && AP.gantung()) return toast(AP.gantung() + ' delivery belum selesai. Pastiin udah dibayar, atau batalin');
     if (window.AP && AP.tunggu()) return toast('Masih ada pembeli delivery yang lagi bayar. Tunggu bentar, paling lama 20 menit');
     var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
     if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
