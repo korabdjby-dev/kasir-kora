@@ -76,6 +76,11 @@
   .sub{display:flex;gap:8px}
   .sub button{flex:1;border:1.5px solid #eadcc4;background:#fff;color:#1d1410;border-radius:12px;padding:12px;font-size:15px;font-weight:700}
   .sub button.on{background:#1d1410;border-color:#1d1410;color:#fbf4e6}
+  .mn{display:flex;align-items:center;gap:12px}.mn .item{flex:1;min-width:0;border-bottom:0;margin:0}.mn{border-bottom:1px solid #f3ead9}.mn:last-child{border-bottom:0}
+  .onoff{flex:none;width:52px;height:44px;border:0;background:none;padding:0;position:relative}
+  .onoff::before{content:'';position:absolute;left:0;right:0;top:7px;height:30px;border-radius:99px;background:#cdbb9f;transition:background-color .2s}
+  .onoff i{position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+  .onoff[aria-checked=true]::before{background:#ab0808}.onoff[aria-checked=true] i{transform:translateX(22px)}
   .item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid #f3ead9;padding:12px 0;min-height:44px;font-size:15px;color:#1d1410}
   .item:last-child{border-bottom:0}
   .item.off b{color:#8a7864;text-decoration:line-through}
@@ -538,15 +543,25 @@ function renderAtur(a) {
   h += '<button class="btn" onclick="buka(\'baru\')"' + (d.shift ? ' disabled' : '') + '>' + (menu ? 'Tambah menu' : 'Tambah barang') + '</button>';
   var baris = function (x) {
     var i = list.indexOf(x);
-    return '<button class="item' + (x.aktif ? '' : ' off') + '" onclick="buka(' + i + ')"><span><b>' + esc(judul(x.nama)) + '</b><span class="muted">' +
-      (menu ? esc(x.kode) + ' · HPP ' + rp(x.cost) : (x.isi ? 'isi ' + rib(x.isi) : 'bikin sendiri') + (x.dipakai.length ? ' · dipakai ' + x.dipakai.length + ' menu' : '')) + '</span></span><b style="white-space:nowrap">' + (menu || x.harga ? rp(x.harga) : '-') + '</b></button>';
+    var tombol = '<button class="item' + (x.aktif ? '' : ' off') + '" onclick="buka(' + i + ')"><span><b>' + esc(judul(x.nama)) + '</b><span class="muted">' +
+      (menu ? (x.aktif ? esc(x.kode) + ' · HPP ' + rp(x.cost) : 'Lagi off, nggak dijual') : (x.isi ? 'isi ' + rib(x.isi) : 'bikin sendiri') + (x.dipakai.length ? ' · dipakai ' + x.dipakai.length + ' menu' : '')) + '</span></span><b style="white-space:nowrap">' + (menu || x.harga ? rp(x.harga) : '-') + '</b></button>';
+    if (!menu) return tombol;
+    return '<div class="mn">' + tombol + '<button class="onoff" role="switch" aria-checked="' + x.aktif + '" aria-label="' + esc(judul(x.nama)) + '" onclick="onoff(' + i + ')"' + (A.sibuk ? ' disabled' : '') + '><i></i></button></div>';
   };
   var grup = function (jud, f) { var l = list.filter(f); return l.length ? '<div class="card"><div class="h">' + jud + '</div>' + l.map(baris).join('') + '</div>' : ''; };
-  h += menu ? grup('Coffee', function (m) { return m.aktif && m.kategori === 'coffee'; }) + grup('Non coffee', function (m) { return m.aktif && m.kategori === 'non'; }) + grup('Lagi di-takedown', function (m) { return !m.aktif; })
+  h += menu ? '<div class="muted">Ada yang habis? Geser off. Langsung ilang dari halaman order dan menu pembeli, paling lama semenit.</div>' + (A.err && !A.laci ? '<div class="err" role="alert" style="text-align:left">' + esc(A.err) + '</div>' : '') +
+    grup('Coffee', function (m) { return m.kategori !== 'non'; }) + grup('Non coffee', function (m) { return m.kategori === 'non'; })
     : grup('Dipakai', function (b) { return b.aktif; }) + grup('Udah dihilangin', function (b) { return !b.aktif; });
   if (d.log.length) h += '<div class="card"><div class="h">Catatan perubahan</div>' + d.log.map(function (l) {
     return '<div class="line"><span><b>' + esc(judul(l.nama)) + '</b><div class="muted">' + esc(l.ket) + '</div></span><span class="muted" style="text-align:right">' + esc(l.waktu) + '<br>' + esc(judul(l.oleh)) + '</span></div>'; }).join('') + '</div>';
   a.innerHTML = h + '</div>' + (A.laci ? laci() : '');
+}
+// Saklar menu habis: sekali geser, tanpa konfirmasi, soalnya bisa langsung dibalikin. Sama kayak takedown (STATUS NONAKTIF), tetap kecatat di catatan perubahan.
+function onoff(i) {
+  var x = A.d.menu[i], oleh = 'Fuad'; if (!x || A.sibuk) return; try { oleh = localStorage.getItem('kp_oleh') || oleh; } catch (e) {}
+  var ke = !x.aktif; x.aktif = ke; A.sibuk = true; A.err = A.pesan = ''; render();
+  call('ubahMaster', [A.pin || P.pin, 'menuStatus', { nama: x.nama, aktif: ke, oleh: oleh, paksa: true }]).then(function (r) { A.sibuk = false; A.d = r; render(); })
+    .catch(function (e) { A.sibuk = false; x.aktif = !ke; A.err = judul(x.nama) + ' belum keganti: ' + (/fetch|network/i.test(e.message) ? 'sinyal putus, coba lagi' : e.message); render(); });
 }
 function buka(i) {
   var menu = A.sub === 'menu', x = i === 'baru' ? null : (menu ? A.d.menu : A.d.barang)[i], oleh = ''; try { oleh = localStorage.getItem('kp_oleh') || ''; } catch (e) {}
