@@ -570,6 +570,7 @@ function kirimStok(jenis) {
     if (kurang.length) return toast('Expense crew belum lengkap (yang nggak ada tulis 0)');
     if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
     if (S.queue.length || batalNunggu()) return toast('Tunggu semua transaksi terkirim dulu');
+    if (orderAnter()) return toast('Masih ada delivery yang belum dicek. Cek uangnya dulu, atau tolak');
     var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
     if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
     if (lain.some(function (x) { return !x.rp; })) return toast('Isi harga belanja lainnya');
@@ -884,6 +885,9 @@ if (window.CL) {
   CL.pasang({ call: call, pin: function () { return S.pin; }, shift: function () { return S.shift; }, simpan: save, render: render, toast: toast, kecilkan: kecilkan, tanya: function (t) { return confirm(t); } });
   setInterval(CL.kirim, 15000); setTimeout(CL.kirim, 3000);
 }
+// Layar jangan mati selama shift: kalau HP-nya ngunci, delivery baru nggak bunyi
+function layarNyala() { try { if (window.AP && navigator.wakeLock && S.shift && !document.hidden) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+document.addEventListener('visibilitychange', layarNyala); document.addEventListener('click', function () { if (Date.now() - (S.layar || 0) > 60000) { S.layar = Date.now(); layarNyala(); } });
 if (window.AP) { setInterval(AP.muat, 15000); setTimeout(AP.muat, 2000); document.addEventListener('visibilitychange', function () { if (!document.hidden) AP.muat(); }); }
 render();
 setTimeout(kirimAmbil, 3000);

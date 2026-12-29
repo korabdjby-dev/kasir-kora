@@ -322,9 +322,9 @@ function kirim() {
   }).catch(e => { salah = /^server:/.test(e.message) ? e.message.slice(7) + '.' : 'Sinyal putus. Pencet sekali lagi ya, nggak bakal dobel.'; cek(); }).then(() => { kirimSibuk = false; tampil(); });
 }
 function tampilJalan() {
-  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Order kadaluarsa', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBIKIN: 1, DIANTER: 2 }[s];
+  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Waktu bayarnya habis', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBIKIN: 1, DIANTER: 2 }[s];
   $('js').textContent = mati || ['Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
-  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' ? 'Kelamaan nggak dibayar. Kalau kamu udah bayar, DM Instagram @kora.bdj.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
+  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' ? 'Udah bayar? Tenang, kasir masih bisa ngecek, halaman ini berubah sendiri. Belum bayar? Jangan bayar lagi, bikin order baru aja.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
   $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = $('qrSimpan').hidden = !QRIS; $('qrKosong').hidden = !!QRIS; if (QRIS && !$('qr').src) { $('qr').src = QRIS; $('qrSimpan').href = QRIS; }
   $('langkah').hidden = !!mati; $('langkah').innerHTML = ['Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
   $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir', rp(jalan.ongkir), 'ong') + brs('Total', rp(jalan.total), 'tot');
