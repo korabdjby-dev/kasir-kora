@@ -1,7 +1,8 @@
-// Order anter di Kora POS (Anter.gs). Pesanan dari order.html muncul di sini, kasir cek uangnya, terus jadi transaksi QRIS biasa.
+// Order anter di Kora POS (Anter.gs). Kalau konfirmasi otomatis nyala di server, yang dateng ke sini cuma pesanan lunas dan langsung masuk antrean.
+// Kalau belum, pesanannya nunggu di sini sampai kasir ngecek uangnya. Dua-duanya jadi transaksi QRIS biasa.
 // Numpang fungsi di index.html (S, call, save, flush, nextNo, menuBy). Kalau file ini gagal dimuat, kasir tetap jalan tanpa order anter.
 var AP = (function () {
-  var s = { list: [], mati: false, sibuk: false, tolak: '', bunyi: {}, ac: null };
+  var s = { list: [], mati: false, sibuk: false, tolak: '', bunyi: {}, ac: null, tunggu: 0, auto: false };
   function ada(k) { return S.trx.some(function (t) { return t.id === 'ANTER-' + k; }); }
   function nunggu() { return s.list.filter(function (o) { return !ada(o.kode); }); }
   function aktif() { return !!(S.pin && S.setup && S.shift && S.shift.stokIn && !s.mati); }
@@ -18,10 +19,12 @@ var AP = (function () {
     s.sibuk = true; var ry = S.shift.rayon;
     call('getPesanan', [S.pin, ry], function (d) {
       s.sibuk = false; if (!d || !Array.isArray(d.list)) return; if (!S.shift || S.shift.rayon !== ry) { s.list = []; return; }
-      var dulu = JSON.stringify(s.list), baru = d.list.filter(function (o) { return !s.bunyi[o.kode] && !ada(o.kode); });
+      var dulu = JSON.stringify([s.list, s.tunggu]), baru = d.list.filter(function (o) { return !s.bunyi[o.kode] && !ada(o.kode); });
       s.list = d.list; baru.forEach(function (o) { s.bunyi[o.kode] = 1; });
-      if (baru.length) { bunyi(); toast('Delivery baru dari ' + baru[0].nama); }
-      if (dulu !== JSON.stringify(s.list) && (S.screen === 'order' || S.screen === 'antrian')) render();
+      s.auto = !!d.otomatis; s.tunggu = Number(d.tunggu) || 0;
+      if (s.auto) nunggu().filter(function (o) { return o.lunas; }).forEach(masuk);
+      if (baru.length) { bunyi(); toast('Delivery baru dari ' + baru[0].nama + (s.auto ? ', udah lunas' : '')); }
+      if ((baru.length || dulu !== JSON.stringify([s.list, s.tunggu])) && (S.screen === 'order' || S.screen === 'antrian')) render();
     }, function (e) { s.sibuk = false; if (/tidak dikenal/i.test(e.message || '')) s.mati = true; });   // server belum dipasang
   }
   function baris(o) { return Object.keys(o.items).map(function (k) { return o.items[k] + '× ' + k; }).concat(o.gratis ? [o.gratis + '× ' + o.menuGratis + ' (GRATIS)'] : []); }
@@ -31,12 +34,15 @@ var AP = (function () {
     var o = nunggu().filter(function (x) { return x.kode === kode; })[0]; if (!o || !S.shift) return;
     if (!confirm('Cek dulu di aplikasi bank/merchant.\nUang ' + rp(o.total + o.ongkir) + ' dari ' + o.nama + ' udah masuk?')) return;
     if (ada(kode)) return;
+    masuk(o); render(); toast('#' + S.shift.counter + ' masuk antrean bar');
+  }
+  function masuk(o) {
     var items = {}; Object.keys(o.items).forEach(function (k) { items[samain(k)] = o.items[k]; });
-    var t = { id: 'ANTER-' + kode, no: nextNo(), waktu: new Date().toISOString(), tanggal: S.shift.tanggal, rayon: S.shift.rayon, nama: S.shift.nama, shift: S.shift.shift,
+    var t = { id: 'ANTER-' + o.kode, no: nextNo(), waktu: new Date().toISOString(), tanggal: S.shift.tanggal, rayon: S.shift.rayon, nama: S.shift.nama, shift: S.shift.shift,
       payment: 'QR', items: items, cust: o.nama + ' (DELIVERY)', lines: baris(o), totalCup: o.cup, total: o.total, diterima: 0, kembalian: 0,
-      anter: { titik: o.titik, alamat: o.alamat, ongkir: o.ongkir, hp: o.hp, km: o.km, jauh: o.jauh } };
+      anter: { titik: o.titik, alamat: o.alamat, ongkir: o.ongkir, hp: o.hp, km: o.km, jauh: o.jauh, lunas: !!o.lunas, kurir: S.shift.kurir || '' } };
     if (o.gratis) t.promo = { menu: o.menuGratis, qty: o.gratis };
-    S.shift.counter = t.no; S.trx.push(t); S.queue.push(t); save(); render(); toast('#' + t.no + ' masuk antrean bar'); flush();
+    S.shift.counter = t.no; S.trx.push(t); S.queue.push(t); save(); flush();
   }
   function tolak(kode) {
     var o = nunggu().filter(function (x) { return x.kode === kode; })[0]; if (!o || s.tolak) return;
@@ -45,21 +51,38 @@ var AP = (function () {
     call('tolakPesanan', [S.pin, kode, S.shift.nama], function () { s.tolak = ''; s.list = s.list.filter(function (x) { return x.kode !== kode; }); render(); toast('Order ditolak'); },
       function (e) { s.tolak = ''; render(); toast(e.message || 'Gagal, cek sinyal'); });
   }
+  // Yang nganter: dipilih waktu buka shift, bisa diganti di tab Delivery. Berlaku buat delivery sesudahnya. Nama yang pernah dipakai diinget di HP ini.
+  function rapi(x) { return String(x || '').replace(/[<>"&]/g, '').trim().slice(0, 30).toUpperCase(); }
+  function kenal() { try { return JSON.parse(localStorage.getItem('anterNama')) || []; } catch (e) { return []; } }
+  function kurir(x) {
+    x = rapi(x); if (!x) return '';
+    try { localStorage.setItem('anterNama', JSON.stringify([x].concat(kenal().filter(function (n) { return n !== x; })).slice(0, 8))); } catch (e) {}
+    return x;
+  }
   function tujuan(a) {
     var g = 'min-height:44px;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 10px';
-    return '<div style="font-size:14px">' + (a.km != null ? 'Sekitar ' + String(a.km).replace('.', ',') + ' km' : 'Sampai ' + esc(a.jauh) + ' km') + (a.alamat ? ' · ' + esc(a.alamat) : '') + '<br>Ongkir <b>' + rp(a.ongkir) + '</b>, udah masuk QRIS</div>' +
+    return '<div style="font-size:14px">' + (a.km != null ? 'Sekitar ' + String(a.km).replace('.', ',') + ' km' : 'Sampai ' + esc(a.jauh) + ' km') + (a.alamat ? ' · ' + esc(a.alamat) : '') + '<br>Ongkir <b>' + rp(a.ongkir) + '</b>, udah masuk QRIS' + (a.kurir ? '<br>Yang nganter <b>' + esc(a.kurir) + '</b>' : '') + '</div>' +
       '<div class="two">' + (/^-?[\d.]+,-?[\d.]+$/.test(a.titik) ? '<a class="chip" style="' + g + '" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + a.titik + '">Buka titik</a>' : '') +
       '<a class="chip" style="' + g + '" target="_blank" rel="noopener" href="https://wa.me/62' + String(a.hp).replace(/\D/g, '').replace(/^0/, '') + '">Chat pembeli</a></div>';
   }
   return {
     muat: muat, bayar: bayar, tolak: tolak, n: function () { return aktif() ? nunggu().length : 0; },
-    lupa: function () { s.list = []; },
+    lupa: function () { s.list = []; s.tunggu = 0; },
+    tunggu: function () { return aktif() ? s.tunggu : 0; },
+    kurir: kurir,
+    ganti: function () { var x = prompt('Siapa yang nganter delivery sekarang?', S.shift.kurir || kenal()[0] || ''); if (x == null) return; S.shift.kurir = kurir(x); save(); render(); },
+    pilih: function () {
+      return '<label class="lbl" for="kurir">Yang nganter delivery (boleh nyusul)</label><input class="inp" id="kurir" list="kurirAda" maxlength="30" autocomplete="off" placeholder="Nama crew">' +
+        '<datalist id="kurirAda">' + kenal().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+    },
     ingat: function () {
       var n = this.n(); if (!n) return '';
       return '<button class="card" style="width:100%;text-align:left;background:#ffd23f;border-color:#ffd23f;color:#1d1410;font-size:15px" onclick="bukaAntrian(true)"><b>' + n + ' delivery nunggu dicek ›</b></button>';
     },
     kartu: function () {
-      return !aktif() ? '' : nunggu().map(function (o) {
+      if (!aktif()) return '';
+      return '<div class="card"><div class="row"><span style="font-size:14px">Yang nganter: <b>' + (S.shift.kurir ? esc(S.shift.kurir) : 'belum diisi') + '</b></span><button class="chip" style="min-height:44px;padding:0 14px" onclick="AP.ganti()">' + (S.shift.kurir ? 'Ganti' : 'Isi') + '</button></div>' +
+        (s.tunggu ? '<span class="small" style="color:#5c4b44;opacity:1">' + s.tunggu + ' pembeli lagi bayar. Masuk sendiri kalau udah lunas.</span>' : '') + '</div>' + nunggu().map(function (o) {
         return '<div class="card" style="border-color:#ffd23f;border-width:3px"><div class="row"><span class="big" style="font-size:22px">' + esc(o.nama) + '</span><span class="warn">Belum dibayar</span></div>' +
           '<div style="font-size:14px">' + esc(baris(o).join(' · ')) + '</div><div class="row"><span class="lbl">QRIS yang harus masuk</span><b style="font-size:22px;color:#ab0808">' + rp(o.total + o.ongkir) + '</b></div>' + tujuan(o) +
           '<button class="btn" style="min-height:48px" onclick="AP.bayar(\'' + esc(o.kode) + '\')">Udah bayar, bikin</button>' +

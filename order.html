@@ -129,6 +129,7 @@
       <div class="isian">
         <label class="t">Nama<input type="text" id="nama" maxlength="40" autocomplete="name"></label>
         <label class="t">Nomor WhatsApp<input type="tel" id="hp" maxlength="18" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
+        <p class="kecil">Nomor ini sekalian jadi member Kora, poinnya masuk sendiri habis kamu bayar.</p>
         <div class="ttk" id="ttk">
           <p class="t">Titik antar</p>
           <button type="button" class="lok" id="bukaPeta">Pilih titik di peta</button>
@@ -312,20 +313,22 @@ let panggil = (fn, args) => fetch(API, { method: 'POST', redirect: 'follow', hea
 function kirim() {
   if (kirimSibuk) return;
   let r = hitung(), isiKirim = { nama: $('nama').value.trim(), hp: $('hp').value.trim(), alamat: $('alamat').value.trim(), titik: manual ? null : titik, jarak: manual ? ONGKIR.indexOf(r.j) : null,
-    items: Object.fromEntries(r.item.map(m => [m.k, m.q])), total: r.sub, gratis: r.bonus, ongkir: r.ongkir }, kunci = JSON.stringify(isiKirim);
+    items: Object.fromEntries(r.item.map(m => [m.k, m.q])), total: r.sub, gratis: r.bonus, ongkir: r.ongkir }, kunci = JSON.stringify(isiKirim) + Math.floor(Date.now() / 9e5);   // lewat 15 menit = pesanan baru
   // Dikirim ulang dengan isi yang sama = kode yang sama, jadi nggak pernah dobel
   if (kunci !== kunciPesanan) { kunciPesanan = kunci; kodePesanan = [...crypto.getRandomValues(new Uint32Array(8))].map(x => 'BCDFGHJKLMNPQRSTVWXZ'[x % 20]).join(''); }
   let kode = kodePesanan; kirimSibuk = true; salah = ''; tampil();
-  panggil('pesanAnter', [{ ...isiKirim, kode }]).then(() => {
-    jalan = { kode, t: Date.now(), total: r.total, ongkir: r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
+  panggil('pesanAnter', [{ ...isiKirim, kode }]).then(d => {
+    jalan = { kode, qris: alamatQris(d.qris), t: Date.now(), total: r.total, ongkir: r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
     simpan(tetap, 'orderJalan', jalan); isi = {}; simpan(sesi, 'order', isi); kunciPesanan = ''; scrollTo(0, 0);
   }).catch(e => { salah = /^server:/.test(e.message) ? e.message.slice(7) + '.' : 'Sinyal putus. Pencet sekali lagi ya, nggak bakal dobel.'; cek(); }).then(() => { kirimSibuk = false; tampil(); });
 }
+// QRIS khusus pesanan ini dari Midtrans, nominalnya udah pas. Kosong = pakai QRIS gerobak, dicek kasir.
+let alamatQris = u => /^https:\/\/api\.(sandbox\.)?midtrans\.com\/v2\/qris\/[\w-]+\/qr-code$/.test(u) ? u : '';
 function tampilJalan() {
-  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Waktu bayarnya habis', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBIKIN: 1, DIANTER: 2 }[s];
+  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Waktu bayarnya habis', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBAYAR: 1, DIBIKIN: 1, DIANTER: 2 }[s], auto = alamatQris(jalan.qris), gbr = auto || QRIS;
   $('js').textContent = mati || ['Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
-  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' ? 'Udah bayar? Tenang, kasir masih bisa ngecek, halaman ini berubah sendiri. Belum bayar? Jangan bayar lagi, bikin order baru aja.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
-  $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = $('qrSimpan').hidden = !QRIS; $('qrKosong').hidden = !!QRIS; if (QRIS && !$('qr').src) { $('qr').src = QRIS; $('qrSimpan').href = QRIS; }
+  $('jKet').textContent = s === 'BARU' && auto ? 'Scan QRIS ini, nominalnya udah keisi. Begitu uangnya masuk, halaman ini berubah sendiri. Bayar dari HP yang sama? Screenshot, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBAYAR' ? 'Uangnya udah masuk, pesanan kamu diterusin ke crew.' : s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' && auto ? 'QRIS-nya udah ditutup, jadi jangan dibayar lagi. Masih mau? Bikin order baru aja.' : s === 'LEWAT' ? 'Udah bayar? Tenang, kasir masih bisa ngecek, halaman ini berubah sendiri. Belum bayar? Jangan bayar lagi, bikin order baru aja.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
+  $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = !gbr; $('qrSimpan').hidden = !gbr || !!auto; $('salin').hidden = !!auto; $('qrKosong').hidden = !!gbr; if (gbr && $('qr').getAttribute('src') !== gbr) { $('qr').src = gbr; $('qrSimpan').href = gbr; $('qr').alt = auto ? 'QRIS pesanan kamu, ' + rp(jalan.total) : 'QRIS Kora Coffee, Jl. Nangaka'; }
   $('langkah').hidden = !!mati; $('langkah').innerHTML = ['Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
   $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir', rp(jalan.ongkir), 'ong') + brs('Total', rp(jalan.total), 'tot');
   $('lagi').hidden = !mati && n < 2;

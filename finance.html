@@ -212,7 +212,8 @@ function gambar(a) {
   if (!adaData) html += '<div class="warn">Belum ada data penjualan, stok, atau expense untuk ' + esc(F.rayon) + ' di tanggal ini.</div>';
   if (d.sumber && d.sumber.indexOf('belum') >= 0) html += '<div class="warn">⚠️ Shift belum ditutup di Kora POS. Angka di bawah dari transaksi kasir sementara.</div>';
 
-  if (d.ongkir && d.ongkir.total) html += '<div class="warn">Uang QRIS di rekening ' + rp(d.qr + d.ongkir.total) + ', termasuk ongkir ' + d.ongkir.n + ' delivery ' + rp(d.ongkir.total) + '. Bagiin ongkirnya ke crew pas closing ini. Kalau ngambilnya dari laci, isi cash fisik sesuai hitungan sebelum diambil.</div>';
+  var mt = d.ongkir && d.ongkir.midtrans || 0, mo = d.ongkir && d.ongkir.ongkirMidtrans || 0, siapa = Object.keys(d.ongkir && d.ongkir.per || {});
+  if (d.ongkir && d.ongkir.total) html += '<div class="warn">' + (mt ? 'Uang delivery di Midtrans ' + rp(mt + mo) + ' (belum dipotong biaya Midtrans), di QRIS gerobak ' + rp(d.qr - mt + d.ongkir.total - mo) + '. Totalnya' : 'Uang QRIS di rekening ' + rp(d.qr + d.ongkir.total) + ',') + ' termasuk ongkir ' + d.ongkir.n + ' delivery ' + rp(d.ongkir.total) + (siapa.length ? ': ' + siapa.map(function (n) { return esc(n) + ' ' + rp(d.ongkir.per[n]); }).join(', ') : '') + '. Bagiin ongkirnya ke crew pas closing ini. Kalau ngambilnya dari laci, isi cash fisik sesuai hitungan sebelum diambil.</div>';
   if (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000) html += '<div class="warn">Cash + QRIS beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>';
 
   // 1. Cek closing
@@ -276,7 +277,7 @@ function gambar(a) {
   html += '<div class="card"><div class="h">Omzet final (sesuai fisik)</div>';
   if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + ': cash ' + rp(d.final.cash) + ' · QRIS ' + rp(d.final.qr) + ' · expense ' + rp(d.final.expenses) + '. Simpan lagi akan mengganti angka ini.</div>';
   html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="this.value=titik(this.value);F.form.cash=this.value;hitung()" placeholder="contoh 850.000">' +
-    '<label class="l" for="fq">QRIS (sesuai bukti' + (d.ongkir && d.ongkir.total ? ', dikurangi ongkir ' + rp(d.ongkir.total) : '') + ')</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="this.value=titik(this.value);F.form.qr=this.value;hitung()">' +
+    '<label class="l" for="fq">QRIS (sesuai bukti' + (d.ongkir && d.ongkir.total ? (d.ongkir.midtrans ? ', gerobak + Midtrans' : '') + ', dikurangi ongkir ' + rp(d.ongkir.total) : '') + ')</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="this.value=titik(this.value);F.form.qr=this.value;hitung()">' +
     '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="this.value=titik(this.value);F.form.exp=this.value;hitung()">' +
     '<label class="l" for="fn">Catatan' + (CK.aktif() ? ' (wajib kalau ada selisih)' : ' (opsional)') + '</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value;CK.segar()" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
     '<div id="hitung" style="margin-top:10px">' + hitungHtml() + '</div>' +

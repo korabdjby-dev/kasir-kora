@@ -233,7 +233,7 @@ function shiftView() {
     '<label class="lbl" for="nama">Nama (kepala shift)</label><input class="inp" id="nama" value="' + esc(nm) + '">' +
     '<label class="lbl" for="shiftno">Shift</label><select class="inp" id="shiftno"><option>1</option><option selected>2</option></select>' +
     '<label class="lbl" for="tgl">Tanggal</label><input class="inp" id="tgl" type="date" value="' + today() + '">' +
-    '<label class="lbl" for="target">Target cup hari ini</label><input class="inp" id="target" type="number" inputmode="numeric" value="' + target + '"></div>' +
+    '<label class="lbl" for="target">Target cup hari ini</label><input class="inp" id="target" type="number" inputmode="numeric" value="' + target + '">' + (window.AP && AP.pilih ? AP.pilih() : '') + '</div>' +
     '<button class="btn" onclick="bukaShift()">Buka shift</button></div>';
 }
 function orderView() {
@@ -480,8 +480,11 @@ function jatahList() {
 }
 function buktiCard() {
   var qr = stats().qr; if (!qr) return '';
-  var n = S.shift.bukti || 0, ongkir = S.trx.reduce(function (a, t) { return a + (t.anter && !t.batal ? t.anter.ongkir : 0); }, 0);
-  return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b>' + (ongkir ? ', di rekening tambah ongkir delivery ' + rp(ongkir) + ' jadi <b>' + rp(qr + ongkir) + '</b>' : '') + '</span>' +
+  var n = S.shift.bukti || 0, luar = S.trx.filter(function (t) { return t.anter && !t.batal; }), jml = function (l, f) { return l.reduce(function (a, t) { return a + f(t); }, 0); };
+  // Yang lunas otomatis uangnya di Midtrans, bukan di QRIS gerobak
+  var online = jml(luar.filter(function (t) { return t.anter.lunas; }), function (t) { return t.total; }), ongkir = jml(luar.filter(function (t) { return !t.anter.lunas; }), function (t) { return t.anter.ongkir; });
+  if (qr === online && !ongkir) return '';
+  return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b>' + (ongkir ? ', di rekening tambah ongkir delivery ' + rp(ongkir) + ' jadi <b>' + rp(qr - online + ongkir) + '</b>' : '') + (online ? '. Delivery ' + rp(online) + ' masuk Midtrans, jadi di QRIS gerobak harusnya <b>' + rp(qr - online + ongkir) + '</b>' : '') + '</span>' +
     '<label class="btn" style="min-height:48px;display:flex;align-items:center;justify-content:center;background:' + (n ? '#fff;color:#ab0808;border:1.5px solid #ab0808' : '#ab0808') + '">' +
     (S.upBukti ? 'Mengirim foto ' + S.upBukti + '...' : (n ? '+ Tambah foto lagi' : 'Ambil / pilih foto (bisa banyak)')) +
     '<input type="file" accept="image/*" multiple style="display:none" onchange="pilihBukti(this)"' + (S.upBukti ? ' disabled' : '') + '></label>' +
@@ -571,6 +574,7 @@ function kirimStok(jenis) {
     if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
     if (S.queue.length || batalNunggu()) return toast('Tunggu semua transaksi terkirim dulu');
     if (orderAnter()) return toast('Masih ada delivery yang belum dicek. Cek uangnya dulu, atau tolak');
+    if (window.AP && AP.tunggu()) return toast('Masih ada pembeli delivery yang lagi bayar. Tunggu bentar, paling lama 20 menit');
     var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
     if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
     if (lain.some(function (x) { return !x.rp; })) return toast('Isi harga belanja lainnya');
@@ -690,7 +694,7 @@ function bukaShift() {
   if (!nama) return toast('Isi nama dulu');
   S.shift = { rayon: document.getElementById('rayon').value, nama: nama.toUpperCase(),
     shift: Number(document.getElementById('shiftno').value), tanggal: document.getElementById('tgl').value,
-    target: Number(document.getElementById('target').value) || 0, counter: 0 };
+    target: Number(document.getElementById('target').value) || 0, counter: 0, kurir: window.AP && document.getElementById('kurir') ? AP.kurir(document.getElementById('kurir').value) : '' };
   S.trx = []; save(); go('order');
 }
 function simpan() {
