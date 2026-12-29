@@ -52,10 +52,10 @@
   .isian label.t input,textarea{display:block;width:100%;min-height:52px;margin-top:6px;padding:13px 14px;border:0;border-radius:0;background:var(--krem);color:var(--tinta);font-weight:400;-webkit-appearance:none;appearance:none;resize:vertical}
   fieldset{border:0;padding:0}
   .jrk{display:grid;gap:8px;margin-top:8px}
-  .jrk label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;background:var(--tua);cursor:pointer}
+  .jrk label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;background:var(--tua);cursor:pointer}
   .jrk label:has(:checked){background:var(--kuning);color:var(--tinta)}
   .jrk label:has(:focus-visible){outline:4px solid var(--kuning);outline-offset:2px}
-  .jrk input{position:absolute;opacity:0}
+  .jrk input{position:absolute;opacity:0;inset:0}
   .jrk b{font:900 24px/1 var(--judul)}
   .jrk span{text-align:right;line-height:1.2}
   .lok{width:100%;min-height:52px;margin-top:10px;border:3px solid var(--krem);background:none;font-weight:600;cursor:pointer;touch-action:manipulation}
@@ -129,7 +129,7 @@
       <div class="isian">
         <label class="t">Nama<input type="text" id="nama" maxlength="40" autocomplete="name"></label>
         <label class="t">Nomor WhatsApp<input type="tel" id="hp" maxlength="18" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
-        <p class="kecil">Nomor ini sekalian jadi member Kora, poinnya masuk sendiri habis kamu bayar.</p>
+        <p class="kecil">Nomor ini sekalian jadi member Kora, poinnya masuk sendiri.</p>
         <div class="ttk" id="ttk">
           <p class="t">Titik antar</p>
           <button type="button" class="lok" id="bukaPeta">Pilih titik di peta</button>
@@ -141,6 +141,9 @@
           <p>Pilih yang paling dekat, nanti kita cek lagi sebelum berangkat.</p>
         </fieldset>
         <button type="button" class="ganti" id="ganti">Petanya nggak kebuka? Isi manual</button>
+        <fieldset id="byr" hidden><legend>Bayar pas kopinya nyampe</legend>
+          <div class="jrk"><label><b>Cash</b><input type="radio" name="bayar" value="CASH"></label><label><b>QRIS</b><input type="radio" name="bayar" value="QR"></label></div>
+        </fieldset>
       </div>
     </section>
     <section class="hasil" id="hasil" aria-labelledby="jh" hidden>
@@ -193,8 +196,9 @@ let simpan = (tempat, k, v) => { try { tempat().setItem(k, JSON.stringify(v)); }
 let sesi = () => sessionStorage, tetap = () => localStorage;
 isi = baca(sesi, 'order') || {};
 // Nama, patokan, dan titik diinget di HP pembeli sendiri, biar order berikutnya tinggal pilih menu
-{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('hp').value = o.hp || ''; $('alamat').value = o.alamat || ''; if (Array.isArray(o.titik) && o.titik.length === 2 && o.titik.every(Number.isFinite)) titik = o.titik; }
-let ingat = () => simpan(tetap, 'orderAlamat', { nama: $('nama').value, hp: $('hp').value, alamat: $('alamat').value, titik });
+{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('hp').value = o.hp || ''; $('alamat').value = o.alamat || ''; if (Array.isArray(o.titik) && o.titik.length === 2 && o.titik.every(Number.isFinite)) titik = o.titik; if (o.bayar === 'CASH' || o.bayar === 'QR') document.querySelector('#byr [value=' + o.bayar + ']').checked = true; }
+let caraBayar = () => D && D.ditempat ? (document.querySelector('#byr :checked') || {}).value || '' : '';
+let ingat = () => simpan(tetap, 'orderAlamat', { nama: $('nama').value, hp: $('hp').value, alamat: $('alamat').value, titik, bayar: (document.querySelector('#byr :checked') || {}).value });
 
 function hitung() {
   let item = MENU.filter(m => isi[m.k] > 0).map(m => ({ ...m, q: isi[m.k] }));
@@ -202,7 +206,7 @@ function hitung() {
   let r = document.querySelector('#jrk :checked'), j = manual ? r ? ONGKIR[r.value] : null : titik && KORA ? ONGKIR[tarif(jarak(titik))] || null : null;
   let promo = D && D.hujan && MENU.find(m => m.k === PROMO.gratis), kena = item.reduce((a, m) => a + (m.h >= PROMO.minHarga ? m.q : 0), 0);
   let bonus = promo ? Math.floor(kena / PROMO.beli) : 0, ongkir = j ? j.harga : 0;
-  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !/^(0|62|\+62|8)\d{8,13}$/.test($('hp').value.replace(/[\s-]/g, '')) ? 'hp' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : '';
+  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !/^(0|62|\+62|8)\d{8,13}$/.test($('hp').value.replace(/[\s-]/g, '')) ? 'hp' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : D && D.ditempat && !caraBayar() ? 'byr' : '';
   return { item, cup, sub, j, promo, kena, bonus, ongkir, total: sub + ongkir, kurang };
 }
 let nmJarak = i => i ? ONGKIR[i - 1].km + '–' + ONGKIR[i].km + ' km' : 'Sampai ' + ONGKIR[0].km + ' km';
@@ -226,14 +230,14 @@ function tampil() {
   $('almNama').textContent = manual ? 'Alamat lengkap dan patokan' : 'Nomor rumah atau patokan (boleh kosong)';
   $('bukaPeta').textContent = titik ? 'Ubah titik' : 'Pilih titik di peta'; $('ttkKet').hidden = !titik;
   if (titik) { let km = jarak(titik), i = tarif(km); $('ttkKet').textContent = 'Titik udah dipilih, sekitar ' + nmKm(km) + ' dari Kora. ' + (i < 0 ? 'Kejauhan, pindahin titiknya ya.' : 'Ongkir ' + rp(ONGKIR[i].harga) + '.'); }
-  $('hasil').hidden = !r.cup;
-  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu', 'ong') + brs('Bayar QRIS', rp(r.total), 'tot');
+  $('byr').hidden = !D.ditempat; $('hasil').hidden = !r.cup;
+  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu', 'ong') + brs(!D.ditempat ? 'Bayar QRIS' : caraBayar() === 'CASH' ? 'Cash' : caraBayar() ? 'QRIS' : 'Total', rp(r.total), 'tot');
   $('ongKet').textContent = 'Ongkirnya langsung buat crew yang nganter. Esnya dipisah biar nggak encer di jalan.';
   let p = r.cup < MIN_CUP ? 'Minimal ' + MIN_CUP + ' cup. Tambah ' + (MIN_CUP - r.cup) + ' lagi ya.' : !r.promo ? '' : 'Tambah ' + (PROMO.beli - r.kena % PROMO.beli) + ' cup ' + (r.kena ? 'lagi ' : '') + 'menu ' + rp(PROMO.minHarga) + ' ke atas, gratis ' + (r.bonus + 1) + ' ' + r.promo.n + '.';
   $('psn').textContent = p; $('psn').hidden = !p;
   $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + (r.cup + r.bonus) + ' cup';
   let a = $('aksi');
-  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', hp: 'Isi nomor WhatsApp', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', '': kirimSibuk ? 'Ngirim…' : 'Pesan sekarang' }[r.kurang]; a.disabled = kirimSibuk;
+  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', hp: 'Isi nomor WhatsApp', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', byr: 'Pilih cara bayar', '': kirimSibuk ? 'Ngirim…' : 'Pesan sekarang' }[r.kurang]; a.disabled = kirimSibuk;
   clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.total) + '. ' + p : ''; }, 700);
 }
 function gambarMenu() {
@@ -254,7 +258,7 @@ $('menu').addEventListener('click', e => {
 });
 $('kirim').addEventListener('input', () => { salah = ''; ingat(); tampil(); });
 // Tombol bawah: kalau ada yang kurang, langsung ke kolomnya
-$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k) return kirim(); if (k === 'menu') return $('menu').scrollIntoView(); if (k === 'ttk') return $('bukaPeta').click(); let t = $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
+$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k) return kirim(); if (k === 'menu') return $('menu').scrollIntoView(); if (k === 'ttk') return $('bukaPeta').click(); let t = $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk' && k !== 'byr') t.focus({ preventScroll: true }); });
 // ===== Peta: titiknya selalu di tengah layar, petanya yang digeser. Leaflet baru diambil waktu peta dibuka =====
 let peta, siapPeta;
 function jarak(t) {
@@ -313,24 +317,28 @@ let panggil = (fn, args) => fetch(API, { method: 'POST', redirect: 'follow', hea
 function kirim() {
   if (kirimSibuk) return;
   let r = hitung(), isiKirim = { nama: $('nama').value.trim(), hp: $('hp').value.trim(), alamat: $('alamat').value.trim(), titik: manual ? null : titik, jarak: manual ? ONGKIR.indexOf(r.j) : null,
-    items: Object.fromEntries(r.item.map(m => [m.k, m.q])), total: r.sub, gratis: r.bonus, ongkir: r.ongkir }, kunci = JSON.stringify(isiKirim) + Math.floor(Date.now() / 9e5);   // lewat 15 menit = pesanan baru
+    items: Object.fromEntries(r.item.map(m => [m.k, m.q])), total: r.sub, gratis: r.bonus, ongkir: r.ongkir, bayar: caraBayar() || undefined }, kunci = JSON.stringify(isiKirim) + Math.floor(Date.now() / 9e5);   // lewat 15 menit = pesanan baru
   // Dikirim ulang dengan isi yang sama = kode yang sama, jadi nggak pernah dobel
   if (kunci !== kunciPesanan) { kunciPesanan = kunci; kodePesanan = [...crypto.getRandomValues(new Uint32Array(8))].map(x => 'BCDFGHJKLMNPQRSTVWXZ'[x % 20]).join(''); }
   let kode = kodePesanan; kirimSibuk = true; salah = ''; tampil();
   panggil('pesanAnter', [{ ...isiKirim, kode }]).then(d => {
-    jalan = { kode, qris: alamatQris(d.qris), otomatis: !!d.otomatis, t: Date.now(), total: r.sub + (d.ongkir || r.ongkir), ongkir: d.ongkir || r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
+    jalan = { kode, qris: alamatQris(d.qris), otomatis: !!d.otomatis, bayar: isiKirim.bayar || '', t: Date.now(), total: r.sub + (d.ongkir || r.ongkir), ongkir: d.ongkir || r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
     simpan(tetap, 'orderJalan', jalan); isi = {}; simpan(sesi, 'order', isi); kunciPesanan = ''; scrollTo(0, 0);
   }).catch(e => { salah = /^server:/.test(e.message) ? e.message.slice(7) + '.' : 'Sinyal putus. Pencet sekali lagi ya, nggak bakal dobel.'; cek(); }).then(() => { kirimSibuk = false; tampil(); });
 }
-// QRIS khusus pesanan ini dari Midtrans, nominalnya udah pas. Kosong = pakai QRIS gerobak, dicek kasir.
+// QRIS khusus pesanan ini dari Midtrans, nominalnya udah pas. Kosong = pakai QRIS gerobak.
 let alamatQris = u => /^https:\/\/api\.(sandbox\.)?midtrans\.com\/v2\/qris\/[\w-]+\/qr-code$/.test(u) ? u : '';
+// Bayar di tempat: QRIS baru ditampilin pas crew udah berangkat
+let ketTempat = (s, cash, rpnya) => ({ BARU: 'Tinggal nunggu crew nerima, kadang di-chat dulu buat mastiin. Bayarnya nanti pas kopinya nyampe.', DIBIKIN: 'Minuman kamu lagi dibikin. ' + (cash ? 'Siapin cash ' + rpnya + ' ya.' : 'Bayar QRIS-nya nanti pas kopinya nyampe.'),
+  DIANTER: 'Crew kita udah berangkat. ' + (cash ? 'Siapin cash ' + rpnya + ' ya.' : 'Pas kopinya nyampe, bayar ' + rpnya + ' ke QRIS ini, terus tunjukin buktinya ke crew. Bayar dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.'),
+  LEWAT: 'Crew belum sempat nerima pesanan kamu. Belum ada yang dibayar, jadi aman. Coba order lagi ya.' })[s] || 'Ada yang mau ditanyain? DM Instagram @kora.bdj.';
 function tampilJalan() {
-  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Waktu bayarnya habis', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBAYAR: 1, DIBIKIN: 1, DIANTER: 2 }[s], auto = alamatQris(jalan.qris), gbr = auto || QRIS;
-  $('js').textContent = mati || ['Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
-  $('jKet').textContent = s === 'BARU' && auto ? 'Scan QRIS ini, nominalnya udah keisi. Begitu uangnya masuk, halaman ini berubah sendiri. Bayar dari HP yang sama? Screenshot, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBAYAR' ? 'Uangnya udah masuk, pesanan kamu diterusin ke crew.' : s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas sampai angka belakangnya, soalnya dari situ kita tau ini bayaran kamu.' + (jalan.otomatis ? ' Begitu uangnya masuk, halaman ini berubah sendiri.' : '') + ' Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' && auto ? 'QRIS-nya udah ditutup, jadi jangan dibayar lagi. Masih mau? Bikin order baru aja.' : s === 'LEWAT' ? 'Udah bayar? Tenang, kasir masih bisa ngecek, halaman ini berubah sendiri. Belum bayar? Jangan bayar lagi, bikin order baru aja.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
-  $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = !gbr; $('qrSimpan').hidden = !gbr || !!auto; $('salin').hidden = !!auto; $('qrKosong').hidden = !!gbr; if (gbr && $('qr').getAttribute('src') !== gbr) { $('qr').src = gbr; $('qrSimpan').href = gbr; $('qr').alt = auto ? 'QRIS pesanan kamu, ' + rp(jalan.total) : 'QRIS Kora Coffee, Jl. Nangaka'; }
-  $('langkah').hidden = !!mati; $('langkah').innerHTML = ['Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
-  $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir', rp(jalan.ongkir), 'ong') + brs('Total', rp(jalan.total), 'tot');
+  let s = jalan.status, tempat = !!jalan.bayar, cash = jalan.bayar === 'CASH', mati = { BATAL: 'Order dibatalin', LEWAT: tempat ? 'Order belum keterima' : 'Waktu bayarnya habis', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBAYAR: 1, DIBIKIN: 1, DIANTER: 2 }[s], auto = alamatQris(jalan.qris), gbr = auto || QRIS;
+  $('js').textContent = mati || [tempat ? 'Got your order' : 'Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
+  $('jKet').textContent = tempat ? ketTempat(s, cash, rp(jalan.total)) : s === 'BARU' && auto ? 'Scan QRIS ini, nominalnya udah keisi. Begitu uangnya masuk, halaman ini berubah sendiri. Bayar dari HP yang sama? Screenshot, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBAYAR' ? 'Uangnya udah masuk, pesanan kamu diterusin ke crew.' : s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas sampai angka belakangnya, soalnya dari situ kita tau ini bayaran kamu.' + (jalan.otomatis ? ' Begitu uangnya masuk, halaman ini berubah sendiri.' : '') + ' Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' && auto ? 'QRIS-nya udah ditutup, jadi jangan dibayar lagi. Masih mau? Bikin order baru aja.' : s === 'LEWAT' ? 'Udah bayar? Tenang, kasir masih bisa ngecek, halaman ini berubah sendiri. Belum bayar? Jangan bayar lagi, bikin order baru aja.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
+  $('jBayar').hidden = tempat ? cash || s !== 'DIANTER' : s !== 'BARU'; $('qr').hidden = !gbr; $('qrSimpan').hidden = !gbr || !!auto; $('salin').hidden = !!auto; $('qrKosong').hidden = !!gbr; if (gbr && $('qr').getAttribute('src') !== gbr) { $('qr').src = gbr; $('qrSimpan').href = gbr; $('qr').alt = auto ? 'QRIS pesanan kamu, ' + rp(jalan.total) : 'QRIS Kora Coffee, Jl. Nangaka'; }
+  $('langkah').hidden = !!mati; $('langkah').innerHTML = [tempat ? 'Order masuk' : 'Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
+  $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir', rp(jalan.ongkir), 'ong') + brs(!tempat ? 'Total' : cash ? 'Cash' : 'QRIS', rp(jalan.total), 'tot');
   $('lagi').hidden = !mati && n < 2;
 }
 function cekJalan() {

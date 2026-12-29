@@ -16,7 +16,7 @@ Aplikasi kasir dan admin buat Kora, kopi gerobakan di Banjarbaru. Pemiliknya Fua
 | `menu.html` | Pembeli, menu dari QR meja |
 | `event.html` | Klien event dan wedding |
 | `link.html` | Link di bio IG |
-| `order.html` | Pembeli, order anter. Bayar QRIS, pesanannya masuk ke Kora POS. Ongkir, minimal cup, dan promo Rain Club diatur di server (`Anter.gs`) |
+| `order.html` | Pembeli, order anter. Bayar di tempat (cash atau QRIS), pesanannya masuk ke Kora POS. Ongkir, minimal cup, dan promo Rain Club diatur di server (`Anter.gs`) |
 | `qris-kora.png` | QRIS Kora buat `order.html`, isinya sama persis sama yang nempel di gerobak |
 | `anter-pos.js` | Kartu order anter di Kora POS |
 | `cek-closing.js`, `event-admin.js`, `peluang-admin.js` | Dipakai bareng Finance dan Master |

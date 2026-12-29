@@ -221,7 +221,7 @@ function gambar(a) {
   var adaData = d.sumber || d.expense.length || d.stok.some(function (s) { return s.pakai != null; });
   if (!adaData) html += '<div class="warn">Belum ada data ' + esc(F.rayon) + ' di tanggal ini.</div>';
 
-  var mt = d.ongkir && d.ongkir.midtrans || 0, mo = d.ongkir && d.ongkir.ongkirMidtrans || 0, siapa = Object.keys(d.ongkir && d.ongkir.per || {});
+  var mt = d.ongkir && d.ongkir.midtrans || 0, mo = d.ongkir && d.ongkir.ongkirMidtrans || 0, oc = d.ongkir && d.ongkir.cash || 0, siapa = Object.keys(d.ongkir && d.ongkir.per || {});
   if (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000) html += '<div class="warn">Cash + QRIS beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>';
 
   // Kerjaan admin, satu daftar
@@ -287,14 +287,14 @@ function gambar(a) {
   // Uang yang harusnya ada, sama jatah ongkir crew
   var uang = function (l, n, k) { return '<div class="uang"><span>' + l + (k ? '<small>' + k + '</small>' : '') + '</span><b>' + rp(n) + '</b></div>'; };
   html += '<div class="card"><p class="jl">Uang yang harusnya ada</p>' + uang('Cash disetor', d.cash - d.expTotal, d.expTotal ? 'Udah dikurangi pengeluaran' : '') +
-    uang('QRIS gerobak', d.qr - mt + (d.ongkir ? d.ongkir.total : 0) - mo) + (mt ? uang('Midtrans', mt + mo, 'Delivery, belum dipotong biaya') : '') + '</div>';
-  if (d.ongkir && d.ongkir.total) html += '<div class="card"><p class="jl">Ongkir buat crew</p>' + siapa.map(function (n) { return uang(esc(n === 'BELUM DIISI' ? 'Belum diisi siapa' : n), d.ongkir.per[n]); }).join('') + '</div>';
+    uang('QRIS gerobak', d.qr - mt + (d.ongkir ? d.ongkir.total : 0) - mo - oc) + (mt ? uang('Midtrans', mt + mo, 'Delivery, belum dipotong biaya') : '') + '</div>';
+  if (d.ongkir && d.ongkir.total) html += '<div class="card"><p class="jl">Ongkir buat crew</p>' + siapa.map(function (n) { return uang(esc(n === 'BELUM DIISI' ? 'Belum diisi siapa' : n), d.ongkir.per[n]); }).join('') + (oc ? '<div class="muted">' + rp(oc) + ' cash, di luar cash disetor</div>' : '') + '</div>';
 
   // 5. Input final
   var fm = F.form, kotak = function (id, k, l, kecil) { return '<label class="isi" for="' + id + '"><span>' + l + (kecil ? '<small>' + kecil + '</small>' : '') + '</span><input class="inp" id="' + id + '" inputmode="numeric" value="' + esc(fm[k]) + '" placeholder="0" oninput="this.value=titik(this.value);F.form.' + k + '=this.value;hitung()"></label>'; };
   html += '<div class="card"><p class="jl">Closing</p>';
   if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + '</div>';
-  html += kotak('fc', 'cash', 'Cash', 'Hitung uang fisiknya') + kotak('fq', 'qr', 'QRIS', d.ongkir && d.ongkir.total ? 'Tanpa ongkir' : '') + kotak('fe', 'exp', 'Pengeluaran') +
+  html += kotak('fc', 'cash', 'Cash', 'Hitung uang fisiknya' + (oc ? ', tanpa ongkir' : '')) + kotak('fq', 'qr', 'QRIS', d.ongkir && d.ongkir.total ? 'Tanpa ongkir' : '') + kotak('fe', 'exp', 'Pengeluaran') +
     '<label class="l" for="fn">Catatan' + (CK.aktif() ? ', wajib kalau ada selisih' : '') + '</label><textarea class="inp" id="fn" style="min-height:52px" oninput="F.form.catatan=this.value;CK.segar()">' + esc(fm.catatan || '') + '</textarea>' +
     '<div id="hitung" style="margin-top:8px">' + hitungHtml() + '</div>' +
     CK.htmlAlasan() + '<button class="btn" id="ckb" onclick="simpan()"' + (F.busy || CK.kurang() ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : CK.aktif() ? (d.final ? 'Simpan perubahan' : 'Closing') : 'Simpan ke DIVIDE') + '</button>' +

@@ -366,14 +366,14 @@ function rekapView() {
       (t.batal ? '' : ' <button class="link" onclick="cetakStruk(\'' + t.id + '\')">Struk</button> <button class="link" onclick="tanyaBatal(\'' + t.id + '\')">' + (S.bt === t.id ? 'Nggak jadi' : 'Batal') + '</button>') + '</span></div>' +
       (t.batal && t.alasan ? '<div class="small" style="color:#5c4b44;opacity:1">Batal: ' + esc(t.alasan) + (t.batalKirim ? ' (nunggu terkirim)' : '') + '</div>' : '') + (S.bt === t.id && !t.batal ? alasanCard(t) : '');
   }).join('') || '<div class="small" style="color:#5c4b44">Belum ada transaksi</div>';
-  var luar = live.filter(function (t) { return t.anter; }), koma = function (n) { return String(n).replace('.', ','); };
+  var luar = live.filter(function (t) { return t.anter; }), ongCash = luar.reduce(function (a, t) { return a + (t.payment === 'CASH' ? t.anter.ongkir : 0); }, 0), koma = function (n) { return String(n).replace('.', ','); };
   var baris = function (a, b) { return '<div class="row" style="font-size:14px;color:#5c4b44"><span>' + a + '</span><span>' + b + '</span></div>'; };
   return header('REKAP SHIFT', S.shift.rayon + ' · ' + S.shift.tanggal + ' · ' + S.shift.nama, 'order') + '<div class="body">' +
     '<div class="card"><span class="lbl">Total shift</span><span class="big">' + rp(st.cash + st.qr) + '</span>' + baris('Cash', rp(st.cash)) + baris('QRIS', rp(st.qr)) +
     baris('Cup', st.cup + ' dari target ' + S.shift.target) + baris('Cup per transaksi', koma(st.cpt.toFixed(2)) + ' dari target ' + koma(S.setup.targetCupPerTrx)) + '</div>' +
     tabJalur(live.length - luar.length, luar.length) +
     (window.AP ? '<div class="card"><span class="lbl">Omzet ' + (kirim ? 'delivery' : 'dine in / take away') + '</span><span class="big">' + rp(sini.cash + sini.qr) + '</span>' + baris('Transaksi', sini.n) + baris('Cup terjual', sini.cup) +
-      (kirim ? baris('Ongkir buat crew', rp(luar.reduce(function (a, t) { return a + t.anter.ongkir; }, 0))) : '') + '</div>' : '') +
+      (kirim ? baris('Ongkir buat crew', rp(luar.reduce(function (a, t) { return a + t.anter.ongkir; }, 0))) + (ongCash ? baris('Udah kepegang cash', rp(ongCash)) : '') : '') + '</div>' : '') +
     (laku.length ? '<div class="card"><b style="font-size:13px">Paling laku</b>' + laku.map(function (k) { return '<div class="row" style="font-size:13px"><span>' + esc(k) + '</span><span>' + sini.per[k] + ' cup</span></div>'; }).join('') + '</div>' : '') +
     '<div class="card"><b style="font-size:13px">Transaksi terakhir</b>' + daftar + '</div>' + printerCard() + '</div>' +
     '<div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:8px">' +
@@ -407,7 +407,7 @@ function antrianView() {
         '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">' + (t.anter ? 'Berangkat nganter' : 'Sudah diambil') + '</button></div>';
     }).join('') : kirim && orderAnter() ? '' : '<div class="card"><span class="lbl">' + (kirim ? 'Nggak ada delivery yang nunggu' : 'Nggak ada orderan yang nunggu') + '</span></div>') +
     (done.length ? '<div class="card"><b style="font-size:13px">' + (kirim ? 'Sudah berangkat' : 'Sudah diambil') + '</b>' + done.map(function (t) {
-      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + '</span><span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span></div>';
+      return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + '</span>' + (kirim && AP.cara(t) || '<span class="ok">' + (kirim ? 'berangkat' : 'diambil') + '</span>') + '</div>';
     }).join('') + '</div>' : '') + '</div>';
 }
 function expenseCard() {
@@ -482,7 +482,7 @@ function buktiCard() {
   var qr = stats().qr; if (!qr) return '';
   var n = S.shift.bukti || 0, luar = S.trx.filter(function (t) { return t.anter && !t.batal; }), jml = function (l, f) { return l.reduce(function (a, t) { return a + f(t); }, 0); };
   // Yang QRIS-nya dari Midtrans, uangnya di Midtrans, bukan di QRIS gerobak
-  var online = jml(luar.filter(function (t) { return t.anter.midtrans; }), function (t) { return t.total; }), ongkir = jml(luar.filter(function (t) { return !t.anter.midtrans; }), function (t) { return t.anter.ongkir; });
+  var online = jml(luar.filter(function (t) { return t.anter.midtrans; }), function (t) { return t.total; }), ongkir = jml(luar.filter(function (t) { return !t.anter.midtrans && t.payment === 'QR'; }), function (t) { return t.anter.ongkir; });
   if (qr === online && !ongkir) return '';
   return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b>' + (ongkir ? ', di rekening tambah ongkir delivery ' + rp(ongkir) + ' jadi <b>' + rp(qr - online + ongkir) + '</b>' : '') + (online ? '. Delivery ' + rp(online) + ' masuk Midtrans, jadi di QRIS gerobak harusnya <b>' + rp(qr - online + ongkir) + '</b>' : '') + '</span>' +
     '<label class="btn" style="min-height:48px;display:flex;align-items:center;justify-content:center;background:' + (n ? '#fff;color:#ab0808;border:1.5px solid #ab0808' : '#ab0808') + '">' +
@@ -537,7 +537,7 @@ function stokView(jenis) {
 
 // ---------- aksi ----------
 function diambil(id) {
-  if (S.trx.some(function (x) { return x.id === id && x.anter && Date.now() - new Date(x.waktu).getTime() < 1500; })) return;   // pencetan dobel di "Udah bayar" jangan sampai dianggap udah berangkat
+  if (S.trx.some(function (x) { return x.id === id && x.anter && Date.now() - new Date(x.waktu).getTime() < 1500; })) return;   // pencetan dobel di "Terima, bikin" jangan sampai dianggap udah berangkat
   var t = S.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
   t.diambil = new Date().toISOString();
   var q = S.queue.filter(function (x) { return x.id === id; })[0]; if (q) q.diambil = t.diambil;
@@ -573,7 +573,7 @@ function kirimStok(jenis) {
     if (kurang.length) return toast('Expense crew belum lengkap (yang nggak ada tulis 0)');
     if (S.upNota != null) return toast('Tunggu foto nota terkirim dulu');
     if (S.queue.length || batalNunggu()) return toast('Tunggu semua transaksi terkirim dulu');
-    if (orderAnter()) return toast('Masih ada delivery yang belum dicek. Cek uangnya dulu, atau tolak');
+    if (orderAnter()) return toast('Masih ada delivery yang belum diterima. Terima atau tolak dulu');
     if (window.AP && AP.tunggu()) return toast('Masih ada pembeli delivery yang lagi bayar. Tunggu bentar, paling lama 20 menit');
     var lain = lainList().map(function (x) { return { jenis: 'LAIN', ket: String(x.ket || '').trim(), rp: angka(x.rp), foto: x.foto || '' }; }).filter(function (x) { return x.ket || x.rp; });
     if (lain.some(function (x) { return !x.ket; })) return toast('Tulis dulu belanja lainnya buat apa');
