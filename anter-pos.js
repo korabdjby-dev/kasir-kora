@@ -20,7 +20,7 @@ var AP = (function () {
       s.sibuk = false; if (!d || !Array.isArray(d.list)) return; if (!S.shift || S.shift.rayon !== ry) { s.list = []; return; }
       var dulu = JSON.stringify(s.list), baru = d.list.filter(function (o) { return !s.bunyi[o.kode] && !ada(o.kode); });
       s.list = d.list; baru.forEach(function (o) { s.bunyi[o.kode] = 1; });
-      if (baru.length) { bunyi(); toast('Order anter baru dari ' + baru[0].nama); }
+      if (baru.length) { bunyi(); toast('Delivery baru dari ' + baru[0].nama); }
       if (dulu !== JSON.stringify(s.list) && (S.screen === 'order' || S.screen === 'antrian')) render();
     }, function (e) { s.sibuk = false; if (/tidak dikenal/i.test(e.message || '')) s.mati = true; });   // server belum dipasang
   }
@@ -33,7 +33,7 @@ var AP = (function () {
     if (ada(kode)) return;
     var items = {}; Object.keys(o.items).forEach(function (k) { items[samain(k)] = o.items[k]; });
     var t = { id: 'ANTER-' + kode, no: nextNo(), waktu: new Date().toISOString(), tanggal: S.shift.tanggal, rayon: S.shift.rayon, nama: S.shift.nama, shift: S.shift.shift,
-      payment: 'QR', items: items, cust: o.nama + ' (ANTER)', lines: baris(o), totalCup: o.cup, total: o.total, diterima: 0, kembalian: 0,
+      payment: 'QR', items: items, cust: o.nama + ' (DELIVERY)', lines: baris(o), totalCup: o.cup, total: o.total, diterima: 0, kembalian: 0,
       anter: { titik: o.titik, alamat: o.alamat, ongkir: o.ongkir, hp: o.hp, km: o.km, jauh: o.jauh } };
     if (o.gratis) t.promo = { menu: o.menuGratis, qty: o.gratis };
     S.shift.counter = t.no; S.trx.push(t); S.queue.push(t); save(); render(); toast('#' + t.no + ' masuk antrean bar'); flush();
@@ -56,7 +56,7 @@ var AP = (function () {
     lupa: function () { s.list = []; },
     ingat: function () {
       var n = this.n(); if (!n) return '';
-      return '<button class="card" style="width:100%;text-align:left;background:#ffd23f;border-color:#ffd23f;color:#1d1410;font-size:15px" onclick="go(\'antrian\')"><b>' + n + ' order anter nunggu dicek ›</b></button>';
+      return '<button class="card" style="width:100%;text-align:left;background:#ffd23f;border-color:#ffd23f;color:#1d1410;font-size:15px" onclick="bukaAntrian(true)"><b>' + n + ' delivery nunggu dicek ›</b></button>';
     },
     kartu: function () {
       return !aktif() ? '' : nunggu().map(function (o) {

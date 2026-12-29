@@ -212,7 +212,7 @@ function gambar(a) {
   if (!adaData) html += '<div class="warn">Belum ada data penjualan, stok, atau expense untuk ' + esc(F.rayon) + ' di tanggal ini.</div>';
   if (d.sumber && d.sumber.indexOf('belum') >= 0) html += '<div class="warn">⚠️ Shift belum ditutup di Kora POS. Angka di bawah dari transaksi kasir sementara.</div>';
 
-  if (d.ongkir && d.ongkir.total) html += '<div class="warn">Uang QRIS di rekening ' + rp(d.qr + d.ongkir.total) + ', termasuk ongkir ' + d.ongkir.n + ' order anter ' + rp(d.ongkir.total) + '. Bagiin ongkirnya ke crew pas closing ini. Kalau ngambilnya dari laci, isi cash fisik sesuai hitungan sebelum diambil.</div>';
+  if (d.ongkir && d.ongkir.total) html += '<div class="warn">Uang QRIS di rekening ' + rp(d.qr + d.ongkir.total) + ', termasuk ongkir ' + d.ongkir.n + ' delivery ' + rp(d.ongkir.total) + '. Bagiin ongkirnya ke crew pas closing ini. Kalau ngambilnya dari laci, isi cash fisik sesuai hitungan sebelum diambil.</div>';
   if (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000) html += '<div class="warn">Cash + QRIS beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>';
 
   // 1. Cek closing
