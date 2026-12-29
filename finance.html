@@ -72,7 +72,7 @@
   /* kartu yang dipencet baru kebuka */
   .kt{background:#fff;border:1.5px solid #eadcc4;border-radius:16px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
   .kt.buka{border-color:#cdbb9f;box-shadow:0 6px 18px rgba(29,20,16,.07)}
-  .kt-h{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 14px;border:0;background:none;text-align:left;color:#1d1410;font-size:15px}
+  .kt-h{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:12px 14px;border:0;background:none;text-align:left;color:#1d1410;font-size:15px}
   .kt-h i{flex:none;width:11px;height:11px;border-radius:50%;background:#cdbb9f;transition:background-color .3s}
   .kt-h i.ok{background:#1a7f37}.kt-h i.x{background:#ab0808}.kt-h i.w{background:#d99a00}
   .kt-h .jd{flex:1;min-width:0}.kt-h .jd b{display:block}
@@ -88,6 +88,17 @@
   .dl .card{border:0;padding:0;border-radius:0}.dl .card > .h:first-child{display:none}
   .ckok{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;border:0;border-bottom:1px solid #f3ead9;background:none;text-align:left;font-size:14px;color:#1a7f37}
   .ckok b{color:#6b5a4a;white-space:nowrap}
+
+  /* satu daftar, baris yang beres dibikin sepi */
+  .grup{background:#fff;border:1.5px solid #eadcc4;border-radius:16px;overflow:hidden}
+  .grup .kt{border:0;border-radius:0;border-bottom:1px solid #f3ead9}.grup .kt:last-child{border-bottom:0}.grup .kt.buka{box-shadow:none}
+  .kt-h .nl{font-size:15px;font-weight:600;color:#6b5a4a}.kt-h .nl.x{color:#ab0808;font-weight:700}.kt-h .nl.w{color:#8a5a00;font-weight:700}.kt-h .nl.ok{color:#1a7f37}
+  .jl{margin:0 0 4px;font-size:15px;font-weight:700}
+  .uang{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;border-bottom:1px solid #f3ead9}.uang:last-child{border-bottom:0}
+  .uang b{white-space:nowrap}.uang small{display:block;font-size:12px;color:#6b5a4a;margin-top:1px}
+  .isi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.isi .inp{width:160px;flex:none;text-align:right;font-weight:700}
+  .isi small{display:block;font-size:12px;color:#6b5a4a}
+  .ringkas{font-size:14px;margin-top:6px;opacity:.9}
 
   /* baris stok */
   .st{border-bottom:1px solid #f3ead9}.st:last-child{border-bottom:0}
@@ -178,12 +189,12 @@ function render() {
 var PANAH = '<svg class="pnh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 F.buka = {};
 function lipat(k) { F.buka[k] = !F.buka[k]; render(); }
-// nada: ok hijau, w kuning, x merah. Kartu yang butuh tindakan kebuka sendiri (otomatis), sisanya nunggu dipencet
+// nada = warna nilai di kanan: ok hijau, w kuning, x merah. ringkas cuma diisi kalau ada yang perlu dibaca. Kartu yang butuh tindakan kebuka sendiri (otomatis), sisanya nunggu dipencet
 function kartu(k, judul, ringkas, nilai, nada, isi, otomatis) {
   if (otomatis && F.buka[k] == null) F.buka[k] = true;   // sekali kebuka, tetap kebuka sampai ditutup sendiri
   var b = !!F.buka[k];
-  return '<div class="kt' + (b ? ' buka' : '') + '" data-v="' + k + '"><button class="kt-h" aria-expanded="' + b + '" onclick="lipat(\'' + k + '\')"><i class="' + (nada || '') + '"></i><span class="jd"><b>' + judul + '</b><span>' + ringkas + '</span></span>' +
-    '<span class="nl">' + (nilai || '') + '</span>' + PANAH + '</button><div class="lipat"><div><div class="dl">' + isi + '</div></div></div></div>';
+  return '<div class="kt' + (b ? ' buka' : '') + '" data-v="' + k + '"><button class="kt-h" aria-expanded="' + b + '" onclick="lipat(\'' + k + '\')"><span class="jd"><b>' + judul + '</b>' + (ringkas ? '<span>' + ringkas + '</span>' : '') + '</span>' +
+    '<span class="nl ' + (nada || '') + '">' + (nilai || '') + '</span>' + PANAH + '</button><div class="lipat"><div><div class="dl">' + isi + '</div></div></div></div>';
 }
 function gambar(a) {
   if (!F.pin) {
@@ -192,7 +203,7 @@ function gambar(a) {
       '<div class="err">' + esc(F.err) + '</div></div>';
     return;
   }
-  var kepala = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Kora Finance · ' + ({ stok: 'sisa stok', event: 'event dan wedding' }[F.page] || 'closing harian') + '</div></div>' +
+  var kepala = '<div class="top"><div class="row"><div><img class="logo" src="logo.png" alt="KORA"><div class="small">Finance</div></div>' +
     '<button class="btn2" style="background:transparent;color:#fbf4e6;border-color:rgba(255,255,255,.4)" aria-label="Muat ulang" onclick="' + ({ stok: 'muatStok()', event: 'PL.muat()' }[F.page] || 'muat()') + '">↻</button></div>' +
     '<div class="tabs"><i class="geser" data-tetap></i><button' + (F.page === 'closing' ? ' class="on"' : '') + ' onclick="buka(\'closing\')">Closing</button>' +
     '<button' + (F.page === 'stok' ? ' class="on"' : '') + ' onclick="buka(\'stok\')">Sisa stok</button>' +
@@ -204,25 +215,40 @@ function gambar(a) {
     F.rayons.map(function (r) { return '<option' + (r === F.rayon ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
     '<div class="small" style="margin-top:12px">Omzet ' + esc(namaHari(F.tgl)) + '</div>';
   var d = F.d;
-  top += F.loading || !d ? '</div>' : '<div class="big">' + rp(d.omzMenu) + '</div><div class="split"><div class="pill"><span class="small">Cash</span><b>' + rp(d.cash) + '</b></div><div class="pill"><span class="small">QRIS</span><b>' + rp(d.qr) + '</b></div>' +
-    '<div class="pill"><span class="small">Cup</span><b>' + d.cup + '</b></div></div></div>';
+  top += F.loading || !d ? '</div>' : '<div class="big">' + rp(d.omzMenu) + '</div><div class="ringkas">Cash ' + rp(d.cash) + ' · QRIS ' + rp(d.qr) + ' · ' + d.cup + ' cup</div></div>';
   if (F.loading || !d) { a.innerHTML = top + '<div class="wrap"><div class="muted" style="text-align:center">' + (F.loading ? 'Memuat data…' : '') + '</div></div>'; return; }
   var html = top + '<div class="wrap">';
   var adaData = d.sumber || d.expense.length || d.stok.some(function (s) { return s.pakai != null; });
-  if (!adaData) html += '<div class="warn">Belum ada data penjualan, stok, atau expense untuk ' + esc(F.rayon) + ' di tanggal ini.</div>';
-  if (d.sumber && d.sumber.indexOf('belum') >= 0) html += '<div class="warn">⚠️ Shift belum ditutup di Kora POS. Angka di bawah dari transaksi kasir sementara.</div>';
+  if (!adaData) html += '<div class="warn">Belum ada data ' + esc(F.rayon) + ' di tanggal ini.</div>';
 
   var mt = d.ongkir && d.ongkir.midtrans || 0, mo = d.ongkir && d.ongkir.ongkirMidtrans || 0, siapa = Object.keys(d.ongkir && d.ongkir.per || {});
-  if (d.ongkir && d.ongkir.total) html += '<div class="warn">' + (mt ? 'Uang delivery di Midtrans ' + rp(mt + mo) + ' (belum dipotong biaya Midtrans), di QRIS gerobak ' + rp(d.qr - mt + d.ongkir.total - mo) + '. Totalnya' : 'Uang QRIS di rekening ' + rp(d.qr + d.ongkir.total) + ',') + ' termasuk ongkir ' + d.ongkir.n + ' delivery ' + rp(d.ongkir.total) + (siapa.length ? ': ' + siapa.map(function (n) { return esc(n) + ' ' + rp(d.ongkir.per[n]); }).join(', ') : '') + '. Bagiin ongkirnya ke crew pas closing ini. Kalau ngambilnya dari laci, isi cash fisik sesuai hitungan sebelum diambil.</div>';
   if (d.omzMenu && Math.abs(d.omzMenu - d.cash - d.qr) >= 1000) html += '<div class="warn">Cash + QRIS beda ' + rp(d.omzMenu - d.cash - d.qr) + ' dari omzet menu.</div>';
 
-  // 1. Cek closing
-  var c = CK.ringkasan();
-  if (c) html += kartu('cek', 'Perlu dicek', c.balik ? 'Dibalikin Fuad, benerin dulu' : c.sisa ? 'Pencet Oke satu-satu' : c.tanya ? c.tanya + ' masih ditanya ke crew' : c.belumTutup ? 'Crew belum tutup shift' : c.n ? c.n + ' hal udah oke' : 'Nggak ada yang aneh',
-    c.sisa ? c.sisa + ' lagi' : '', c.balik || c.sisa ? 'x' : c.tanya || c.belumTutup ? 'w' : 'ok', CK.htmlCek(), c.sisa + c.balik + c.tanya > 0);
+  // Kerjaan admin, satu daftar
+  html += '<div class="grup">';
+  var c = CK.ringkasan(), jalan = d.sumber && d.sumber.indexOf('belum') >= 0;
+  if (c) html += kartu('cek', 'Perlu dicek', c.balik ? 'Dibalikin Fuad, benerin dulu' : c.tanya && !c.sisa ? c.tanya + ' masih ditanya ke crew' : c.belumTutup ? 'Crew belum tutup shift' : '',
+    c.sisa ? c.sisa + ' lagi' : c.balik || c.tanya || c.belumTutup ? 'Nunggu' : 'Beres', c.balik || c.sisa ? 'x' : c.tanya || c.belumTutup ? 'w' : 'ok', CK.htmlCek(), c.sisa + c.balik + c.tanya > 0);
+  else if (jalan) html += '<div class="kt-h" style="font-size:14px">Crew belum tutup shift, angkanya masih bisa berubah.</div>';
 
   // 2. Stok vs resep
   html += kartuStok(d);
+
+  // 4. Bukti QR
+  var bq = '';
+  if (!d.bukti.length) bq += '<div class="' + (d.qr ? 'bad' : 'muted') + '">' + (d.qr ? 'Belum ada foto bukti QRIS, padahal ada QRIS ' + rp(d.qr) + '.' : 'Tidak ada QRIS / belum ada foto.') + '</div>';
+  d.bukti.forEach(function (b) {
+    var f = F.foto[b.id];
+    bq += '<div><div class="row"><span><b>Shift ' + esc(b.shift) + '</b> · ' + esc(b.nama) + ' · ' + esc(b.waktu) + '</span>' +
+      (f ? '' : '<button class="btn2" style="min-height:44px" onclick="lihat(\'' + esc(b.id) + '\')">' + (F.foto[b.id] === 0 ? 'Memuat…' : 'Lihat') + '</button>') + '</div>' +
+      '<div class="muted">QRIS di kasir saat itu: ' + rp(b.qr) + '</div>' +
+      (f ? '<img class="foto" src="data:' + f.mime + ';base64,' + f.b64 + '" alt="Bukti QRIS">' : '') + '</div>';
+  });
+  html += kartu('bukti', 'Bukti QRIS', '', d.bukti.length ? d.bukti.length + ' foto' : d.qr ? 'Belum ada' : 'Nggak ada QRIS', d.bukti.length ? 'ok' : d.qr ? 'x' : '', bq);
+
+  // 5. Checklist crew
+  var cl = CL.ringkasan();
+  if (cl) html += kartu('ceklis', 'Checklist crew', cl.siap && cl.semua && !cl.dicek ? 'Belum lu cek' : '', !cl.siap ? (cl.gagal ? 'Belum kebaca' : '…') : cl.semua ? cl.isi + '/' + cl.semua : 'Belum diisi', !cl.siap ? '' : !cl.semua ? 'x' : cl.dicek ? 'ok' : 'w', CL.htmlFinance());
 
   // 3. Expense
   var ex = '';
@@ -235,56 +261,44 @@ function gambar(a) {
       '<div class="line" style="border:0;padding:3px 0"><span>DLL</span><span>' + rp(e.dll) + '</span></div>' +
       (e.notes ? '<div class="muted" style="background:#fbf4e6;border-radius:8px;padding:6px 8px;margin-top:4px">Notes DLL: ' + esc(e.notes) + '</div>' : '') + '</div>';
   });
-  ex += '<div class="line"><span>Cash yang harusnya disetor</span><b>' + rp(d.cash - d.expTotal) + '</b></div>';
-  html += kartu('exp', 'Expense crew', d.expense.length ? 'Cash yang disetor harusnya ' + rp(d.cash - d.expTotal) : 'Belum diinput crew', rp(d.expTotal), d.expense.length ? 'ok' : '', ex);
-
-  // 4. Bukti QR
-  var bq = '';
-  if (!d.bukti.length) bq += '<div class="' + (d.qr ? 'bad' : 'muted') + '">' + (d.qr ? 'Belum ada foto bukti QRIS, padahal ada QRIS ' + rp(d.qr) + '.' : 'Tidak ada QRIS / belum ada foto.') + '</div>';
-  d.bukti.forEach(function (b) {
-    var f = F.foto[b.id];
-    bq += '<div><div class="row"><span><b>Shift ' + esc(b.shift) + '</b> · ' + esc(b.nama) + ' · ' + esc(b.waktu) + '</span>' +
-      (f ? '' : '<button class="btn2" style="min-height:44px" onclick="lihat(\'' + esc(b.id) + '\')">' + (F.foto[b.id] === 0 ? 'Memuat…' : 'Lihat') + '</button>') + '</div>' +
-      '<div class="muted">QRIS di kasir saat itu: ' + rp(b.qr) + '</div>' +
-      (f ? '<img class="foto" src="data:' + f.mime + ';base64,' + f.b64 + '" alt="Bukti QRIS">' : '') + '</div>';
-  });
-  html += kartu('bukti', 'Bukti QRIS', d.bukti.length ? 'Cocokin sama ' + rp(d.qr) : d.qr ? 'Belum ada foto dari crew' : 'Nggak ada QRIS', d.bukti.length ? d.bukti.length + ' foto' : '', d.bukti.length ? 'ok' : d.qr ? 'x' : '', bq);
-
-  // 5. Checklist crew
-  var cl = CL.ringkasan();
-  if (cl) html += kartu('ceklis', 'Checklist crew', !cl.siap ? (cl.gagal ? 'Belum kebaca' : 'Lagi dimuat') : !cl.semua ? 'Belum diisi crew' : cl.dicek ? 'Udah dicek' : 'Belum lu cek', cl.semua ? cl.isi + '/' + cl.semua : '', !cl.siap ? '' : !cl.semua ? 'x' : cl.dicek ? 'ok' : 'w', CL.htmlFinance());
+  html += kartu('exp', 'Pengeluaran crew', '', d.expense.length ? rp(d.expTotal) : 'Belum diisi', '', ex);
 
   // 6. Member
-  html += kartu('member', 'Member hari itu', F.mh ? F.mh.baru.orang + ' daftar baru, ' + F.mh.semua.orang + ' yang belanja' : F.mhErr ? 'Belum kebaca' : 'Lagi dimuat', F.mh ? rp(F.mh.semua.omzet) : '', '', lapMember(F.mh, F.mhErr));
+  html += kartu('member', 'Member', '', F.mh ? F.mh.semua.orang + ' belanja' : F.mhErr ? 'Belum kebaca' : '…', '', lapMember(F.mh, F.mhErr));
 
   // 4b. Transaksi kasir: admin bisa ganti metode bayar
   var tl = (d.trxList || []).slice().reverse();
   if (tl.length) {
-    var tr = '<div class="muted">Salah input metode bayar? Ganti di sini. Kalau shift udah ditutup, rekap penjualannya ikut dibenerin.</div>';
+    var tr = '<div class="muted">Salah cash atau QRIS? Ganti di sini.</div>';
     (F.semua ? tl : tl.slice(0, 8)).forEach(function (t) {
       tr += '<div class="line"' + (t.batal ? ' style="opacity:.45;text-decoration:line-through"' : '') + '><div><b>#' + esc(t.no) + '</b> ' + esc(t.cust || '-') +
         '<div class="muted">shift ' + esc(t.shift) + ' · ' + esc(t.jam) + ' · ' + rp(t.total) + '</div>' +
         '<div style="font-size:13px;margin-top:2px">' + esc(Object.keys(t.items || {}).map(function (k) { return t.items[k] + '× ' + k; }).join(', ') || '-') + '</div></div>' +
         '<div style="display:flex;align-items:center;gap:6px"><span class="tag" style="background:' + (t.pay === 'QR' ? '#e6efff;color:#1d4ed8' : '#eef6ee;color:#1a7f37') + '">' + (t.pay === 'QR' ? 'QRIS' : 'CASH') + '</span>' +
-        (t.batal ? '' : '<button class="btn2" onclick="ubahBayar(\'' + esc(t.id) + '\',\'' + (t.pay === 'QR' ? 'CASH' : 'QR') + '\')"' + (F.busy ? ' disabled' : '') + '>→ ' + (t.pay === 'QR' ? 'Cash' : 'QRIS') + '</button>') + '</div></div>';
+        (t.batal ? '' : '<button class="btn2" style="white-space:nowrap" onclick="ubahBayar(\'' + esc(t.id) + '\',\'' + (t.pay === 'QR' ? 'CASH' : 'QR') + '\')"' + (F.busy ? ' disabled' : '') + '>→ ' + (t.pay === 'QR' ? 'Cash' : 'QRIS') + '</button>') + '</div></div>';
     });
     if (tl.length > 8) tr += '<button class="btn2" style="width:100%;margin-top:8px" onclick="F.semua=!F.semua;render()">' + (F.semua ? 'Tampilkan lebih sedikit' : 'Lihat semua ' + tl.length + ' transaksi') + '</button>';
-    html += kartu('trx', 'Transaksi kasir', d.trx.batal ? d.trx.batal + ' batal' : 'Bisa ganti cash/QRIS di sini', String(tl.length), '', tr);
+    html += kartu('trx', 'Transaksi', '', tl.length + (d.trx.batal ? ', ' + d.trx.batal + ' batal' : ''), '', tr);
   }
 
+  if (d.log.length) html += kartu('log', 'Catatan', '', String(d.log.length), '', d.log.map(function (l) { return '<div class="line"><span>' + esc(l.catatan) + '</span><span class="muted">' + esc(l.waktu) + '</span></div>'; }).join(''));
+  html += '</div>';
+
+  // Uang yang harusnya ada, sama jatah ongkir crew
+  var uang = function (l, n, k) { return '<div class="uang"><span>' + l + (k ? '<small>' + k + '</small>' : '') + '</span><b>' + rp(n) + '</b></div>'; };
+  html += '<div class="card"><p class="jl">Uang yang harusnya ada</p>' + uang('Cash disetor', d.cash - d.expTotal, d.expTotal ? 'Udah dikurangi pengeluaran' : '') +
+    uang('QRIS gerobak', d.qr - mt + (d.ongkir ? d.ongkir.total : 0) - mo) + (mt ? uang('Midtrans', mt + mo, 'Delivery, belum dipotong biaya') : '') + '</div>';
+  if (d.ongkir && d.ongkir.total) html += '<div class="card"><p class="jl">Ongkir buat crew</p>' + siapa.map(function (n) { return uang(esc(n === 'BELUM DIISI' ? 'Belum diisi siapa' : n), d.ongkir.per[n]); }).join('') + '</div>';
+
   // 5. Input final
-  var fm = F.form, total = angka(fm.cash) + angka(fm.qr) + angka(fm.exp);
-  html += '<div class="card"><div class="h">Omzet final (sesuai fisik)</div>';
-  if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + ': cash ' + rp(d.final.cash) + ' · QRIS ' + rp(d.final.qr) + ' · expense ' + rp(d.final.expenses) + '. Simpan lagi akan mengganti angka ini.</div>';
-  html += '<label class="l" for="fc">Cash fisik yang disetor</label><input class="inp" id="fc" inputmode="numeric" value="' + esc(fm.cash) + '" oninput="this.value=titik(this.value);F.form.cash=this.value;hitung()" placeholder="contoh 850.000">' +
-    '<label class="l" for="fq">QRIS (sesuai bukti' + (d.ongkir && d.ongkir.total ? (d.ongkir.midtrans ? ', gerobak + Midtrans' : '') + ', dikurangi ongkir ' + rp(d.ongkir.total) : '') + ')</label><input class="inp" id="fq" inputmode="numeric" value="' + esc(fm.qr) + '" oninput="this.value=titik(this.value);F.form.qr=this.value;hitung()">' +
-    '<label class="l" for="fe">Expenses</label><input class="inp" id="fe" inputmode="numeric" value="' + esc(fm.exp) + '" oninput="this.value=titik(this.value);F.form.exp=this.value;hitung()">' +
-    '<label class="l" for="fn">Catatan' + (CK.aktif() ? ' (wajib kalau ada selisih)' : ' (opsional)') + '</label><textarea class="inp" id="fn" oninput="F.form.catatan=this.value;CK.segar()" placeholder="mis. cash kurang 5rb, crew sudah konfirmasi">' + esc(fm.catatan || '') + '</textarea>' +
-    '<div id="hitung" style="margin-top:10px">' + hitungHtml() + '</div>' +
+  var fm = F.form, kotak = function (id, k, l, kecil) { return '<label class="isi" for="' + id + '"><span>' + l + (kecil ? '<small>' + kecil + '</small>' : '') + '</span><input class="inp" id="' + id + '" inputmode="numeric" value="' + esc(fm[k]) + '" placeholder="0" oninput="this.value=titik(this.value);F.form.' + k + '=this.value;hitung()"></label>'; };
+  html += '<div class="card"><p class="jl">Closing</p>';
+  if (d.final) html += '<div class="good">Sudah diinput ' + esc(d.final.waktu) + '</div>';
+  html += kotak('fc', 'cash', 'Cash', 'Hitung uang fisiknya') + kotak('fq', 'qr', 'QRIS', d.ongkir && d.ongkir.total ? 'Tanpa ongkir' : '') + kotak('fe', 'exp', 'Pengeluaran') +
+    '<label class="l" for="fn">Catatan' + (CK.aktif() ? ', wajib kalau ada selisih' : '') + '</label><textarea class="inp" id="fn" style="min-height:52px" oninput="F.form.catatan=this.value;CK.segar()">' + esc(fm.catatan || '') + '</textarea>' +
+    '<div id="hitung" style="margin-top:8px">' + hitungHtml() + '</div>' +
     CK.htmlAlasan() + '<button class="btn" id="ckb" onclick="simpan()"' + (F.busy || CK.kurang() ? ' disabled' : '') + '>' + (F.busy ? 'Menyimpan…' : CK.aktif() ? (d.final ? 'Simpan perubahan' : 'Closing') : 'Simpan ke DIVIDE') + '</button>' +
-    '<div id="ckt" role="status" style="font-size:13px;margin-top:8px">' + esc(CK.ketTombol()) + '</div>' +
-    '<div class="muted" style="margin-top:8px">Tersimpan ke tab EXPENSES di MANAGEMENT KORA, lalu otomatis kebagi di DIVIDE.</div></div>';
-  if (d.log.length) html += kartu('log', 'Catatan sebelumnya', d.log.length + ' catatan', '', '', d.log.map(function (l) { return '<div class="line"><span>' + esc(l.catatan) + '</span><span class="muted">' + esc(l.waktu) + '</span></div>'; }).join(''));
+    '<div id="ckt" role="status" style="font-size:13px;margin-top:8px;color:#6b5a4a">' + esc(CK.ketTombol()) + '</div></div>';
   html += '<div class="muted" style="text-align:center"><a href="#" onclick="keluar();return false" style="color:#8a7864">Keluar</a></div></div>';
   a.innerHTML = html;
 }
@@ -311,7 +325,7 @@ function kartuStok(d) {
   if (kosong) h += '<div class="muted">Belum ada data stok IN/OUT.</div>';
   else {
     if (!d.stokLengkap) h += '<div class="warn">Ada shift yang belum input stok OUT: ' + d.stokShift.filter(function (s) { return !s.adaOut; }).map(function (s) { return 'shift ' + esc(s.shift); }).join(', ') + '. Pemakaian shift itu belum dihitung.</div>';
-    h += '<div class="muted">Angka di kanan itu gap-nya. Plus = kepakai lebih banyak dari resep. Pencet barangnya buat rincian.</div>';
+    h += '<div class="muted">Plus = kepakai lebih banyak dari resep.</div>';
     if (bocor.length + cek.length + belum.length) h += '<div>' + bocor.concat(cek, belum).map(barisGap).join('') + '</div>';
     else h += '<div class="good">Nggak ada bahan yang melenceng dari resep.</div>';
     if (aman.length) h += '<button class="lagi" aria-expanded="' + !!F.gapAman + '" onclick="F.gapAman=!F.gapAman;render()">' + (F.gapAman ? 'Tutup yang aman' : 'Lihat ' + aman.length + ' bahan yang aman') + '</button>' + (F.gapAman ? '<div data-v="aman">' + aman.map(barisGap).join('') + '</div>' : '');
@@ -326,10 +340,9 @@ function kartuStok(d) {
       h += '<div style="background:#eef6ee;border-radius:12px;padding:10px"><b style="font-size:13px">Reward member dan Rain Club: ' + d.rewardCup + ' cup (gratis, bukan omzet)</b>' +
         '<div class="muted">' + esc(Object.keys(pr).map(function (k) { return pr[k] + '× ' + k; }).join(', ')) + '</div></div>';
     }
-    h += '<div class="muted">Resep = (cup terjual + jatah crew + cup gratis) × takaran × faktor real.</div>';
   }
   var ring = function (l) { return l.slice(0, 2).map(function (s) { return esc(s.item) + ' ' + tulisGap(selisihStok(s)) + ' ' + satuan(s); }).join(', ') + (l.length > 2 ? ', …' : ''); };
-  return kartu('stok', 'Pemakaian vs resep', kosong ? 'Stok belum diinput' : bocor.length ? ring(bocor) : cek.length ? ring(cek) : !d.stokLengkap ? 'Stok OUT belum lengkap' : 'Sesuai resep', bocor.length ? bocor.length + ' lebih' : cek.length ? cek.length + ' kurang' : '', kosong ? '' : bocor.length ? 'x' : cek.length || !d.stokLengkap ? 'w' : 'ok', h);
+  return kartu('stok', 'Stok vs resep', kosong ? '' : bocor.length ? ring(bocor) : cek.length ? ring(cek) : '', kosong ? 'Belum diisi' : bocor.length ? bocor.length + ' lebih' : cek.length ? cek.length + ' kurang' : !d.stokLengkap ? 'Belum lengkap' : 'Sesuai', kosong ? '' : bocor.length ? 'x' : cek.length || !d.stokLengkap ? 'w' : 'ok', h);
 }
 // ===== Laporan member harian =====
 function lapMember(d, err) {
@@ -386,9 +399,7 @@ function stokHtml() {
 
   if (lama(o)) html += '<div class="warn">Stok ' + esc(o.rayon) + ' terakhir diinput ' + o.umurHari + ' hari lalu, jadi angkanya kemungkinan udah nggak sesuai.</div>';
   if (o.tanpaBuka) html += '<div class="warn">Stok buka shift nggak ada di data, yang masuk baru tambahannya. Jadi sisanya dihitung dari stok tutup shift terakhir + tambahan.</div>';
-  html += '<div class="muted">Input terakhir: stok ' + o.jenis + ' ' + esc(o.waktu) + (o.nama ? ' oleh ' + esc(o.nama) : '') + '. ' +
-    (o.cupJalan ? 'Udah dikurangi perkiraan pemakaian ' + num(o.cupJalan) + ' cup yang kejual sejak shift dibuka.' : (o.tanpaBuka ? '' : 'Ini angka asli dari crew.')) +
-    (F.stokLoad ? ' Memuat ulang…' : ' Dicek ' + esc(d.update) + '.') + '</div>';
+  html += '<div class="muted">Diinput ' + esc(o.waktu) + (o.nama ? ', ' + esc(o.nama) : '') + (o.cupJalan ? '. Udah dikurangi ' + num(o.cupJalan) + ' cup yang kejual' : '') + (F.stokLoad ? '. Memuat ulang…' : '') + '</div>';
 
   var urut = function (a, b) { return (a.hari == null ? 1e9 : a.hari) - (b.hari == null ? 1e9 : b.hari); };
   var isi = function (st) { return o.items.filter(function (s) { return s.status === st && dihitung(s); }).sort(urut); };
@@ -408,18 +419,18 @@ function stokHtml() {
     return '<button class="' + x[2] + (pilih === x[0] ? ' on' : '') + '" aria-pressed="' + (pilih === x[0]) + '" onclick="saring(\'' + x[0] + '\')"><b>' + L[x[0]].length + '</b>' + x[1] + '</button>'; }).join('') + '</div>';
   html += '<div class="card" data-v="' + pilih + '" style="padding:4px 14px">' + (L[pilih].length ? L[pilih].map(baris).join('') : '<div class="muted" style="padding:12px 0">Nggak ada barang di sini.</div>') + '</div>';
   if (off.length) html += '<div class="muted">Nggak dipakai belakangan ini: ' + esc(off.map(function (s) { return s.item; }).join(', ')) + '</div>';
-  html += '<div class="muted">"Mau abis" = nggak cukup buat 1 hari jualan. Patokan hari ini ± ' + num(o.cupHari) + ' cup (' + (d.akhirPekan ? 'Jumat–Minggu' : 'Senin–Kamis') + '), hitungannya sama kayak tab STOCK SUGGEST.</div>';
+  html += '<div class="muted">Mau abis = nggak cukup buat jualan 1 hari, sekitar ' + num(o.cupHari) + ' cup.</div>';
   return html + '</div>';
 }
 
 function hitungHtml() {
   var d = F.d, fm = F.form; if (!d) return '';
   var cash = angka(fm.cash), qr = angka(fm.qr), exp = angka(fm.exp), total = cash + qr + exp;
-  if (!fm.cash && !fm.qr) return '';
+  if (!fm.cash) return '';   // cash belum dihitung, jangan ditakut-takutin selisih dulu
   var sel = total - d.omzMenu, selU = (cash + exp) - d.cash, selQ = qr - d.qr;
-  var row = function (l, v) { return '<div class="line"><span>' + l + '</span><b style="color:' + (Math.abs(v) < 1000 ? '#1a7f37' : (v < 0 ? '#ab0808' : '#8a5a00')) + '">' + (Math.abs(v) < 1000 ? 'pas' : rp(v)) + '</b></div>'; };
-  return '<div class="line"><span>Total (cash + QRIS + expense)</span><b>' + rp(total) + '</b></div>' +
-    row('Selisih vs omzet menu', sel) + row('Selisih cash vs laporan crew', selU) + row('Selisih QRIS vs kasir', selQ);
+  var row = function (l, v) { return '<div class="line"><span>' + l + '</span><b style="color:' + (v < 0 ? '#ab0808' : '#8a5a00') + '">' + (v > 0 ? '+' : '') + rp(v) + '</b></div>'; };
+  var beda = [['Cash beda dari kasir', selU], ['QRIS beda dari kasir', selQ], ['Total beda dari omzet', sel]].filter(function (x) { return Math.abs(x[1]) >= 1000; });
+  return '<div class="line"><span>Total</span><b>' + rp(total) + '</b></div>' + (beda.length ? beda.map(function (x) { return row(x[0], x[1]); }).join('') : '<div class="line" style="color:#1a7f37;font-weight:700"><span>Semua pas</span></div>');
 }
 function hitung() { var h = document.getElementById('hitung'); if (h) h.innerHTML = hitungHtml(); CK.segar(); }
 
