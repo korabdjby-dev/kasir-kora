@@ -320,11 +320,11 @@ function kartuStok(d) {
         Object.keys(pc).map(function (c) { return '<div class="muted">' + esc(c) + ': ' + esc(pc[c].join(', ')) + '</div>'; }).join('') + '</div>';
     }
     if (d.reward && d.reward.length) {
-      var pr = {}; d.reward.forEach(function (r) { pr[r.menu] = (pr[r.menu] || 0) + 1; });
-      h += '<div style="background:#eef6ee;border-radius:12px;padding:10px"><b style="font-size:13px">Reward member: ' + d.rewardCup + ' cup (gratis, bukan omzet)</b>' +
+      var pr = {}; d.reward.forEach(function (r) { pr[r.menu] = (pr[r.menu] || 0) + (r.qty || 1); });
+      h += '<div style="background:#eef6ee;border-radius:12px;padding:10px"><b style="font-size:13px">Reward member dan Rain Club: ' + d.rewardCup + ' cup (gratis, bukan omzet)</b>' +
         '<div class="muted">' + esc(Object.keys(pr).map(function (k) { return pr[k] + '× ' + k; }).join(', ')) + '</div></div>';
     }
-    h += '<div class="muted">Resep = (cup terjual + jatah crew + reward member) × takaran × faktor real.</div>';
+    h += '<div class="muted">Resep = (cup terjual + jatah crew + cup gratis) × takaran × faktor real.</div>';
   }
   var ring = function (l) { return l.slice(0, 2).map(function (s) { return esc(s.item) + ' ' + tulisGap(selisihStok(s)) + ' ' + satuan(s); }).join(', ') + (l.length > 2 ? ', …' : ''); };
   return kartu('stok', 'Pemakaian vs resep', kosong ? 'Stok belum diinput' : bocor.length ? ring(bocor) : cek.length ? ring(cek) : !d.stokLengkap ? 'Stok OUT belum lengkap' : 'Sesuai resep', bocor.length ? bocor.length + ' lebih' : cek.length ? cek.length + ' kurang' : '', kosong ? '' : bocor.length ? 'x' : cek.length || !d.stokLengkap ? 'w' : 'ok', h);

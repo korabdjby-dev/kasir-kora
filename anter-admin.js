@@ -29,7 +29,7 @@ var AN = (function () {
       if (!s.d) return s.err ? '<div class="card" data-v="anter"><div class="h">Order anter</div><div class="muted">Belum kebaca: ' + esc(s.err) + '</div></div>' : '';
       var j = s.d.jam[0] + '.00 sampai ' + s.d.jam[1] + '.00';
       return '<div class="card" data-v="anter"><div class="h">Order anter</div>' +
-        baris('order', 'Terima order', !s.d.order ? 'Mati, pembeli lihat tulisan tutup' : s.d.buka ? 'Lagi buka sampai jam ' + s.d.jam[1] + '.00' : 'Nyala, kebuka tiap jam ' + j) +
+        baris('order', 'Terima order', !s.d.order ? 'Mati, pembeli lihat tulisan tutup' : s.d.buka ? 'Lagi buka sampai jam ' + s.d.jam[1] + '.00' : s.d.jamBuka ? 'Nyala, tapi Kora POS belum kebuka di outlet' : 'Nyala, kebuka tiap jam ' + j) +
         baris('hujan', 'Rain Club', s.d.hujan ? (s.d.order ? 'Nyala' : 'Nyala, tapi order lagi mati') + ', mati sendiri jam ' + s.d.jam[1] + '.00' : 'Nyalain pas hujan, promonya langsung tampil') +
         (s.err ? '<div class="err" role="alert" style="text-align:left">' + esc(s.err) + '</div>' : '') + '</div>';
     }

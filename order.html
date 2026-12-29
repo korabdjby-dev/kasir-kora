@@ -5,7 +5,7 @@
 <title>Kora delivery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ab0808">
-<meta name="description" content="Pesan Kora dianter ke tempat kamu di Banjarbaru. Pilih menu, tentuin titik antar, kirim lewat WhatsApp.">
+<meta name="description" content="Pesan Kora dianter ke tempat kamu di Banjarbaru. Pilih menu, tentuin titik antar, bayar QRIS.">
 <meta property="og:title" content="Kora to your door">
 <meta property="og:description" content="Pilih menu, tentuin titiknya, kita anter.">
 <meta property="og:image" content="https://korabdjby-dev.github.io/kasir-kora/icon-192.png">
@@ -84,6 +84,13 @@
   .tot{align-items:baseline;margin-top:8px;padding-top:12px;border-top:3px solid var(--merah);color:var(--merah);font:900 25px/1 var(--judul)}
   .tot span:last-child{font-size:42px}
   .psn{margin:14px 0;padding:12px 14px;background:var(--kuning);font-weight:600}
+  .hasil .lok{display:grid;place-items:center;border-color:var(--merah);color:var(--merah);text-decoration:none}.hasil .lok:active{background:var(--merah);color:var(--krem)}
+  .qr{margin:16px 0 4px;display:grid;place-items:center;min-height:240px;background:#fff}.qr img{display:block;width:min(100%,340px);height:auto}.qr p{padding:20px;text-align:center}
+  .langkah{list-style:none;margin:22px 0;padding:0;display:grid;gap:4px}
+  .langkah li{padding:10px 14px;background:#efe4cf;color:#6a5746;font-weight:600}
+  .langkah li.udah{background:var(--merah);color:var(--krem)}.langkah li.kini{background:var(--kuning);color:var(--tinta)}
+  .hasil .kng{margin-top:18px}
+  .salah{margin:0;padding:12px 18px;background:var(--kuning);color:var(--tinta);font-weight:600;max-width:none}
   .tutup{padding:0 22px 30px;display:grid;gap:12px}
   .tutup a,.tutup button{display:block;width:100%;padding:17px 18px 18px;border:0;background:var(--krem);color:var(--merah);font:900 28px/1 var(--judul);text-align:left;text-decoration:none;cursor:pointer;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
   .tutup a:active,.tutup button:active{background:var(--kuning)}
@@ -91,12 +98,12 @@
   .bar>div{display:flex;align-items:center;gap:14px;max-width:524px;margin:0 auto}
   .bar p{flex:none;line-height:1.15;font-variant-numeric:tabular-nums}
   .bar p b{display:block;font:900 27px/1 var(--judul);color:var(--kuning)}
-  .bar a{flex:1;padding:16px 12px 17px;background:var(--kuning);color:var(--merah);font:900 25px/1 var(--judul);text-align:center;text-decoration:none;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%);touch-action:manipulation}
-  .bar a:active{background:var(--krem)}
+  .bar button{flex:1;border:0;cursor:pointer;padding:16px 12px 17px;background:var(--kuning);color:var(--merah);font:900 25px/1 var(--judul);text-align:center;text-decoration:none;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%);touch-action:manipulation}
+  .bar button:active{background:var(--krem)}.bar button:disabled{opacity:.6}.bar .salah{margin:-12px -18px 12px;padding:12px 18px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   :focus-visible{outline:4px solid var(--kuning);outline-offset:2px}
-  .pilih li:nth-child(odd) :focus-visible,.bar a:focus-visible{outline-color:var(--tinta);outline-offset:-5px}
-  @media (max-width:374px){.pilih li{grid-template-columns:46px 1fr auto;gap:10px;padding:12px}.pilih img,.pilih .polos{width:46px}.pilih h3{font-size:23px}.bar a{font-size:21px}}
+  .pilih li:nth-child(odd) :focus-visible,.bar button:focus-visible{outline-color:var(--tinta);outline-offset:-5px}
+  @media (max-width:374px){.pilih li{grid-template-columns:46px 1fr auto;gap:10px;padding:12px}.pilih img,.pilih .polos{width:46px}.pilih h3{font-size:23px}.bar button{font-size:21px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.tetes i{top:auto;bottom:calc(var(--y)*1%)}}
 </style>
 </head>
@@ -121,6 +128,7 @@
       <h2 id="jk">Where to?</h2>
       <div class="isian">
         <label class="t">Nama<input type="text" id="nama" maxlength="40" autocomplete="name"></label>
+        <label class="t">Nomor WhatsApp<input type="tel" id="hp" maxlength="18" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
         <div class="ttk" id="ttk">
           <p class="t">Titik antar</p>
           <button type="button" class="lok" id="bukaPeta">Pilih titik di peta</button>
@@ -129,7 +137,7 @@
         <label class="t"><span id="almNama">Nomor rumah atau patokan (boleh kosong)</span><textarea id="alamat" rows="2" maxlength="250" placeholder="Blok, nomor, warna pagar"></textarea></label>
         <fieldset id="manual" hidden><legend>Jarak dari Kora (halaman Museum Lambung Mangkurat)</legend>
           <div class="jrk" id="jrk"></div>
-          <p>Pilih yang paling dekat, nanti kita cek lagi di WhatsApp.</p>
+          <p>Pilih yang paling dekat, nanti kita cek lagi sebelum berangkat.</p>
         </fieldset>
         <button type="button" class="ganti" id="ganti">Petanya nggak kebuka? Isi manual</button>
       </div>
@@ -138,9 +146,21 @@
       <h2 id="jh">Your order</h2>
       <div id="rinci"></div>
       <p class="psn" id="psn" hidden></p>
-      <p>Bayar QRIS atau transfer dulu lewat WhatsApp, baru kita bikin. Esnya dipisah biar nggak encer di jalan.</p>
+      <p id="ongKet"></p>
     </section>
   </div>
+  <section class="hasil" id="jalan" aria-labelledby="js" hidden>
+    <h2 id="js"></h2>
+    <p id="jKet" aria-live="polite"></p>
+    <div id="jBayar">
+      <div class="qr"><img id="qr" alt="QRIS Kora" hidden><p id="qrKosong">Gambar QRIS Kora nanti di sini</p></div>
+      <a class="lok gelap" id="qrSimpan" download="qris-kora.png" hidden>Simpan gambar QRIS</a>
+      <button type="button" class="lok gelap" id="salin">Salin nominal</button>
+    </div>
+    <ol class="langkah" id="langkah"></ol>
+    <div id="jRinci"></div>
+    <button type="button" class="kng" id="lagi" hidden>Order lagi</button>
+  </section>
   <p class="sr" id="baca" aria-live="polite"></p>
 </main>
 <dialog id="dlg" aria-label="Pilih titik antar">
@@ -151,68 +171,53 @@
   </div>
   <div class="bPeta"><button type="button" class="lok" id="aku">Pakai lokasi HP</button><p id="petaKm" aria-live="polite"></p><button type="button" class="kng" id="pakai" disabled>Pakai titik ini</button></div>
 </dialog>
-<div class="bar" id="bar" hidden><div><p id="bt" hidden></p><a id="aksi" href="#menu">Pick yours</a></div></div>
+<div class="bar" id="bar" hidden><p class="salah" id="salah" role="alert" hidden></p><div><p id="bt" hidden></p><button type="button" id="aksi">Pick yours</button></div></div>
 <script>
 {
-// ===== YANG BOLEH DIGANTI-GANTI =====
-let NOWA = '6285828786836';   // nomor yang nerima order
-let MIN_CUP = 2;
-// Ongkir per jarak, dibayar penuh pembeli dan buat crew yang nganter. Bukan omzet kopi.
-let ONGKIR = [
-  { km: 2, harga: 5000 },
-  { km: 5, harga: 10000 },
-  { km: 8, harga: 15000 }
-];
-// Promo Rain Club: tiap beli sekian cup menu seharga minHarga ke atas, gratis 1 cup menu tertentu. Berlaku kelipatan.
-let PROMO = { beli: 2, minHarga: 15000, gratis: 'SWEET KORA' };
-let JUDUL = 'Kora to your door', JUDUL_HUJAN = "It's raining. Still iced.";
-let PROMO_HUJAN = 'Rain Club is on. Buy 2, get a Sweet Kora.';
-let KORA = [-3.442727, 114.837883], BELOK = 1.3;   // titik gerobak dari Fuad; jarak lurus x 1,3 kira-kira jarak jalan
+// Ongkir, minimal cup, promo Rain Club, dan titik gerobak diatur di server (AN_ATURAN di Anter.gs), jadi nggak ditulis di sini.
+let QRIS = '';   // nama file gambar QRIS Kora di repo ini, misalnya 'qris.png'. Kosong = belum ada gambarnya
+let JUDUL = 'Kora to your door', JUDUL_HUJAN = "It's raining. Still iced.", PROMO_HUJAN = 'Rain Club is on. Buy 2, get a Sweet Kora.';
 // Gambar peta gratis dari OpenStreetMap. Tulisan sumbernya wajib tampil. Kalau suatu hari diblokir, pembeli tetap bisa isi manual; gantinya di baris ini.
 let LAPISAN = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-let LEWAT = ['MINERAL'];                           // menu yang nggak ditawarin buat anter
-// ====================================
 // Menu, harga, dan buka/tutup dari server (getAnter), ngikut KORA SETTING dan saklar di Master Kora. Di sini cuma foto.
 let API = 'https://script.google.com/macros/s/AKfycbyjNvZoK45Ti6rVX4wdOqgApgC4bmM2h1sPGvZuDzt2B_Zfrmdp3pxrnK_XIKu5oEDa/exec';
 let FOTO = ['BUTTERSCOTCH', 'STRAWBERRY LUSH', 'SWEET KORA', 'SPECIAL MATCHA', 'AREN LATTE', 'CHOCO RUSH', 'CAFE LATTE', 'KORACINO', 'SORE', 'MONT BLANC', 'AMERICANO', 'OREO LATTE', 'BLACK PEACH', 'BERRY MATCHA', 'PISTACHIO'];
 let NAMA = { BUTTERSCOTCH: 'Butterscotch Sea Salt' };
 let $ = i => document.getElementById(i), rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 let esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-let D = null, MENU = [], isi = {}, titik = null, manual = false;
+let ONGKIR = [], PROMO = null, KORA = null, BELOK = 1, MIN_CUP = 2;
+let D = null, MENU = [], isi = {}, titik = null, manual = false, jalan = null, salah = '', kirimSibuk = false;
 let baca = (tempat, k) => { try { return JSON.parse(tempat().getItem(k)); } catch (e) { return null; } };
 let simpan = (tempat, k, v) => { try { tempat().setItem(k, JSON.stringify(v)); } catch (e) {} };
 let sesi = () => sessionStorage, tetap = () => localStorage;
 isi = baca(sesi, 'order') || {};
 // Nama, patokan, dan titik diinget di HP pembeli sendiri, biar order berikutnya tinggal pilih menu
-{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('alamat').value = o.alamat || ''; if (Array.isArray(o.titik) && o.titik.length === 2 && o.titik.every(Number.isFinite)) titik = o.titik; }
-let ingat = () => simpan(tetap, 'orderAlamat', { nama: $('nama').value, alamat: $('alamat').value, titik });
+{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('hp').value = o.hp || ''; $('alamat').value = o.alamat || ''; if (Array.isArray(o.titik) && o.titik.length === 2 && o.titik.every(Number.isFinite)) titik = o.titik; }
+let ingat = () => simpan(tetap, 'orderAlamat', { nama: $('nama').value, hp: $('hp').value, alamat: $('alamat').value, titik });
 
 function hitung() {
   let item = MENU.filter(m => isi[m.k] > 0).map(m => ({ ...m, q: isi[m.k] }));
   let cup = item.reduce((a, m) => a + m.q, 0), sub = item.reduce((a, m) => a + m.q * m.h, 0);
-  let r = document.querySelector('#jrk :checked'), j = manual ? r ? ONGKIR[r.value] : null : titik ? ONGKIR[tarif(jarak(titik))] || null : null;
+  let r = document.querySelector('#jrk :checked'), j = manual ? r ? ONGKIR[r.value] : null : titik && KORA ? ONGKIR[tarif(jarak(titik))] || null : null;
   let promo = D && D.hujan && MENU.find(m => m.k === PROMO.gratis), kena = item.reduce((a, m) => a + (m.h >= PROMO.minHarga ? m.q : 0), 0);
   let bonus = promo ? Math.floor(kena / PROMO.beli) : 0, ongkir = j ? j.harga : 0;
-  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : '';
-  return { item, cup, sub, j, promo, kena, bonus, ongkir, total: sub + ongkir, kurang };
+  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !/^(0|62|\+62|8)\d{8,13}$/.test($('hp').value.replace(/[\s-]/g, '')) ? 'hp' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : '';
+  return { item, cup, sub, j, promo, kena, bonus, ongkir, kurang };
 }
 let nmJarak = i => i ? ONGKIR[i - 1].km + '–' + ONGKIR[i].km + ' km' : 'Sampai ' + ONGKIR[0].km + ' km';
-function pesan(r) {
-  let a = $('alamat').value.trim();
-  return 'Halo Kora, saya mau order anter.\n\n' + r.item.map(m => m.q + ' ' + m.n + ': ' + rp(m.q * m.h)).join('\n') +
-    (r.bonus ? '\n' + r.bonus + ' ' + r.promo.n + ': gratis, Rain Club' : '') + '\nOngkir (' + nmJarak(ONGKIR.indexOf(r.j)).toLowerCase() + '): ' + rp(r.ongkir) + '\nTotal: ' + rp(r.total) +
-    '\n\nNama: ' + $('nama').value.trim() + (manual ? '\nAlamat: ' + a : '\nTitik antar: https://www.google.com/maps?q=' + titik.join(',') + '\nJarak: sekitar ' + nmKm(jarak(titik)) + (a ? '\nPatokan: ' + a : ''));
-}
 let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span><span>' + b + '</span></div>', jamBaca;
 function tampil() {
   let r = hitung(), buka = !!(D && D.buka), hujan = buka && D.hujan;
   document.body.classList.toggle('hujan', hujan); $('tetes').hidden = !hujan;
-  $('form').hidden = $('bar').hidden = !buka; $('tutup').hidden = buka || !D; $('ulang').hidden = !(D && D.gagal);
+  let lagi = !!jalan; $('jalan').hidden = !lagi;
+  $('form').hidden = $('bar').hidden = !buka || lagi; $('tutup').hidden = buka || !D || lagi; $('ulang').hidden = !(D && D.gagal);
+  if (lagi) { $('jdl').textContent = 'Order in'; $('ket').textContent = 'Simpan halaman ini buat lihat pesanan kamu.'; $('promo').hidden = $('syarat').hidden = true; tampilJalan(); return; }
   if (!D) return;
   $('jdl').textContent = hujan ? JUDUL_HUJAN : buka || D.gagal ? JUDUL : "We're closed for now";
   $('ket').textContent = D.gagal ? 'Belum bisa ngecek kita buka atau nggak. Cek sinyal, terus coba lagi.' : buka ? 'Pilih menu, tentuin titiknya, kita anter. Minimal ' + MIN_CUP + ' cup, order terakhir jam ' + D.jam[1] + '.00 WITA.' :
     'Order anter biasanya jam ' + D.jam[0] + '.00 sampai ' + D.jam[1] + '.00 WITA. Sambil nunggu, lihat menunya dulu.';
   $('promo').hidden = !hujan || !MENU.some(m => m.k === PROMO.gratis); $('promo').textContent = PROMO_HUJAN; $('syarat').hidden = $('promo').hidden;
+  $('salah').hidden = !salah; $('salah').textContent = salah;
   if (!buka) return;
   MENU.forEach(m => { let li = document.querySelector('li[data-k="' + CSS.escape(m.k) + '"]'); li.querySelector('output').textContent = isi[m.k] || 0; li.querySelector('[data-d="-1"]').disabled = !isi[m.k]; });
   ONGKIR.forEach((o, i) => { $('ong' + i).textContent = rp(o.harga); });
@@ -221,22 +226,24 @@ function tampil() {
   $('bukaPeta').textContent = titik ? 'Ubah titik' : 'Pilih titik di peta'; $('ttkKet').hidden = !titik;
   if (titik) { let km = jarak(titik), i = tarif(km); $('ttkKet').textContent = 'Titik udah dipilih, sekitar ' + nmKm(km) + ' dari Kora. ' + (i < 0 ? 'Kejauhan, pindahin titiknya ya.' : 'Ongkir ' + rp(ONGKIR[i].harga) + '.'); }
   $('hasil').hidden = !r.cup;
-  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu') + brs('Total ' + (r.cup + r.bonus) + ' cup', rp(r.total), 'tot');
+  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Bayar QRIS', rp(r.sub), 'tot') + brs('Ongkir, cash pas nyampe', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu', 'ong');
+  $('ongKet').textContent = 'Ongkirnya langsung buat crew yang nganter. Esnya dipisah biar nggak encer di jalan.';
   let p = r.cup < MIN_CUP ? 'Minimal ' + MIN_CUP + ' cup. Tambah ' + (MIN_CUP - r.cup) + ' lagi ya.' : !r.promo ? '' : 'Tambah ' + (PROMO.beli - r.kena % PROMO.beli) + ' cup ' + (r.kena ? 'lagi ' : '') + 'menu ' + rp(PROMO.minHarga) + ' ke atas, gratis ' + (r.bonus + 1) + ' ' + r.promo.n + '.';
   $('psn').textContent = p; $('psn').hidden = !p;
-  $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + (r.cup + r.bonus) + ' cup';
+  $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.sub) + '</b>' + (r.cup + r.bonus) + ' cup';
   let a = $('aksi');
-  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', '': 'Kirim ke WhatsApp' }[r.kurang];
-  a.href = r.kurang ? '#' + (r.kurang === 'menu' ? 'menu' : 'kirim') : 'https://wa.me/' + NOWA + '?text=' + encodeURIComponent(pesan(r));
-  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.total) + '. ' + p : ''; }, 700);
+  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', hp: 'Isi nomor WhatsApp', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', '': kirimSibuk ? 'Ngirim…' : 'Pesan sekarang' }[r.kurang]; a.disabled = kirimSibuk;
+  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.sub) + '. ' + p : ''; }, 700);
 }
 function gambarMenu() {
   let kop = MENU.filter(m => !m.non), non = MENU.filter(m => m.non), gb = m => m.f ? '<img src="menu/' + m.f + '.webp" width="346" height="480" alt="" loading="lazy">' : '<span class="polos"></span>';
   let rak = (j, l) => l.length ? '<h2>' + j + '</h2><ul class="pilih">' + l.map(m => { let n = esc(m.n); return '<li data-k="' + esc(m.k) + '">' + gb(m) + '<div><h3>' + n + '</h3>' + rp(m.h) + '</div><div class="stp"><button data-d="-1" aria-label="Kurangi ' + n + '">−</button><output>0</output><button data-d="1" aria-label="Tambah ' + n + '">+</button></div></li>'; }).join('') + '</ul>' : '';
   $('menu').innerHTML = rak('Coffee', kop) + rak('Non coffee', non);
 }
-$('syarat').textContent = 'Tiap ' + PROMO.beli + ' cup menu ' + rp(PROMO.minHarga) + ' ke atas gratis 1, berlaku kelipatan. Khusus order anter, nggak bisa digabung tukar poin.';
-$('jrk').innerHTML = ONGKIR.map((o, i) => '<label><b>' + nmJarak(i) + '</b><input type="radio" name="jarak" value="' + i + '"><span id="ong' + i + '"></span></label>').join('');
+let gambarAturan = () => {
+  $('syarat').textContent = 'Tiap ' + PROMO.beli + ' cup menu ' + rp(PROMO.minHarga) + ' ke atas gratis 1, berlaku kelipatan. Khusus order anter, nggak bisa digabung tukar poin.';
+  $('jrk').innerHTML = ONGKIR.map((o, i) => '<label><b>' + nmJarak(i) + '</b><input type="radio" name="jarak" value="' + i + '"><span id="ong' + i + '"></span></label>').join('');
+};
 $('tetes').innerHTML = Array.from({ length: 26 }, (_, i) => '<i style="--y:' + (i * 37 % 100) + ';left:' + (i * 61 % 104) + '%;animation-delay:-' + (i * 29 % 100) / 100 + 's;animation-duration:' + (.8 + i % 5 * .12) + 's"></i>').join('');
 $('menu').addEventListener('click', e => {
   let b = e.target.closest('button'); if (!b) return;
@@ -244,9 +251,9 @@ $('menu').addEventListener('click', e => {
   simpan(sesi, 'order', isi); tampil();
   let g = li.firstElementChild; g.classList.remove('lompat'); void g.offsetWidth; if (b.dataset.d > 0) g.classList.add('lompat');
 });
-$('kirim').addEventListener('input', () => { ingat(); tampil(); });
+$('kirim').addEventListener('input', () => { salah = ''; ingat(); tampil(); });
 // Tombol bawah: kalau ada yang kurang, langsung ke kolomnya
-$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k || k === 'menu') return; e.preventDefault(); if (k === 'ttk') return $('bukaPeta').click(); let t = $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
+$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k) return kirim(); if (k === 'menu') return $('menu').scrollIntoView(); if (k === 'ttk') return $('bukaPeta').click(); let t = $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
 // ===== Peta: titiknya selalu di tengah layar, petanya yang digeser. Leaflet baru diambil waktu peta dibuka =====
 let peta, siapPeta;
 function jarak(t) {
@@ -299,20 +306,56 @@ $('pakai').addEventListener('click', () => { let c = peta.getCenter(); titik = [
 let keManual = () => { manual = true; if ($('dlg').open) $('dlg').close(); tampil(); $('alamat').focus(); };
 $('ganti').addEventListener('click', () => { if (manual) { manual = false; tampil(); $('bukaPeta').click(); } else keManual(); });
 $('petaManual').addEventListener('click', keManual);
+// ===== Kirim pesanan, terus lihat jalannya =====
+let kunciPesanan = '', kodePesanan = '';
+let panggil = (fn, args) => fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(r => { if (!r.ok) throw new Error('server:' + r.error); return r.data; });
+function kirim() {
+  if (kirimSibuk) return;
+  let r = hitung(), isiKirim = { nama: $('nama').value.trim(), hp: $('hp').value.trim(), alamat: $('alamat').value.trim(), titik: manual ? null : titik, jarak: manual ? ONGKIR.indexOf(r.j) : null,
+    items: Object.fromEntries(r.item.map(m => [m.k, m.q])), total: r.sub, gratis: r.bonus, ongkir: r.ongkir }, kunci = JSON.stringify(isiKirim);
+  // Dikirim ulang dengan isi yang sama = kode yang sama, jadi nggak pernah dobel
+  if (kunci !== kunciPesanan) { kunciPesanan = kunci; kodePesanan = [...crypto.getRandomValues(new Uint32Array(8))].map(x => 'BCDFGHJKLMNPQRSTVWXZ'[x % 20]).join(''); }
+  let kode = kodePesanan; kirimSibuk = true; salah = ''; tampil();
+  panggil('pesanAnter', [{ ...isiKirim, kode }]).then(() => {
+    jalan = { kode, t: Date.now(), total: r.sub, ongkir: r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
+    simpan(tetap, 'orderJalan', jalan); isi = {}; simpan(sesi, 'order', isi); kunciPesanan = ''; scrollTo(0, 0);
+  }).catch(e => { salah = /^server:/.test(e.message) ? e.message.slice(7) + '.' : 'Sinyal putus. Pencet sekali lagi ya, nggak bakal dobel.'; cek(); }).then(() => { kirimSibuk = false; tampil(); });
+}
+function tampilJalan() {
+  let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Order kadaluarsa', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBIKIN: 1, DIANTER: 2 }[s];
+  $('js').textContent = mati || ['Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
+  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Begitu uangnya masuk, langsung kita bikin.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Siapin ongkir ' + rp(jalan.ongkir) + ' cash ya.' : s === 'LEWAT' ? 'Kelamaan nggak dibayar. Kalau kamu udah bayar, DM Instagram @kora.bdj.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
+  $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = $('qrSimpan').hidden = !QRIS; $('qrKosong').hidden = !!QRIS; if (QRIS && !$('qr').src) { $('qr').src = QRIS; $('qrSimpan').href = QRIS; }
+  $('langkah').hidden = !!mati; $('langkah').innerHTML = ['Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
+  $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir, cash pas nyampe', rp(jalan.ongkir), 'ong');
+  $('lagi').hidden = !mati && n < 2;
+}
+function cekJalan() {
+  if (!jalan || jalan.status === 'BATAL') return;
+  let k = jalan.kode; panggil('statusAnter', [k]).then(d => { if (!jalan || jalan.kode !== k || jalan.status === d.status) return; jalan.status = d.status; simpan(tetap, 'orderJalan', jalan); tampil(); }).catch(() => {});
+}
+$('lagi').addEventListener('click', () => { jalan = null; try { localStorage.removeItem('orderJalan'); } catch (e) {} tampil(); scrollTo(0, 0); });
+$('salin').addEventListener('click', () => { let b = $('salin'), ok = t => { b.textContent = t; setTimeout(() => b.textContent = 'Salin nominal', 1600); }; navigator.clipboard ? navigator.clipboard.writeText(String(jalan.total)).then(() => ok('Kesalin'), () => ok('Gagal, ketik ' + rp(jalan.total))) : ok('Ketik ' + rp(jalan.total)); });
 let sibuk = false;
 function cek() {
   if (sibuk) return; sibuk = true;
   fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'getAnter', args: [] }) }).then(r => r.json()).then(r => {
     if (!r.ok || !Array.isArray(r.data.menu)) throw 0;
+    let a = r.data.aturan;
+    if (JSON.stringify([a.ongkir, a.promo]) !== JSON.stringify([ONGKIR, PROMO])) { ONGKIR = a.ongkir; PROMO = a.promo; gambarAturan(); }
+    KORA = a.kora; BELOK = a.belok; MIN_CUP = a.min;
     let u = k => { let i = FOTO.indexOf(k); return i < 0 ? 99 : i; };
-    let baru = r.data.menu.filter(m => m.harga > 0 && !LEWAT.includes(m.nama)).map(m => ({ k: m.nama, h: m.harga, non: m.kategori === 'non', n: NAMA[m.nama] || m.nama.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()), f: FOTO.includes(m.nama) ? m.nama.toLowerCase().replace(/ /g, '-') : '' })).sort((a, b) => u(a.k) - u(b.k));
+    let baru = r.data.menu.map(m => ({ k: m.nama, h: m.harga, non: m.kategori === 'non', n: NAMA[m.nama] || m.nama.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()), f: FOTO.includes(m.nama) ? m.nama.toLowerCase().replace(/ /g, '-') : '' })).sort((a, b) => u(a.k) - u(b.k));
     let beda = JSON.stringify(baru) !== JSON.stringify(MENU); D = r.data; MENU = baru; if (beda) gambarMenu();
   }).catch(() => { if (!D || D.gagal) D = { gagal: true }; }).then(() => { sibuk = false; tampil(); });
 }
 $('ulang').addEventListener('click', () => { D = null; $('ket').textContent = 'Lagi ngecek…'; tampil(); cek(); });
-cek();
+// Pesanan kemarin nggak usah ditampilin lagi
+jalan = baca(tetap, 'orderJalan'); if (jalan && !(Date.now() - jalan.t < 432e5)) jalan = null;
+tampil(); cek(); cekJalan();
 setInterval(() => { if (!document.hidden) cek(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) cek(); });
+setInterval(() => { if (!document.hidden) cekJalan(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { cek(); cekJalan(); } });
 }
 </script>
 </body>

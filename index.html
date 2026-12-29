@@ -100,6 +100,7 @@
 <div class="toast hide" id="toast"></div>
 <script src="ceklis.js?v=2"></script>
 <script src="halus.js?v=2"></script>
+<script src="anter-pos.js?v=1"></script>
 
 <script>
 var S = {
@@ -238,10 +239,10 @@ function shiftView() {
 function orderView() {
   var list = S.setup.menu.filter(function (m) { return m.kategori === S.tab; });
   var c = cartInfo(), no = nextNo();
-  return header() + '<div class="body">' + (window.CL ? CL.ingat() : '') + '<div class="tabs">' +
+  return header() + '<div class="body">' + (window.AP ? AP.ingat() : '') + (window.CL ? CL.ingat() : '') + '<div class="tabs">' +
     '<button class="pill' + (S.tab === 'coffee' ? ' on' : '') + '" onclick="setTab(\'coffee\')">Coffee</button>' +
     '<button class="pill' + (S.tab === 'non' ? ' on' : '') + '" onclick="setTab(\'non\')">Non coffee</button>' +
-    '<button class="pill" style="margin-left:auto" onclick="go(\'antrian\')">Antrian' + (nunggu().length ? ' (' + nunggu().length + ')' : '') + '</button>' +
+    '<button class="pill" style="margin-left:auto" onclick="go(\'antrian\')">Antrian' + (nunggu().length + orderAnter() ? ' (' + (nunggu().length + orderAnter()) + ')' : '') + '</button>' +
     '<button class="pill" onclick="go(\'rekap\')">Rekap</button></div>' +
     '<div class="grid">' + list.map(function (m, i) {
       var q = S.cart[m.nama] || 0;
@@ -384,18 +385,19 @@ function rekapView() {
     '<button class="link" style="color:#5c4b44" onclick="resetShift()"' + (S.queue.length || batalNunggu() ? ' disabled' : '') + '>Reset shift di HP ini (tanpa kirim apa-apa)</button></div>';
 }
 
+function orderAnter() { return window.AP ? AP.n() : 0; }
 function nunggu() { return S.trx.filter(function (t) { return !t.batal && !t.diambil; }); }
 function menit(iso) { var m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'baru aja' : m + ' mnt'; }
 function antrianView() {
   var wait = nunggu();
   var done = S.trx.filter(function (t) { return !t.batal && t.diambil; }).slice(-10).reverse();
-  return header('ANTRIAN', wait.length + ' nunggu', 'order') + '<div class="body">' +
-    (wait.length ? wait.map(function (t) {
+  return header('ANTRIAN', wait.length + orderAnter() + ' nunggu', 'order') + '<div class="body">' +
+    (window.AP ? AP.kartu() : '') + (wait.length ? wait.map(function (t) {
       return '<div class="card"><div class="row"><span class="big" style="font-size:22px">#' + t.no + ' · ' + esc(t.cust || '-') + '</span>' +
         '<span class="warn">' + menit(t.waktu) + '</span></div>' +
-        '<div style="font-size:14px">' + esc((t.lines || []).join(' · ')) + '</div>' +
-        '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">Sudah diambil</button></div>';
-    }).join('') : '<div class="card"><span class="lbl">Nggak ada orderan yang nunggu</span></div>') +
+        '<div style="font-size:14px">' + esc((t.lines || []).join(' · ')) + '</div>' + (window.AP ? AP.tujuan(t) : '') +
+        '<button class="btn" style="min-height:48px" onclick="diambil(\'' + t.id + '\')">' + (t.anter ? 'Berangkat nganter' : 'Sudah diambil') + '</button></div>';
+    }).join('') : orderAnter() ? '' : '<div class="card"><span class="lbl">Nggak ada orderan yang nunggu</span></div>') +
     (done.length ? '<div class="card"><b style="font-size:13px">Sudah diambil</b>' + done.map(function (t) {
       return '<div class="trx"><span>#' + t.no + ' · ' + esc(t.cust || '-') + '</span><span class="ok">diambil</span></div>';
     }).join('') + '</div>' : '') + '</div>';
@@ -795,6 +797,7 @@ function susunStruk(t) {
   });
   item.forEach(function (i) { tulis(barisKK(i[0], jml === t.total ? rp(i[1]) : '')); });
   if (t.reward) tulis(barisKK('1x ' + t.reward.menu + ' (REWARD)', 'Rp0'));
+  if (t.promo) tulis(barisKK(t.promo.qty + 'x ' + t.promo.menu + ' (GRATIS)', 'Rp0'));
   tulis(garis);
   b.push(27, 69, 1); tulis(barisKK('TOTAL', rp(t.total))); b.push(27, 69, 0);
   tulis(barisKK('Bayar', t.payment === 'QR' ? 'QRIS' : 'Cash'));
@@ -872,6 +875,7 @@ if (window.CL) {
   CL.pasang({ call: call, pin: function () { return S.pin; }, shift: function () { return S.shift; }, simpan: save, render: render, toast: toast, kecilkan: kecilkan, tanya: function (t) { return confirm(t); } });
   setInterval(CL.kirim, 15000); setTimeout(CL.kirim, 3000);
 }
+if (window.AP) { setInterval(AP.muat, 15000); setTimeout(AP.muat, 2000); document.addEventListener('visibilitychange', function () { if (!document.hidden) AP.muat(); }); }
 render();
 setTimeout(kirimAmbil, 3000);
 </script>
