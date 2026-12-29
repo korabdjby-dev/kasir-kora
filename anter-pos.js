@@ -29,7 +29,7 @@ var AP = (function () {
   function samain(k) { var m = S.setup.menu.filter(function (x) { return x.nama.toUpperCase() === k; })[0]; return m ? m.nama : k; }
   function bayar(kode) {
     var o = nunggu().filter(function (x) { return x.kode === kode; })[0]; if (!o || !S.shift) return;
-    if (!confirm('Cek dulu di aplikasi bank/merchant.\nUang ' + rp(o.total) + ' dari ' + o.nama + ' udah masuk?')) return;
+    if (!confirm('Cek dulu di aplikasi bank/merchant.\nUang ' + rp(o.total + o.ongkir) + ' dari ' + o.nama + ' udah masuk?')) return;
     if (ada(kode)) return;
     var items = {}; Object.keys(o.items).forEach(function (k) { items[samain(k)] = o.items[k]; });
     var t = { id: 'ANTER-' + kode, no: nextNo(), waktu: new Date().toISOString(), tanggal: S.shift.tanggal, rayon: S.shift.rayon, nama: S.shift.nama, shift: S.shift.shift,
@@ -47,7 +47,7 @@ var AP = (function () {
   }
   function tujuan(a) {
     var g = 'min-height:44px;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 10px';
-    return '<div style="font-size:14px">' + (a.km != null ? 'Sekitar ' + String(a.km).replace('.', ',') + ' km' : 'Sampai ' + esc(a.jauh) + ' km') + (a.alamat ? ' · ' + esc(a.alamat) : '') + '<br>Ongkir <b>' + rp(a.ongkir) + '</b> cash, buat yang nganter</div>' +
+    return '<div style="font-size:14px">' + (a.km != null ? 'Sekitar ' + String(a.km).replace('.', ',') + ' km' : 'Sampai ' + esc(a.jauh) + ' km') + (a.alamat ? ' · ' + esc(a.alamat) : '') + '<br>Ongkir <b>' + rp(a.ongkir) + '</b>, udah masuk QRIS</div>' +
       '<div class="two">' + (/^-?[\d.]+,-?[\d.]+$/.test(a.titik) ? '<a class="chip" style="' + g + '" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + a.titik + '">Buka titik</a>' : '') +
       '<a class="chip" style="' + g + '" target="_blank" rel="noopener" href="https://wa.me/62' + String(a.hp).replace(/\D/g, '').replace(/^0/, '') + '">Chat pembeli</a></div>';
   }
@@ -61,7 +61,7 @@ var AP = (function () {
     kartu: function () {
       return !aktif() ? '' : nunggu().map(function (o) {
         return '<div class="card" style="border-color:#ffd23f;border-width:3px"><div class="row"><span class="big" style="font-size:22px">' + esc(o.nama) + '</span><span class="warn">Belum dibayar</span></div>' +
-          '<div style="font-size:14px">' + esc(baris(o).join(' · ')) + '</div><div class="row"><span class="lbl">QRIS yang harus masuk</span><b style="font-size:22px;color:#ab0808">' + rp(o.total) + '</b></div>' + tujuan(o) +
+          '<div style="font-size:14px">' + esc(baris(o).join(' · ')) + '</div><div class="row"><span class="lbl">QRIS yang harus masuk</span><b style="font-size:22px;color:#ab0808">' + rp(o.total + o.ongkir) + '</b></div>' + tujuan(o) +
           '<button class="btn" style="min-height:48px" onclick="AP.bayar(\'' + esc(o.kode) + '\')">Udah bayar, bikin</button>' +
           '<button class="link" style="min-height:44px" onclick="AP.tolak(\'' + esc(o.kode) + '\')"' + (s.tolak ? ' disabled' : '') + '>' + (s.tolak === o.kode ? 'Nolak…' : 'Tolak') + '</button></div>';
       }).join('');

@@ -153,7 +153,7 @@
     <h2 id="js"></h2>
     <p id="jKet" aria-live="polite"></p>
     <div id="jBayar">
-      <div class="qr"><img id="qr" alt="QRIS Kora" hidden><p id="qrKosong">Gambar QRIS Kora nanti di sini</p></div>
+      <div class="qr"><img id="qr" alt="QRIS Kora Coffee, Jl. Nangaka" hidden><p id="qrKosong">Gambar QRIS Kora nanti di sini</p></div>
       <a class="lok gelap" id="qrSimpan" download="qris-kora.png" hidden>Simpan gambar QRIS</a>
       <button type="button" class="lok gelap" id="salin">Salin nominal</button>
     </div>
@@ -175,7 +175,7 @@
 <script>
 {
 // Ongkir, minimal cup, promo Rain Club, dan titik gerobak diatur di server (AN_ATURAN di Anter.gs), jadi nggak ditulis di sini.
-let QRIS = '';   // nama file gambar QRIS Kora di repo ini, misalnya 'qris.png'. Kosong = belum ada gambarnya
+let QRIS = 'qris-kora.png';   // dibuat ulang dari isi QRIS yang nempel di gerobak, udah dicek sama persis
 let JUDUL = 'Kora to your door', JUDUL_HUJAN = "It's raining. Still iced.", PROMO_HUJAN = 'Rain Club is on. Buy 2, get a Sweet Kora.';
 // Gambar peta gratis dari OpenStreetMap. Tulisan sumbernya wajib tampil. Kalau suatu hari diblokir, pembeli tetap bisa isi manual; gantinya di baris ini.
 let LAPISAN = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
@@ -202,7 +202,7 @@ function hitung() {
   let promo = D && D.hujan && MENU.find(m => m.k === PROMO.gratis), kena = item.reduce((a, m) => a + (m.h >= PROMO.minHarga ? m.q : 0), 0);
   let bonus = promo ? Math.floor(kena / PROMO.beli) : 0, ongkir = j ? j.harga : 0;
   let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !/^(0|62|\+62|8)\d{8,13}$/.test($('hp').value.replace(/[\s-]/g, '')) ? 'hp' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : '';
-  return { item, cup, sub, j, promo, kena, bonus, ongkir, kurang };
+  return { item, cup, sub, j, promo, kena, bonus, ongkir, total: sub + ongkir, kurang };
 }
 let nmJarak = i => i ? ONGKIR[i - 1].km + '–' + ONGKIR[i].km + ' km' : 'Sampai ' + ONGKIR[0].km + ' km';
 let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span><span>' + b + '</span></div>', jamBaca;
@@ -226,14 +226,14 @@ function tampil() {
   $('bukaPeta').textContent = titik ? 'Ubah titik' : 'Pilih titik di peta'; $('ttkKet').hidden = !titik;
   if (titik) { let km = jarak(titik), i = tarif(km); $('ttkKet').textContent = 'Titik udah dipilih, sekitar ' + nmKm(km) + ' dari Kora. ' + (i < 0 ? 'Kejauhan, pindahin titiknya ya.' : 'Ongkir ' + rp(ONGKIR[i].harga) + '.'); }
   $('hasil').hidden = !r.cup;
-  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Bayar QRIS', rp(r.sub), 'tot') + brs('Ongkir, cash pas nyampe', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu', 'ong');
+  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu', 'ong') + brs('Bayar QRIS', rp(r.total), 'tot');
   $('ongKet').textContent = 'Ongkirnya langsung buat crew yang nganter. Esnya dipisah biar nggak encer di jalan.';
   let p = r.cup < MIN_CUP ? 'Minimal ' + MIN_CUP + ' cup. Tambah ' + (MIN_CUP - r.cup) + ' lagi ya.' : !r.promo ? '' : 'Tambah ' + (PROMO.beli - r.kena % PROMO.beli) + ' cup ' + (r.kena ? 'lagi ' : '') + 'menu ' + rp(PROMO.minHarga) + ' ke atas, gratis ' + (r.bonus + 1) + ' ' + r.promo.n + '.';
   $('psn').textContent = p; $('psn').hidden = !p;
-  $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.sub) + '</b>' + (r.cup + r.bonus) + ' cup';
+  $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + (r.cup + r.bonus) + ' cup';
   let a = $('aksi');
   a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', hp: 'Isi nomor WhatsApp', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', '': kirimSibuk ? 'Ngirim…' : 'Pesan sekarang' }[r.kurang]; a.disabled = kirimSibuk;
-  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.sub) + '. ' + p : ''; }, 700);
+  clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.total) + '. ' + p : ''; }, 700);
 }
 function gambarMenu() {
   let kop = MENU.filter(m => !m.non), non = MENU.filter(m => m.non), gb = m => m.f ? '<img src="menu/' + m.f + '.webp" width="346" height="480" alt="" loading="lazy">' : '<span class="polos"></span>';
@@ -317,17 +317,17 @@ function kirim() {
   if (kunci !== kunciPesanan) { kunciPesanan = kunci; kodePesanan = [...crypto.getRandomValues(new Uint32Array(8))].map(x => 'BCDFGHJKLMNPQRSTVWXZ'[x % 20]).join(''); }
   let kode = kodePesanan; kirimSibuk = true; salah = ''; tampil();
   panggil('pesanAnter', [{ ...isiKirim, kode }]).then(() => {
-    jalan = { kode, t: Date.now(), total: r.sub, ongkir: r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
+    jalan = { kode, t: Date.now(), total: r.total, ongkir: r.ongkir, rinci: r.item.map(m => m.q + ' ' + m.n).concat(r.bonus ? [r.bonus + ' ' + r.promo.n + ' (gratis)'] : []), status: 'BARU' };
     simpan(tetap, 'orderJalan', jalan); isi = {}; simpan(sesi, 'order', isi); kunciPesanan = ''; scrollTo(0, 0);
   }).catch(e => { salah = /^server:/.test(e.message) ? e.message.slice(7) + '.' : 'Sinyal putus. Pencet sekali lagi ya, nggak bakal dobel.'; cek(); }).then(() => { kirimSibuk = false; tampil(); });
 }
 function tampilJalan() {
   let s = jalan.status, mati = { BATAL: 'Order dibatalin', LEWAT: 'Order kadaluarsa', 'NGGAK ADA': 'Order nggak ketemu' }[s], n = { BARU: 0, DIBIKIN: 1, DIANTER: 2 }[s];
   $('js').textContent = mati || ['Bayar ' + rp(jalan.total), "We're on it", 'On the way'][n];
-  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Begitu uangnya masuk, langsung kita bikin.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Siapin ongkir ' + rp(jalan.ongkir) + ' cash ya.' : s === 'LEWAT' ? 'Kelamaan nggak dibayar. Kalau kamu udah bayar, DM Instagram @kora.bdj.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
+  $('jKet').textContent = s === 'BARU' ? 'Scan QRIS ini, isi nominalnya pas. Buka dari HP yang sama? Simpan gambarnya, terus pilih dari galeri di aplikasi bank atau e-wallet kamu.' : s === 'DIBIKIN' ? 'Uangnya udah masuk, minuman kamu lagi dibikin.' : s === 'DIANTER' ? 'Crew kita udah berangkat. Tunggu ya.' : s === 'LEWAT' ? 'Kelamaan nggak dibayar. Kalau kamu udah bayar, DM Instagram @kora.bdj.' : 'Kalau kamu udah bayar, DM Instagram @kora.bdj.';
   $('jBayar').hidden = s !== 'BARU'; $('qr').hidden = $('qrSimpan').hidden = !QRIS; $('qrKosong').hidden = !!QRIS; if (QRIS && !$('qr').src) { $('qr').src = QRIS; $('qrSimpan').href = QRIS; }
   $('langkah').hidden = !!mati; $('langkah').innerHTML = ['Bayar QRIS', 'Lagi dibikin', 'Lagi dianter'].map((x, i) => '<li class="' + (i < n ? 'udah' : i === n ? 'kini' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + x + '</li>').join('');
-  $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir, cash pas nyampe', rp(jalan.ongkir), 'ong');
+  $('jRinci').innerHTML = jalan.rinci.map(x => '<p>' + esc(x) + '</p>').join('') + brs('Ongkir', rp(jalan.ongkir), 'ong') + brs('Total', rp(jalan.total), 'tot');
   $('lagi').hidden = !mati && n < 2;
 }
 function cekJalan() {

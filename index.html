@@ -472,8 +472,8 @@ function jatahList() {
 }
 function buktiCard() {
   var qr = stats().qr; if (!qr) return '';
-  var n = S.shift.bukti || 0;
-  return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b></span>' +
+  var n = S.shift.bukti || 0, ongkir = S.trx.reduce(function (a, t) { return a + (t.anter && !t.batal ? t.anter.ongkir : 0); }, 0);
+  return '<div class="card"><b style="font-size:15px">Bukti QRIS</b><span class="small" style="color:#5c4b44;opacity:1">Foto/screenshot total QRIS shift ini dari aplikasi bank/merchant. QRIS di kasir: <b>' + rp(qr) + '</b>' + (ongkir ? ', di rekening tambah ongkir anter ' + rp(ongkir) + ' jadi <b>' + rp(qr + ongkir) + '</b>' : '') + '</span>' +
     '<label class="btn" style="min-height:48px;display:flex;align-items:center;justify-content:center;background:' + (n ? '#fff;color:#ab0808;border:1.5px solid #ab0808' : '#ab0808') + '">' +
     (S.upBukti ? 'Mengirim foto ' + S.upBukti + '...' : (n ? '+ Tambah foto lagi' : 'Ambil / pilih foto (bisa banyak)')) +
     '<input type="file" accept="image/*" multiple style="display:none" onchange="pilihBukti(this)"' + (S.upBukti ? ' disabled' : '') + '></label>' +
