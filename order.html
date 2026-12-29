@@ -5,9 +5,9 @@
 <title>Kora delivery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ab0808">
-<meta name="description" content="Pesan Kora dianter ke tempat kamu di Banjarbaru. Pilih menu, isi alamat, kirim lewat WhatsApp.">
+<meta name="description" content="Pesan Kora dianter ke tempat kamu di Banjarbaru. Pilih menu, tentuin titik antar, kirim lewat WhatsApp.">
 <meta property="og:title" content="Kora to your door">
-<meta property="og:description" content="Pilih menu, isi alamat, kita anter.">
+<meta property="og:description" content="Pilih menu, tentuin titiknya, kita anter.">
 <meta property="og:image" content="https://korabdjby-dev.github.io/kasir-kora/icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -60,7 +60,22 @@
   .jrk span{text-align:right;line-height:1.2}
   .lok{width:100%;min-height:52px;margin-top:10px;border:3px solid var(--krem);background:none;font-weight:600;cursor:pointer;touch-action:manipulation}
   .lok:active{background:var(--krem);color:var(--merah)}
-  #lokKet{margin-top:8px}
+  .ttk .t{font-weight:600}#ttkKet{margin-top:10px}
+  .ganti{min-height:44px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--merah);color:var(--krem)}
+  dialog[open]{display:flex;flex-direction:column}
+  .kPeta{display:flex;align-items:center;gap:16px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;line-height:1.25}
+  .kPeta button{flex:none;min-height:44px;padding:0;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .tPeta{position:relative;flex:1;min-height:0;overflow:hidden}
+  #peta{position:absolute;inset:0;z-index:0;background:#e9e1d2;font-family:inherit}
+  #jarum{position:absolute;z-index:1;left:50%;top:50%;width:48px;height:64px;margin:-62px 0 0 -24px;pointer-events:none;transition:transform .16s ease-out}
+  #jarum.angkat{transform:translateY(-10px)}
+  .tandaKora{width:max-content;padding:3px 9px 5px;translate:-50% -50%;background:var(--kuning);color:var(--merah);font:900 21px/1 var(--judul)}
+  #petaGagal{position:absolute;z-index:2;inset:0;display:grid;align-content:center;gap:16px;padding:24px;background:var(--tua)}
+  .bPeta{display:grid;gap:10px;width:100%;max-width:560px;margin:0 auto;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  .bPeta .lok{margin:0}.bPeta p{min-height:1.4em;font-weight:600;font-variant-numeric:tabular-nums}
+  .kng{width:100%;padding:16px 12px 17px;border:0;background:var(--kuning);color:var(--merah);font:900 25px/1 var(--judul);cursor:pointer;clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
+  .kng:active{background:var(--krem)}.kng:disabled{opacity:.4;cursor:default}
   .hasil{padding:26px 22px 28px;background:var(--krem);color:var(--tinta)}
   .hasil h2{padding:0 0 12px;color:var(--merah)}
   .brs{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}
@@ -106,13 +121,17 @@
       <h2 id="jk">Where to?</h2>
       <div class="isian">
         <label class="t">Nama<input type="text" id="nama" maxlength="40" autocomplete="name"></label>
-        <label class="t">Alamat lengkap dan patokan<textarea id="alamat" rows="3" maxlength="250" autocomplete="street-address" placeholder="Jalan, nomor, warna pagar"></textarea></label>
-        <fieldset><legend>Jarak dari Kora (halaman Museum Lambung Mangkurat)</legend>
+        <div class="ttk" id="ttk">
+          <p class="t">Titik antar</p>
+          <button type="button" class="lok" id="bukaPeta">Pilih titik di peta</button>
+          <p id="ttkKet" hidden></p>
+        </div>
+        <label class="t"><span id="almNama">Nomor rumah atau patokan (boleh kosong)</span><textarea id="alamat" rows="2" maxlength="250" placeholder="Blok, nomor, warna pagar"></textarea></label>
+        <fieldset id="manual" hidden><legend>Jarak dari Kora (halaman Museum Lambung Mangkurat)</legend>
           <div class="jrk" id="jrk"></div>
-          <button type="button" class="lok" id="lok">Cek jarak pakai lokasi HP</button>
-          <p id="lokKet" aria-live="polite">Nggak yakin? Pilih yang paling dekat, nanti kita cek lagi di WhatsApp.</p>
+          <p>Pilih yang paling dekat, nanti kita cek lagi di WhatsApp.</p>
         </fieldset>
-        <label class="t">Catatan (boleh kosong)<input type="text" id="cat" maxlength="120" autocomplete="off"></label>
+        <button type="button" class="ganti" id="ganti">Petanya nggak kebuka? Isi manual</button>
       </div>
     </section>
     <section class="hasil" id="hasil" aria-labelledby="jh" hidden>
@@ -124,6 +143,14 @@
   </div>
   <p class="sr" id="baca" aria-live="polite"></p>
 </main>
+<dialog id="dlg" aria-label="Pilih titik antar">
+  <div class="kPeta"><button type="button" id="tutupPeta">Tutup</button><p id="petaKet" aria-live="polite"></p></div>
+  <div class="tPeta"><div id="peta"></div>
+    <svg id="jarum" viewBox="0 0 48 64" aria-hidden="true"><path d="M3 4L45 2 43 38 24 62 5 40Z" fill="#ab0808" stroke="#fbf4e6" stroke-width="3"/><path d="M17 15l15-1-1 15-14 1Z" fill="#ffd23f"/></svg>
+    <div id="petaGagal" hidden><p>Petanya nggak kebuka. Cek sinyal, atau isi alamatnya manual.</p><button type="button" class="kng" id="petaManual">Isi manual</button></div>
+  </div>
+  <div class="bPeta"><button type="button" class="lok" id="aku">Pakai lokasi HP</button><p id="petaKm" aria-live="polite"></p><button type="button" class="kng" id="pakai" disabled>Pakai titik ini</button></div>
+</dialog>
 <div class="bar" id="bar" hidden><div><p id="bt" hidden></p><a id="aksi" href="#menu">Pick yours</a></div></div>
 <script>
 {
@@ -141,6 +168,8 @@ let PROMO = { beli: 2, minHarga: 15000, gratis: 'SWEET KORA' };
 let JUDUL = 'Kora to your door', JUDUL_HUJAN = "It's raining. Still iced.";
 let PROMO_HUJAN = 'Rain Club is on. Buy 2, get a Sweet Kora.';
 let KORA = [-3.442317, 114.838146], BELOK = 1.3;   // titik museum; jarak lurus x 1,3 kira-kira jarak jalan
+// Gambar peta gratis dari OpenStreetMap. Tulisan sumbernya wajib tampil. Kalau suatu hari diblokir, pembeli tetap bisa isi manual; gantinya di baris ini.
+let LAPISAN = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
 let LEWAT = ['MINERAL'];                           // menu yang nggak ditawarin buat anter
 // ====================================
 // Menu, harga, dan buka/tutup dari server (getAnter), ngikut KORA SETTING dan saklar di Master Kora. Di sini cuma foto.
@@ -149,29 +178,30 @@ let FOTO = ['BUTTERSCOTCH', 'STRAWBERRY LUSH', 'SWEET KORA', 'SPECIAL MATCHA', '
 let NAMA = { BUTTERSCOTCH: 'Butterscotch Sea Salt' };
 let $ = i => document.getElementById(i), rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 let esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-let D = null, MENU = [], isi = {}, titik = null;
+let D = null, MENU = [], isi = {}, titik = null, manual = false;
 let baca = (tempat, k) => { try { return JSON.parse(tempat().getItem(k)); } catch (e) { return null; } };
 let simpan = (tempat, k, v) => { try { tempat().setItem(k, JSON.stringify(v)); } catch (e) {} };
 let sesi = () => sessionStorage, tetap = () => localStorage;
 isi = baca(sesi, 'order') || {};
-// Nama dan alamat diinget di HP pembeli sendiri, biar order berikutnya tinggal pilih menu
-{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('alamat').value = o.alamat || ''; }
+// Nama, patokan, dan titik diinget di HP pembeli sendiri, biar order berikutnya tinggal pilih menu
+{ let o = baca(tetap, 'orderAlamat') || {}; $('nama').value = o.nama || ''; $('alamat').value = o.alamat || ''; if (Array.isArray(o.titik) && o.titik.length === 2 && o.titik.every(Number.isFinite)) titik = o.titik; }
+let ingat = () => simpan(tetap, 'orderAlamat', { nama: $('nama').value, alamat: $('alamat').value, titik });
 
 function hitung() {
   let item = MENU.filter(m => isi[m.k] > 0).map(m => ({ ...m, q: isi[m.k] }));
   let cup = item.reduce((a, m) => a + m.q, 0), sub = item.reduce((a, m) => a + m.q * m.h, 0);
-  let r = document.querySelector('#jrk :checked'), j = r ? ONGKIR[r.value] : null;
+  let r = document.querySelector('#jrk :checked'), j = manual ? r ? ONGKIR[r.value] : null : titik ? ONGKIR[tarif(jarak(titik))] || null : null;
   let promo = D && D.hujan && MENU.find(m => m.k === PROMO.gratis), kena = item.reduce((a, m) => a + (m.h >= PROMO.minHarga ? m.q : 0), 0);
   let bonus = promo ? Math.floor(kena / PROMO.beli) : 0, ongkir = j ? j.harga : 0;
-  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : !$('alamat').value.trim() ? 'alamat' : !j ? 'jrk' : '';
+  let kurang = cup < MIN_CUP ? 'menu' : !$('nama').value.trim() ? 'nama' : manual && !$('alamat').value.trim() ? 'alamat' : !j ? manual ? 'jrk' : 'ttk' : '';
   return { item, cup, sub, j, promo, kena, bonus, ongkir, total: sub + ongkir, kurang };
 }
 let nmJarak = i => i ? ONGKIR[i - 1].km + '–' + ONGKIR[i].km + ' km' : 'Sampai ' + ONGKIR[0].km + ' km';
 function pesan(r) {
-  let c = $('cat').value.trim();
+  let a = $('alamat').value.trim();
   return 'Halo Kora, saya mau order anter.\n\n' + r.item.map(m => m.q + ' ' + m.n + ': ' + rp(m.q * m.h)).join('\n') +
     (r.bonus ? '\n' + r.bonus + ' ' + r.promo.n + ': gratis, Rain Club' : '') + '\nOngkir (' + nmJarak(ONGKIR.indexOf(r.j)).toLowerCase() + '): ' + rp(r.ongkir) + '\nTotal: ' + rp(r.total) +
-    '\n\nNama: ' + $('nama').value.trim() + '\nAlamat: ' + $('alamat').value.trim() + (titik ? '\nLokasi: https://maps.google.com/?q=' + titik.join(',') : '') + (c ? '\nCatatan: ' + c : '');
+    '\n\nNama: ' + $('nama').value.trim() + (manual ? '\nAlamat: ' + a : '\nTitik antar: https://www.google.com/maps?q=' + titik.join(',') + '\nJarak: sekitar ' + nmKm(jarak(titik)) + (a ? '\nPatokan: ' + a : ''));
 }
 let brs = (a, b, c) => '<div class="brs ' + (c || '') + '"><span>' + a + '</span><span>' + b + '</span></div>', jamBaca;
 function tampil() {
@@ -180,19 +210,23 @@ function tampil() {
   $('form').hidden = $('bar').hidden = !buka; $('tutup').hidden = buka || !D; $('ulang').hidden = !(D && D.gagal);
   if (!D) return;
   $('jdl').textContent = hujan ? JUDUL_HUJAN : buka || D.gagal ? JUDUL : "We're closed for now";
-  $('ket').textContent = D.gagal ? 'Belum bisa ngecek kita buka atau nggak. Cek sinyal, terus coba lagi.' : buka ? 'Pilih menu, isi alamat, kita anter. Minimal ' + MIN_CUP + ' cup, order terakhir jam ' + D.jam[1] + '.00 WITA.' :
+  $('ket').textContent = D.gagal ? 'Belum bisa ngecek kita buka atau nggak. Cek sinyal, terus coba lagi.' : buka ? 'Pilih menu, tentuin titiknya, kita anter. Minimal ' + MIN_CUP + ' cup, order terakhir jam ' + D.jam[1] + '.00 WITA.' :
     'Order anter biasanya jam ' + D.jam[0] + '.00 sampai ' + D.jam[1] + '.00 WITA. Sambil nunggu, lihat menunya dulu.';
   $('promo').hidden = !hujan || !MENU.some(m => m.k === PROMO.gratis); $('promo').textContent = PROMO_HUJAN; $('syarat').hidden = $('promo').hidden;
   if (!buka) return;
   MENU.forEach(m => { let li = document.querySelector('li[data-k="' + CSS.escape(m.k) + '"]'); li.querySelector('output').textContent = isi[m.k] || 0; li.querySelector('[data-d="-1"]').disabled = !isi[m.k]; });
   ONGKIR.forEach((o, i) => { $('ong' + i).textContent = rp(o.harga); });
+  $('ttk').hidden = manual; $('manual').hidden = !manual; $('ganti').textContent = manual ? 'Balik pakai peta' : 'Petanya nggak kebuka? Isi manual';
+  $('almNama').textContent = manual ? 'Alamat lengkap dan patokan' : 'Nomor rumah atau patokan (boleh kosong)';
+  $('bukaPeta').textContent = titik ? 'Ubah titik' : 'Pilih titik di peta'; $('ttkKet').hidden = !titik;
+  if (titik) { let km = jarak(titik), i = tarif(km); $('ttkKet').textContent = 'Titik udah dipilih, sekitar ' + nmKm(km) + ' dari Kora. ' + (i < 0 ? 'Kejauhan, pindahin titiknya ya.' : 'Ongkir ' + rp(ONGKIR[i].harga) + '.'); }
   $('hasil').hidden = !r.cup;
-  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : 'pilih jarak dulu') + brs('Total ' + (r.cup + r.bonus) + ' cup', rp(r.total), 'tot');
+  $('rinci').innerHTML = r.item.map(m => brs(m.q + ' ' + esc(m.n), rp(m.q * m.h))).join('') + (r.bonus ? brs(r.bonus + ' ' + esc(r.promo.n) + ', Rain Club', 'Gratis', 'ptg') : '') + brs('Ongkir', r.j ? rp(r.ongkir) : manual ? 'pilih jarak dulu' : 'pilih titik dulu') + brs('Total ' + (r.cup + r.bonus) + ' cup', rp(r.total), 'tot');
   let p = r.cup < MIN_CUP ? 'Minimal ' + MIN_CUP + ' cup. Tambah ' + (MIN_CUP - r.cup) + ' lagi ya.' : !r.promo ? '' : 'Tambah ' + (PROMO.beli - r.kena % PROMO.beli) + ' cup ' + (r.kena ? 'lagi ' : '') + 'menu ' + rp(PROMO.minHarga) + ' ke atas, gratis ' + (r.bonus + 1) + ' ' + r.promo.n + '.';
   $('psn').textContent = p; $('psn').hidden = !p;
   $('bt').hidden = !r.cup; $('bt').innerHTML = '<b>' + rp(r.total) + '</b>' + (r.cup + r.bonus) + ' cup';
   let a = $('aksi');
-  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', alamat: 'Isi alamat', jrk: 'Pilih jarak', '': 'Kirim ke WhatsApp' }[r.kurang];
+  a.textContent = { menu: r.cup ? 'Tambah ' + (MIN_CUP - r.cup) + ' cup lagi' : 'Pick yours', nama: 'Isi nama', alamat: 'Isi alamat', jrk: 'Pilih jarak', ttk: 'Pilih titik antar', '': 'Kirim ke WhatsApp' }[r.kurang];
   a.href = r.kurang ? '#' + (r.kurang === 'menu' ? 'menu' : 'kirim') : 'https://wa.me/' + NOWA + '?text=' + encodeURIComponent(pesan(r));
   clearTimeout(jamBaca); jamBaca = setTimeout(() => { $('baca').textContent = r.cup ? r.cup + ' cup, ' + rp(r.total) + '. ' + p : ''; }, 700);
 }
@@ -210,22 +244,61 @@ $('menu').addEventListener('click', e => {
   simpan(sesi, 'order', isi); tampil();
   let g = li.firstElementChild; g.classList.remove('lompat'); void g.offsetWidth; if (b.dataset.d > 0) g.classList.add('lompat');
 });
-$('kirim').addEventListener('input', () => { simpan(tetap, 'orderAlamat', { nama: $('nama').value, alamat: $('alamat').value }); tampil(); });
+$('kirim').addEventListener('input', () => { ingat(); tampil(); });
 // Tombol bawah: kalau ada yang kurang, langsung ke kolomnya
-$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k || k === 'menu') return; e.preventDefault(); let t = k === 'jrk' ? $('jrk') : $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
-$('lok').addEventListener('click', () => {
-  let gagal = () => { $('lokKet').textContent = 'Lokasinya nggak kebaca. Pilih jaraknya manual aja ya.'; };
+$('aksi').addEventListener('click', e => { let k = hitung().kurang; if (!k || k === 'menu') return; e.preventDefault(); if (k === 'ttk') return $('bukaPeta').click(); let t = $(k); t.scrollIntoView({ block: 'center' }); if (k !== 'jrk') t.focus({ preventScroll: true }); });
+// ===== Peta: titiknya selalu di tengah layar, petanya yang digeser. Leaflet baru diambil waktu peta dibuka =====
+let peta, siapPeta;
+function jarak(t) {
+  let R = Math.PI / 180, s = Math.sin((t[0] - KORA[0]) * R / 2) ** 2 + Math.cos(t[0] * R) * Math.cos(KORA[0] * R) * Math.sin((t[1] - KORA[1]) * R / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(s)) * BELOK;
+}
+let tarif = km => ONGKIR.findIndex(o => km <= o.km), nmKm = km => km.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' km';
+function ambilLeaflet() {
+  return siapPeta = siapPeta || new Promise((ok, gagal) => {
+    let c = document.createElement('link'), j = document.createElement('script');
+    c.rel = 'stylesheet'; c.href = 'leaflet/leaflet.css'; j.src = 'leaflet/leaflet.js';
+    c.onerror = j.onerror = () => { siapPeta = null; gagal(); }; c.onload = () => document.head.append(j); j.onload = ok; document.head.append(c);
+  });
+}
+function ketPeta() {
+  let c = peta.getCenter(), km = jarak([c.lat, c.lng]), i = tarif(km);
+  $('petaKm').textContent = i < 0 ? 'Sekitar ' + nmKm(km) + '. Kita baru bisa anter sampai ' + ONGKIR[ONGKIR.length - 1].km + ' km.' : 'Sekitar ' + nmKm(km) + ', ongkir ' + rp(ONGKIR[i].harga);
+  $('pakai').disabled = i < 0;
+}
+function bikinPeta() {
+  let dapet = 0, gagal = 0, ubin = LAPISAN();
+  peta = L.map('peta', { center: titik || KORA, zoom: titik ? 17 : 15, minZoom: 11, maxZoom: 19, zoomControl: false });
+  L.control.zoom({ position: 'topright' }).addTo(peta); peta.attributionControl.setPrefix(false);
+  ubin.on('tileload', () => { dapet++; $('petaGagal').hidden = true; }).on('tileerror', () => { if (++gagal > 3 && !dapet) $('petaGagal').hidden = false; }).addTo(peta);
+  L.circle(KORA, { radius: ONGKIR[ONGKIR.length - 1].km / BELOK * 1000, color: '#ab0808', weight: 3, fill: false, interactive: false }).addTo(peta);
+  L.marker(KORA, { icon: L.divIcon({ className: 'tandaKora', html: 'Kora', iconSize: null }), interactive: false, keyboard: false }).addTo(peta);
+  peta.on('movestart', () => $('jarum').classList.add('angkat')).on('moveend', () => $('jarum').classList.remove('angkat')).on('move', ketPeta);
+}
+function cariAku() {
+  let gagal = () => { $('petaKet').textContent = 'Lokasi HP nggak kebaca. Geser petanya sampai jarumnya pas di tempat kamu.'; };
   if (!navigator.geolocation) return gagal();
-  $('lokKet').textContent = 'Lagi ngecek…';
+  $('petaKet').textContent = 'Lagi nyari lokasi kamu…';
   navigator.geolocation.getCurrentPosition(p => {
-    let R = Math.PI / 180, a = p.coords.latitude, b = p.coords.longitude, s = Math.sin((a - KORA[0]) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(KORA[0] * R) * Math.sin((b - KORA[1]) * R / 2) ** 2;
-    let km = 12742 * Math.asin(Math.sqrt(s)) * BELOK, i = ONGKIR.findIndex(o => km <= o.km), teks = km.toLocaleString('id-ID', { maximumFractionDigits: 1 });
-    titik = [a.toFixed(6), b.toFixed(6)];
-    document.querySelectorAll('#jrk input').forEach((x, n) => { x.checked = n === i; });
-    $('lokKet').textContent = i < 0 ? 'Sekitar ' + teks + ' km. Maaf, kita baru bisa anter sampai ' + ONGKIR[ONGKIR.length - 1].km + ' km.' : 'Sekitar ' + teks + ' km. Titik lokasinya ikut kekirim di WhatsApp.';
-    tampil();
-  }, gagal, { timeout: 10000, maximumAge: 60000 });
+    if (!$('dlg').open) return;
+    peta.setView([p.coords.latitude, p.coords.longitude], 17, { animate: false });
+    $('petaKet').textContent = 'Geser peta kalau jarumnya belum pas.';
+  }, gagal, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+}
+$('bukaPeta').addEventListener('click', () => {
+  $('dlg').showModal(); $('petaGagal').hidden = true; $('petaKet').textContent = 'Geser peta sampai jarumnya pas di tempat kamu.';
+  ambilLeaflet().then(() => {
+    if (!$('dlg').open) return;
+    if (peta) { peta.invalidateSize(false); if (titik) peta.setView(titik, 17, { animate: false }); } else bikinPeta();
+    ketPeta(); if (!titik) cariAku();
+  }).catch(() => { $('petaGagal').hidden = false; });
 });
+$('aku').addEventListener('click', () => { if (peta) cariAku(); });
+$('tutupPeta').addEventListener('click', () => $('dlg').close());
+$('pakai').addEventListener('click', () => { let c = peta.getCenter(); titik = [+c.lat.toFixed(6), +c.lng.toFixed(6)]; manual = false; $('dlg').close(); ingat(); tampil(); });
+let keManual = () => { manual = true; if ($('dlg').open) $('dlg').close(); tampil(); $('alamat').focus(); };
+$('ganti').addEventListener('click', () => { if (manual) { manual = false; tampil(); $('bukaPeta').click(); } else keManual(); });
+$('petaManual').addEventListener('click', keManual);
 let sibuk = false;
 function cek() {
   if (sibuk) return; sibuk = true;

@@ -20,6 +20,7 @@ Aplikasi kasir dan admin buat Kora, kopi gerobakan di Banjarbaru. Pemiliknya Fua
 | `cek-closing.js`, `event-admin.js`, `peluang-admin.js` | Dipakai bareng Finance dan Master |
 | `ceklis.js` | Checklist kerja crew, dipakai POS, Finance, dan Master |
 | `anter-admin.js` | Saklar terima order dan Rain Club di Master |
+| `leaflet/` | Leaflet 1.9.4 buat peta di `order.html`, jangan diedit |
 | `link-admin.js` | Kunjungan link tree di Master |
 | `maket.js`, `three/` | Maket 3D di Master, tata letaknya ngikut foto lokasi. Bisa diputer dan di-zoom di layar lebar doang. `three/` itu Three.js 0.185.1, jangan diedit |
 | `desktop.js`, `desktop.css` | Tampilan Master Kora di Mac/PC (lebar 960px ke atas). Datanya numpang fungsi di `pantau.html`, jadi ngubah versi HP bisa ngaruh ke sini |
